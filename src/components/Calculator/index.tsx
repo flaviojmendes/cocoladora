@@ -31,6 +31,7 @@ import { StorageService } from "../../services/storage";
 import { AudioService } from "../../utils/audio";
 import { AchievementService } from "../../utils/achievements";
 import { PaperTearEdge, WallPlaque } from "../RestroomHardware";
+import { CoinFountain, CoinFountainHandle } from "../CoinFountain";
 
 export interface LiveTimerHudState {
   running: boolean;
@@ -102,8 +103,10 @@ export function Calculator({
   const [numbnessAlertShown, setNumbnessAlertShown] = useState(false);
 
   const resultRef = useRef<HTMLDivElement>(null);
+  const fountainRef = useRef<CoinFountainHandle>(null);
 
   const triggerCelebrationBurst = () => {
+    fountainRef.current?.launch();
     const emojis = ["💩", "💸", "🪙", "✨", "💰", "🧻"];
     const pieces: BurstPiece[] = Array.from({ length: 12 }, (_, i) => {
       const angle = (Math.PI * 2 * i) / 12 + (Math.random() - 0.5) * 0.35;
@@ -407,6 +410,7 @@ export function Calculator({
 
   return (
     <div className={isVisible ? "w-full animate-fade-in" : "hidden"}>
+      <CoinFountain ref={fountainRef} />
       <WallPlaque className="text-ink p-6 sm:p-8">
         {/* Toolbar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 mb-6 border-b border-grout">

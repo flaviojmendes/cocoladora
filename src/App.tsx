@@ -26,6 +26,7 @@ import { AudioService } from "./utils/audio";
 import { Reveal, ScrollProgressBar } from "./components/MotionPrimitives";
 import { LiveTimerHudState } from "./components/Calculator";
 import { StallLockIndicator, WallPlaque } from "./components/RestroomHardware";
+import { ThreeBadge } from "./components/ThreeBadge";
 
 function App() {
   const [locations, setLocations] = useState<Location[]>([]);
@@ -330,15 +331,18 @@ function App() {
         </div>
       </div>
 
-      {/* Above-the-Fold Title Row (Compact, Crisp, Balanced) */}
+      {/* Above-the-Fold Title Row with Interactive 3D WebGL Medallion */}
       <section
         id="top"
         className="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-5 sm:pt-8 sm:pb-6"
       >
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 sm:gap-6">
-          <h1 className="font-display text-3xl sm:text-[2.45rem] font-semibold text-ink leading-[1.08] tracking-[-0.025em] text-balance">
-            {translate("subtitle")}
-          </h1>
+          <div className="flex items-center gap-3 min-w-0">
+            <ThreeBadge />
+            <h1 className="font-display text-3xl sm:text-[2.45rem] font-semibold text-ink leading-[1.08] tracking-[-0.025em] text-balance">
+              {translate("subtitle")}
+            </h1>
+          </div>
 
           <div className="inline-flex items-center gap-3 text-xs font-typewriter text-secondary-light shrink-0 pb-0.5">
             <span>
