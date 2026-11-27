@@ -5,8 +5,8 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #1c1714;
-    color: #fcf9ea;
+    background-color: #f6f0df;
+    color: #1e1814;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -16,7 +16,7 @@
   body,
   #root {
     min-height: 100%;
-    background-color: #1c1714;
+    background-color: #f6f0df;
   }
 
   body {
@@ -25,75 +25,83 @@
   }
 
   ::selection {
-    background-color: #d99b38;
-    color: #1c1714;
+    background-color: #e0a229;
+    color: #1e1814;
   }
 }
 
-/* Tactile fixed film grain overlay (GPU-safe, pointer-events-none) */
-.agency-grain {
+/* Tactile risograph paper grain overlay */
+.paper-grain {
   position: fixed;
   inset: 0;
   z-index: 40;
   pointer-events: none;
-  opacity: 0.032;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 220px 220px;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
 }
 
-/* Architectural warm subtle grid */
-.agency-grid-bg {
-  background-image:
-    linear-gradient(to right, rgba(252, 249, 234, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(252, 249, 234, 0.035) 1px, transparent 1px);
-  background-size: 64px 64px;
+/* Editorial Print Sheet Surfaces */
+.print-sheet {
+  background-color: #fffdf7;
+  border: 2px solid #1e1814;
+  border-radius: 16px;
+  box-shadow: 5px 5px 0 #1e1814;
 }
 
-/* Double-Bezel (Doppelrand) Machined Surfaces */
-.bezel-outer {
-  background: linear-gradient(180deg, rgba(252, 249, 234, 0.09) 0%, rgba(252, 249, 234, 0.03) 100%);
-  border: 1px solid rgba(252, 249, 234, 0.11);
-  border-radius: 1.75rem;
-  padding: 6px;
-  box-shadow:
-    0 24px 60px -18px rgba(8, 5, 3, 0.65),
-    0 2px 6px rgba(8, 5, 3, 0.3);
+.print-sheet-sm {
+  background-color: #fffdf7;
+  border: 2px solid #1e1814;
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 #1e1814;
 }
 
-@media (min-width: 640px) {
-  .bezel-outer {
-    border-radius: 2.25rem;
-    padding: 8px;
+/* Mechanical tactile press button */
+.press-btn {
+  border: 2px solid #1e1814;
+  box-shadow: 3px 3px 0 #1e1814;
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease;
+}
+
+.press-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #1e1814;
+}
+
+.press-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #1e1814;
+}
+
+/* Receipt jagged edge divider */
+.receipt-divider {
+  background-image: radial-gradient(circle at 6px 0, transparent 4px, #1e1814 4.5px, transparent 5px);
+  background-size: 12px 6px;
+  height: 6px;
+  opacity: 0.16;
+}
+
+/* Horizontal editorial marquee */
+@keyframes marqueeScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
-.bezel-inner {
-  background-color: #fcf9ea;
-  border-radius: calc(1.75rem - 6px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    inset 0 -1px 0 rgba(105, 58, 32, 0.08);
+.editorial-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 34s linear infinite;
 }
 
-@media (min-width: 640px) {
-  .bezel-inner {
-    border-radius: calc(2.25rem - 8px);
-  }
-}
-
-.bezel-dark-inner {
-  background: linear-gradient(160deg, #2b231d 0%, #201a16 100%);
-  border-radius: calc(1.75rem - 6px);
-  border: 1px solid rgba(252, 249, 234, 0.08);
-  box-shadow:
-    inset 0 1px 0 rgba(252, 249, 234, 0.09),
-    inset 0 -12px 30px rgba(0, 0, 0, 0.25);
-}
-
-@media (min-width: 640px) {
-  .bezel-dark-inner {
-    border-radius: calc(2.25rem - 8px);
-  }
+.editorial-marquee:hover {
+  animation-play-state: paused;
 }
 
 /* Tabular numbers utility */
@@ -101,7 +109,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Text balance utility for Tailwind v3.2 */
 .text-balance {
   text-wrap: balance;
 }
@@ -113,7 +120,8 @@
   width: 100%;
   height: 8px;
   border-radius: 9999px;
-  background: #e6dcc3;
+  background: #e3d7bc;
+  border: 1.5px solid #1e1814;
   outline: none;
 }
 
@@ -123,55 +131,45 @@
   width: 22px;
   height: 22px;
   border-radius: 9999px;
-  background: #8c5429;
-  border: 3px solid #fcf9ea;
-  box-shadow: 0 2px 8px rgba(35, 29, 25, 0.35);
+  background: #e0a229;
+  border: 2px solid #1e1814;
+  box-shadow: 2px 2px 0 #1e1814;
   cursor: pointer;
-  transition: transform 200ms cubic-bezier(0.32, 0.72, 0, 1), background-color 200ms ease;
+  transition: transform 160ms ease;
 }
 
 .throne-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.14);
-  background: #693a20;
+  transform: scale(1.1);
 }
 
 .throne-slider::-moz-range-thumb {
   width: 22px;
   height: 22px;
   border-radius: 9999px;
-  background: #8c5429;
-  border: 3px solid #fcf9ea;
-  box-shadow: 0 2px 8px rgba(35, 29, 25, 0.35);
+  background: #e0a229;
+  border: 2px solid #1e1814;
+  box-shadow: 2px 2px 0 #1e1814;
   cursor: pointer;
 }
 
 /* Motion Keyframes (GPU-safe transform & opacity only) */
-@keyframes floatSlow {
-  0%, 100% {
-    transform: translate3d(0, 0px, 0) rotate(0deg);
-  }
-  50% {
-    transform: translate3d(0, -10px, 0) rotate(1.5deg);
-  }
-}
-
 @keyframes floatSubtle {
   0%, 100% {
-    transform: translate3d(0, 0px, 0);
+    transform: translate3d(0, 0px, 0) rotate(-1deg);
   }
   50% {
-    transform: translate3d(0, -6px, 0);
+    transform: translate3d(0, -5px, 0) rotate(1.5deg);
   }
 }
 
 @keyframes fadeInScale {
   from {
     opacity: 0;
-    transform: translate3d(0, 14px, 0) scale(0.985);
+    transform: translate3d(0, 10px, 0);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -224,6 +222,18 @@
   }
 }
 
+.animate-float-subtle {
+  animation: floatSubtle 4.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.animate-fade-in {
+  animation: fadeInScale 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-paper-pull {
+  animation: paperPullBounce 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .animate-confetti {
   animation: confettiPop 950ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
@@ -236,23 +246,7 @@
   animation: scoreFloatUp 650ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.animate-float-slow {
-  animation: floatSlow 6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-}
-
-.animate-float-subtle {
-  animation: floatSubtle 4.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-}
-
-.animate-fade-in {
-  animation: fadeInScale 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.animate-paper-pull {
-  animation: paperPullBounce 240ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Odometer theme polish for Cocometer */
+/* Mechanical Odometer override */
 .cocometer-odometer .odometer.odometer-auto-theme,
 .cocometer-odometer .odometer.odometer-theme-car {
   font-family: "JetBrains Mono", ui-monospace, monospace !important;
@@ -263,44 +257,44 @@
 }
 
 .cocometer-odometer .odometer.odometer-theme-car .odometer-digit {
-  background: rgba(252, 249, 234, 0.08) !important;
-  color: #fcf9ea !important;
-  border-radius: 6px !important;
+  background: #1e1814 !important;
+  color: #fffdf7 !important;
+  border-radius: 5px !important;
   margin: 0 1px !important;
-  padding: 0.06em 0.16em !important;
-  box-shadow: inset 0 1px 0 rgba(252, 249, 234, 0.12) !important;
+  padding: 0.08em 0.18em !important;
+  box-shadow: inset 0 -2px 0 rgba(255, 255, 255, 0.1) !important;
 }
 
 .cocometer-odometer .odometer.odometer-theme-car .odometer-digit:last-child {
-  background: rgba(217, 155, 56, 0.22) !important;
-  color: #f0c475 !important;
+  background: #8a4519 !important;
+  color: #fffdf7 !important;
 }
 
-/* Leaflet map warm integration */
+/* Leaflet warm integration */
 .leaflet-container {
   font-family: "Plus Jakarta Sans", system-ui, sans-serif !important;
   background: #e9e1cc !important;
 }
 
 .leaflet-control-zoom a {
-  background-color: #fcf9ea !important;
-  color: #231d19 !important;
-  border-color: rgba(140, 84, 41, 0.25) !important;
+  background-color: #fffdf7 !important;
+  color: #1e1814 !important;
+  border-color: #1e1814 !important;
 }
 
 .leaflet-control-zoom a:hover {
-  background-color: #f2ebd6 !important;
+  background-color: #ede4ce !important;
 }
 
-/* Reduced motion guardrails */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .animate-float-slow,
+  .editorial-marquee,
   .animate-float-subtle,
   .animate-fade-in,
-  .animate-paper-pull {
+  .animate-paper-pull,
+  .animate-confetti {
     animation: none !important;
   }
 }

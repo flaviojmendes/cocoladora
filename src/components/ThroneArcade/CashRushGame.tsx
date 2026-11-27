@@ -306,9 +306,6 @@ export function CashRushGame({ onBestChange }: CashRushGameProps) {
             onClick={startGame}
             className="absolute inset-0 rounded-[1.4rem] flex flex-col items-center justify-center bg-espresso/70 backdrop-blur-[2px] p-5 text-center text-background cursor-pointer"
           >
-            <span className="px-3 py-1 rounded-full bg-gold/20 border border-gold/40 text-[10px] font-typewriter uppercase tracking-[0.2em] text-gold-soft mb-2">
-              ARCADE 03
-            </span>
             <h3 className="font-display text-3xl font-bold text-background">
               {translate("arcadeReflex")}
             </h3>

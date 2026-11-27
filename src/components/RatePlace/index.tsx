@@ -1,11 +1,9 @@
 import React, { useState } from "react";
 import {
-  FaArrowRight,
   FaCheck,
   FaCheckCircle,
   FaMapMarkerAlt,
   FaPoop,
-  FaTimes,
   FaToiletPaper,
 } from "react-icons/fa";
 import { Place } from "../../entities/Place";
@@ -76,9 +74,7 @@ export function RatePlace({
       (pos) => {
         setLatitude(pos.coords.latitude);
         setLongitude(pos.coords.longitude);
-        if (!placeCity) {
-          setPlaceCity("Local Atual");
-        }
+        if (!placeCity) setPlaceCity("Local Atual");
         setSelectedPlaceInfo(
           `GPS: ${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`
         );
@@ -105,11 +101,6 @@ export function RatePlace({
     setErrorMessage("");
   };
 
-  const handlePresetSelect = (preset: string) => {
-    AudioService.playPop();
-    setPlaceName(preset);
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!placeName.trim()) {
@@ -134,7 +125,6 @@ export function RatePlace({
 
     const updatedPlaces = await StorageService.addPlace(newPlace);
     onPlaceAdded?.(updatedPlaces);
-
     AchievementService.unlock("restroom_critic");
 
     setIsSuccess(true);
@@ -149,7 +139,7 @@ export function RatePlace({
       setFacilitiesRating(4);
       setPrivacyRating(4);
       setIsSuccess(false);
-      setSelectedComponent(null);
+      setSelectedComponent(ComponentType.Calculator);
     }, 1500);
   };
 
@@ -162,12 +152,12 @@ export function RatePlace({
   ) => {
     const activeScore = hover || current;
     return (
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-4 bg-white rounded-2xl border border-primary/15 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3.5 bg-paper rounded-xl border-2 border-ink">
         <div>
-          <span className="text-sm sm:text-base font-bold text-secondary block">
+          <span className="text-sm sm:text-base font-bold text-ink block">
             {label}
           </span>
-          <span className="text-xs font-medium text-primary">
+          <span className="text-xs font-semibold text-primary">
             {getRatingLabel(activeScore)}
           </span>
         </div>
@@ -185,20 +175,18 @@ export function RatePlace({
                 }}
                 onMouseEnter={() => setHover(star)}
                 onMouseLeave={() => setHover(0)}
-                className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-transform duration-200 hover:scale-110 active:scale-95"
+                className="w-10 h-10 rounded-lg flex items-center justify-center transition-transform hover:scale-110 active:scale-95"
               >
                 <FaToiletPaper
-                  size={21}
+                  size={20}
                   className={
-                    activeScore >= star
-                      ? "text-gold drop-shadow-sm"
-                      : "text-[#ddd2bc]"
+                    activeScore >= star ? "text-primary" : "text-ink/20"
                   }
                 />
               </button>
             ))}
           </div>
-          <span className="font-typewriter text-base font-bold text-primary-dark ml-2 w-8 text-right tabular-nums">
+          <span className="font-typewriter text-sm font-bold text-ink ml-2 w-8 text-right tabular-nums">
             {activeScore}/5
           </span>
         </div>
@@ -208,194 +196,157 @@ export function RatePlace({
 
   return (
     <div className="w-full animate-fade-in">
-      <div className="bezel-outer">
-        <div className="bezel-inner text-secondary p-5 sm:p-8 lg:p-10">
-          {/* Header */}
-          <div className="flex items-start justify-between gap-3 pb-5 border-b border-primary/15 mb-6 sm:mb-8">
-            <div className="min-w-0">
-              <span className="inline-block text-[10px] font-typewriter uppercase tracking-[0.2em] text-primary font-semibold mb-1">
-                STUDIO 02 • GUIA MICHELIN DO TRONO
-              </span>
-              <h2 className="font-display text-2xl sm:text-4xl text-secondary font-bold leading-tight tracking-tight">
-                {translate("ratePoop")} 🧻
-              </h2>
-              <p className="text-sm text-secondary-light mt-1">
-                Ajude a comunidade a catalogar os melhores e piores tronos do mundo
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                AudioService.playPop();
-                setSelectedComponent(null);
-              }}
-              aria-label={translate("close")}
-              className="w-10 h-10 rounded-full bg-background-dark hover:bg-primary text-primary-dark hover:text-background flex items-center justify-center shrink-0 transition-colors duration-300 ease-agency"
-            >
-              <FaTimes size={16} />
-            </button>
+      <div className="print-sheet text-ink p-4 sm:p-7">
+        {isSuccess ? (
+          <div className="py-12 flex flex-col items-center justify-center text-center animate-fade-in">
+            <FaCheckCircle className="text-emerald-700 text-5xl mb-3" />
+            <h3 className="font-display text-2xl sm:text-3xl text-ink font-bold mb-1.5">
+              {translate("ratingSuccess")}
+            </h3>
+            <p className="text-sm sm:text-base text-secondary-light max-w-md">
+              Seu banheiro já está visível no mapa da comunidade.
+            </p>
           </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+            <p className="text-sm text-secondary-light">
+              Catalogar os melhores e piores banheiros ajuda a comunidade no mapa abaixo.
+            </p>
 
-          {isSuccess ? (
-            <div className="py-12 flex flex-col items-center justify-center text-center animate-fade-in">
-              <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mb-4">
-                <FaCheckCircle size={32} />
-              </div>
-              <h3 className="font-display text-2xl sm:text-3xl text-secondary font-bold mb-2">
-                {translate("ratingSuccess")}
-              </h3>
-              <p className="text-sm sm:text-base text-secondary-light max-w-md">
-                Seu banheiro foi gravado e já está visível no mapa de exploração.
-              </p>
+            {/* Quick Presets */}
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                "Shopping",
+                "Aeroporto",
+                "Café / Coworking",
+                "Restaurante",
+                "Posto de Estrada",
+                "Metrô / Trem",
+              ].map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => {
+                    AudioService.playPop();
+                    setPlaceName(item);
+                  }}
+                  className="text-xs font-bold bg-paper hover:bg-gold text-ink border-2 border-ink px-3 py-1 rounded-lg transition-colors"
+                >
+                  + {item}
+                </button>
+              ))}
             </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-              {/* Quick Suggestions */}
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <span className="block text-xs font-semibold uppercase tracking-wider text-secondary-light mb-2">
-                  Sugestões rápidas
-                </span>
-                <div className="flex flex-wrap gap-2">
-                  {[
-                    "Shopping",
-                    "Aeroporto",
-                    "Café / Coworking",
-                    "Restaurante",
-                    "Posto de Estrada",
-                    "Metrô / Trem",
-                  ].map((item) => (
-                    <button
-                      key={item}
-                      type="button"
-                      onClick={() => handlePresetSelect(item)}
-                      className="text-xs font-semibold bg-background-dark hover:bg-primary hover:text-background text-primary-dark border border-primary/15 px-3.5 py-1.5 rounded-full transition-colors duration-200 active:scale-95"
-                    >
-                      + {item}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Place Name Autocomplete & City */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-bold text-secondary mb-1.5">
-                    Nome do Local *
-                  </label>
-                  <PlaceAutocomplete
-                    value={placeName}
-                    onChange={(val) => {
-                      setPlaceName(val);
-                      if (!val) setSelectedPlaceInfo("");
-                    }}
-                    onSelectPlace={handleSelectAutocompletePlace}
-                    userLat={latitude}
-                    userLng={longitude}
-                    placeholder={translate("placeNamePlaceholder")}
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-bold text-secondary mb-1.5">
-                    Cidade ou Bairro
-                  </label>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      value={placeCity}
-                      onChange={(e) => setPlaceCity(e.target.value)}
-                      placeholder={translate("cityPlaceholder")}
-                      className="min-w-0 w-full py-2.5 px-3.5 rounded-xl border-2 border-primary/25 focus:border-primary focus:ring-4 focus:ring-primary/10 text-sm sm:text-base text-secondary bg-white focus:outline-none transition-all"
-                    />
-                    <button
-                      type="button"
-                      onClick={handleGetCurrentLocation}
-                      disabled={isLocating}
-                      title="Usar minha localização atual (GPS)"
-                      aria-label="Usar minha localização atual"
-                      className="w-12 rounded-xl bg-background-dark hover:bg-primary hover:text-background border border-primary/25 text-primary-dark transition-colors flex items-center justify-center shrink-0 active:scale-95"
-                    >
-                      <FaMapMarkerAlt
-                        className={isLocating ? "animate-bounce" : ""}
-                      />
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {selectedPlaceInfo && (
-                <div className="bg-amber-50 border border-gold/40 rounded-xl py-2.5 px-3.5 text-xs sm:text-sm text-primary-dark flex items-center gap-2 min-w-0">
-                  <FaCheck className="text-emerald-600 shrink-0" />
-                  <span className="font-bold shrink-0">
-                    {translate("selectedLocationBadge")}:
-                  </span>
-                  <span className="truncate">{selectedPlaceInfo}</span>
-                </div>
-              )}
-
-              {/* Ratings */}
-              <div className="flex flex-col gap-3">
-                {renderRatingGroup(
-                  translate("cleaness"),
-                  cleanRating,
-                  hoverCleanRating,
-                  setCleanRating,
-                  setHoverCleanRating
-                )}
-                {renderRatingGroup(
-                  translate("facilities"),
-                  facilitiesRating,
-                  hoverFacilitiesRating,
-                  setFacilitiesRating,
-                  setHoverFacilitiesRating
-                )}
-                {renderRatingGroup(
-                  translate("privacy"),
-                  privacyRating,
-                  hoverPrivacyRating,
-                  setPrivacyRating,
-                  setHoverPrivacyRating
-                )}
-              </div>
-
-              {/* Comments */}
-              <div>
-                <label className="block text-sm font-bold text-secondary mb-1.5">
-                  {translate("commentsLabel")}
+                <label className="block text-sm font-bold text-ink mb-1.5">
+                  Nome do Local *
                 </label>
-                <textarea
-                  rows={3}
-                  maxLength={300}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder={translate("comments")}
-                  className="w-full p-3.5 rounded-xl border-2 border-primary/25 focus:border-primary focus:ring-4 focus:ring-primary/10 text-sm sm:text-base text-secondary bg-white focus:outline-none transition-all resize-none"
+                <PlaceAutocomplete
+                  value={placeName}
+                  onChange={(val) => {
+                    setPlaceName(val);
+                    if (!val) setSelectedPlaceInfo("");
+                  }}
+                  onSelectPlace={handleSelectAutocompletePlace}
+                  userLat={latitude}
+                  userLng={longitude}
+                  placeholder={translate("placeNamePlaceholder")}
+                  required
                 />
               </div>
 
-              {errorMessage && (
-                <div className="bg-red-50 text-red-700 px-4 py-3 rounded-xl border border-red-200 text-sm font-medium">
-                  {errorMessage}
+              <div>
+                <label className="block text-sm font-bold text-ink mb-1.5">
+                  Cidade ou Bairro
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={placeCity}
+                    onChange={(e) => setPlaceCity(e.target.value)}
+                    placeholder={translate("cityPlaceholder")}
+                    className="min-w-0 w-full py-2.5 px-3.5 rounded-xl border-2 border-ink text-sm sm:text-base text-ink bg-white focus:outline-none focus:ring-2 focus:ring-gold"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleGetCurrentLocation}
+                    disabled={isLocating}
+                    title="Usar minha localização atual (GPS)"
+                    aria-label="Usar minha localização atual"
+                    className="press-btn w-12 rounded-xl bg-paper text-ink flex items-center justify-center shrink-0"
+                  >
+                    <FaMapMarkerAlt
+                      className={isLocating ? "animate-bounce" : ""}
+                    />
+                  </button>
                 </div>
-              )}
+              </div>
+            </div>
 
-              <button
-                type="submit"
-                className="group w-full pl-6 pr-2.5 py-2.5 rounded-full text-base sm:text-lg font-bold bg-primary hover:bg-primary-dark text-background shadow-[0_12px_28px_-8px_rgba(140,84,41,0.5)] transition-all duration-300 ease-agency active:scale-[0.98] flex items-center justify-between"
-              >
-                <span className="flex items-center gap-2.5">
-                  <FaPoop className="text-gold-soft" />
-                  <span>{translate("rate")}</span>
+            {selectedPlaceInfo && (
+              <div className="bg-amber-50 border-2 border-ink rounded-xl py-2 px-3 text-xs sm:text-sm text-ink flex items-center gap-2 min-w-0">
+                <FaCheck className="text-emerald-700 shrink-0" />
+                <span className="font-bold shrink-0">
+                  {translate("selectedLocationBadge")}:
                 </span>
-                <span className="w-10 h-10 rounded-full bg-background/15 flex items-center justify-center transition-transform duration-300 ease-agency group-hover:translate-x-0.5">
-                  <FaArrowRight size={13} />
-                </span>
-              </button>
-            </form>
-          )}
-        </div>
+                <span className="truncate">{selectedPlaceInfo}</span>
+              </div>
+            )}
+
+            <div className="flex flex-col gap-3">
+              {renderRatingGroup(
+                translate("cleaness"),
+                cleanRating,
+                hoverCleanRating,
+                setCleanRating,
+                setHoverCleanRating
+              )}
+              {renderRatingGroup(
+                translate("facilities"),
+                facilitiesRating,
+                hoverFacilitiesRating,
+                setFacilitiesRating,
+                setHoverFacilitiesRating
+              )}
+              {renderRatingGroup(
+                translate("privacy"),
+                privacyRating,
+                hoverPrivacyRating,
+                setPrivacyRating,
+                setHoverPrivacyRating
+              )}
+            </div>
+
+            <div>
+              <label className="block text-sm font-bold text-ink mb-1.5">
+                {translate("commentsLabel")}
+              </label>
+              <textarea
+                rows={3}
+                maxLength={300}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder={translate("comments")}
+                className="w-full p-3.5 rounded-xl border-2 border-ink text-sm sm:text-base text-ink bg-white focus:outline-none focus:ring-2 focus:ring-gold resize-none"
+              />
+            </div>
+
+            {errorMessage && (
+              <div className="bg-red-50 text-red-800 px-4 py-2.5 rounded-xl border-2 border-red-700 text-sm font-semibold">
+                {errorMessage}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              className="press-btn w-full py-3.5 px-6 rounded-xl font-display text-xl font-bold bg-primary hover:bg-primary-light text-background flex items-center justify-center gap-2.5"
+            >
+              <FaPoop className="text-gold-soft" />
+              <span>{translate("rate")}</span>
+            </button>
+          </form>
+        )}
       </div>
     </div>
   );

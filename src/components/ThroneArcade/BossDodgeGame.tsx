@@ -472,9 +472,6 @@ export function BossDodgeGame({ onBestChange }: BossDodgeGameProps) {
             onClick={startGame}
             className="absolute inset-0 flex flex-col items-center justify-center bg-espresso/55 backdrop-blur-[2px] p-5 text-center text-background cursor-pointer"
           >
-            <span className="px-3 py-1 rounded-full bg-gold/20 border border-gold/40 text-[10px] font-typewriter uppercase tracking-[0.2em] text-gold-soft mb-2">
-              ARCADE 02
-            </span>
             <h3 className="font-display text-3xl font-bold text-background">
               {translate("arcadeDodge")}
             </h3>

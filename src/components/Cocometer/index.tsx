@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 import { Location } from "../../entities/Location";
 import Odometer from "react-odometerjs";
 import "odometer/themes/odometer-theme-car.css";
-import { FaCoins, FaHistory } from "react-icons/fa";
-import { SpotlightSurface } from "../MotionPrimitives";
+import { FaHistory } from "react-icons/fa";
 
 type CocometerProps = {
   locations: Location[];
@@ -42,11 +41,7 @@ export function Cocometer({ locations, title }: CocometerProps) {
     BRL: number;
     USD: number;
     EUR: number;
-  }>({
-    BRL: 0,
-    USD: 0,
-    EUR: 0,
-  });
+  }>({ BRL: 0, USD: 0, EUR: 0 });
 
   useEffect(() => {
     const totals = locations.reduce(
@@ -57,19 +52,14 @@ export function Cocometer({ locations, title }: CocometerProps) {
             : String(loc.totalearned || "");
         const num = parseCurrencyString(loc.totalearned);
         if (num > 0) {
-          if (valStr.includes("€")) {
-            acc.EUR += num;
-          } else if (valStr.includes("$") && !valStr.includes("R$")) {
-            acc.USD += num;
-          } else {
-            acc.BRL += num;
-          }
+          if (valStr.includes("€")) acc.EUR += num;
+          else if (valStr.includes("$") && !valStr.includes("R$")) acc.USD += num;
+          else acc.BRL += num;
         }
         return acc;
       },
       { BRL: 0, USD: 0, EUR: 0 }
     );
-
     setTotalEarnings(totals);
   }, [locations]);
 
@@ -95,49 +85,43 @@ export function Cocometer({ locations, title }: CocometerProps) {
   ];
 
   return (
-    <section className="w-full max-w-6xl mx-auto px-4 sm:px-6">
-      <div className="bezel-outer">
-        <SpotlightSurface className="bezel-dark-inner text-background p-6 sm:p-8 lg:p-10">
-          <div className="flex flex-col items-center text-center mb-8">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold/15 border border-gold/30 text-[10px] font-typewriter uppercase tracking-[0.2em] text-gold-soft font-bold mb-3">
-              <FaCoins size={11} />
-              <span>CONTADOR GLOBAL AO VIVO</span>
-            </span>
-            <h2 className="font-display text-3xl sm:text-5xl text-background font-bold tracking-tight">
-              {title}
-            </h2>
-            <p className="text-sm sm:text-base text-background/65 mt-2 max-w-lg">
-              Total acumulado meditando no trono pela comunidade mundial
-            </p>
-          </div>
+    <section className="w-full max-w-5xl mx-auto px-4 sm:px-6">
+      <div className="print-sheet text-ink p-5 sm:p-7">
+        <div className="text-center mb-6">
+          <h2 className="font-display text-3xl sm:text-4xl text-ink font-bold">
+            {title}
+          </h2>
+          <p className="text-sm text-secondary-light mt-1">
+            Total acumulado meditando no trono pela comunidade mundial
+          </p>
+        </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {chambers.map((item) => (
-              <div
-                key={item.code}
-                className="rounded-2xl bg-background/[0.04] border border-background/10 p-5 flex flex-col items-center justify-center text-center min-w-0 overflow-hidden"
-              >
-                <span className="text-[11px] font-typewriter uppercase tracking-[0.18em] text-background/55 font-semibold">
-                  {item.label} • {item.code}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {chambers.map((item) => (
+            <div
+              key={item.code}
+              className="rounded-xl bg-paper border-2 border-ink p-4 sm:p-5 flex flex-col items-center justify-center text-center min-w-0 overflow-hidden"
+            >
+              <span className="text-[11px] font-typewriter uppercase tracking-wider text-secondary-light font-bold">
+                {item.label} ({item.code})
+              </span>
+              <div className="cocometer-odometer font-typewriter text-2xl sm:text-3xl font-bold text-ink mt-2.5 flex items-center justify-center gap-1.5 max-w-full overflow-hidden">
+                <span className="text-primary text-xl shrink-0">
+                  {item.symbol}
                 </span>
-                <div className="cocometer-odometer font-typewriter text-2xl sm:text-3xl font-bold text-gold-soft mt-2.5 flex items-center justify-center gap-1.5 max-w-full overflow-hidden">
-                  <span className="text-gold-soft/80 text-xl shrink-0">
-                    {item.symbol}
-                  </span>
-                  <Odometer value={item.value} format="(.ddd),dd" />
-                </div>
+                <Odometer value={item.value} format="(.ddd),dd" />
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
+        </div>
 
-          <div className="mt-7 pt-5 border-t border-background/10 flex items-center justify-center gap-2.5 text-background/70 text-xs sm:text-sm font-medium">
-            <FaHistory className="text-gold-soft shrink-0" />
-            <span className="tabular-nums">
-              {locations.length.toLocaleString("pt-BR")} pausas remuneradas
-              contabilizadas globalmente
-            </span>
-          </div>
-        </SpotlightSurface>
+        <div className="mt-5 pt-4 border-t-2 border-ink/10 flex items-center justify-center gap-2 text-secondary-light text-xs sm:text-sm font-medium">
+          <FaHistory className="text-primary shrink-0" />
+          <span className="tabular-nums">
+            {locations.length.toLocaleString("pt-BR")} pausas remuneradas
+            contabilizadas globalmente
+          </span>
+        </div>
       </div>
     </section>
   );

@@ -6,7 +6,6 @@ import {
   FaRedo,
   FaDice,
   FaCheck,
-  FaGamepad,
   FaBolt,
   FaUserSecret,
   FaTrophy,
@@ -39,15 +38,10 @@ export function ThroneEntertainment() {
     reflex: readBest("cocoladora_reflex_best"),
   }));
 
-  // Classic Paper Roll State
   const [paperSheetsPulled, setPaperSheetsPulled] = useState(0);
   const [metersUnrolled, setMetersUnrolled] = useState(0);
   const [pullPulse, setPullPulse] = useState(false);
-
-  // Shampoo Bottle State
   const [currentBottleIdx, setCurrentBottleIdx] = useState(0);
-
-  // Quiz State
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
 
@@ -58,10 +52,7 @@ export function ThroneEntertainment() {
     setMetersUnrolled(Number((nextCount * 0.12).toFixed(2)));
     setPullPulse(true);
     setTimeout(() => setPullPulse(false), 220);
-
-    if (nextCount === 25) {
-      AchievementService.unlock("roll_master");
-    }
+    if (nextCount === 25) AchievementService.unlock("roll_master");
   };
 
   const resetPaper = () => {
@@ -132,8 +123,7 @@ export function ThroneEntertainment() {
 
   const nextBottle = () => {
     AudioService.playPop();
-    const next = (currentBottleIdx + 1) % shampooBottles.length;
-    setCurrentBottleIdx(next);
+    setCurrentBottleIdx((currentBottleIdx + 1) % shampooBottles.length);
     AchievementService.unlock("shampoo_reader");
   };
 
@@ -213,11 +203,8 @@ export function ThroneEntertainment() {
       ninja: 0,
     };
     Object.entries(quizAnswers).forEach(([qIdx, optIdx]) => {
-      const q = quizQuestions[Number(qIdx)];
-      const opt = q.options[optIdx];
-      if (opt) {
-        scores[opt.points] = (scores[opt.points] || 0) + 1;
-      }
+      const opt = quizQuestions[Number(qIdx)].options[optIdx];
+      if (opt) scores[opt.points] = (scores[opt.points] || 0) + 1;
     });
 
     let topType = "corporativo";
@@ -255,420 +242,395 @@ export function ThroneEntertainment() {
   const isQuizComplete = answeredCount === quizQuestions.length;
 
   return (
-    <section className="w-full max-w-6xl mx-auto px-4 sm:px-6">
-      <div className="bezel-outer">
-        <div className="bezel-inner text-secondary p-5 sm:p-8 lg:p-10">
-          {/* Header + Personal High-Score Strip */}
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between pb-5 border-b border-primary/15 mb-6 gap-4">
-            <div>
-              <span className="inline-flex items-center gap-1.5 text-[10px] font-typewriter uppercase tracking-[0.2em] text-primary font-bold mb-1.5">
-                <FaGamepad />
-                <span>{translate("arcadeEyebrow")}</span>
-              </span>
-              <h2 className="font-display text-2xl sm:text-4xl text-secondary font-bold leading-tight tracking-tight">
-                {translate("arcadeTitle")} 🕹️
-              </h2>
-              <p className="text-sm sm:text-base text-secondary-light mt-1 max-w-xl">
-                {translate("arcadeSubtitle")}
-              </p>
-            </div>
-
-            {/* Personal Arcade Record Pills */}
-            <div className="flex flex-wrap items-center gap-2 text-xs font-typewriter">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-espresso-soft text-gold-soft font-bold tabular-nums">
-                <FaTrophy size={11} />
-                <span>Flappy: {bests.flappy}</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-background-dark border border-primary/15 text-primary-dark font-bold tabular-nums">
-                <span>Chefe: {bests.dodge}</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-background-dark border border-primary/15 text-primary-dark font-bold tabular-nums">
-                <span>30s: {bests.reflex}</span>
-              </span>
-            </div>
+    <section className="w-full max-w-5xl mx-auto px-4 sm:px-6">
+      <div className="print-sheet text-ink p-4 sm:p-7">
+        {/* Clean Header + Record Strip */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between pb-4 border-b-2 border-ink/10 mb-5 gap-3">
+          <div>
+            <h2 className="font-display text-2xl sm:text-3xl text-ink font-bold leading-tight">
+              {translate("arcadeTitle")} 🕹️
+            </h2>
+            <p className="text-sm text-secondary-light mt-1">
+              {translate("arcadeSubtitle")}
+            </p>
           </div>
 
-          {/* 4-Way Mobile-Safe Arcade Switcher */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 bg-background-dark p-1.5 rounded-2xl border border-primary/15 gap-1.5 mb-7">
-            <button
-              type="button"
-              onClick={() => {
-                AudioService.playPop();
-                setActiveTab("flappy");
-              }}
-              className={`min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-300 ease-agency ${
-                activeTab === "flappy"
-                  ? "bg-primary text-background shadow-md"
-                  : "text-secondary-light hover:text-secondary"
-              }`}
-            >
-              <span>🪽</span>
-              <span className="truncate">{translate("arcadeFlappy")}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                AudioService.playPop();
-                setActiveTab("dodge");
-              }}
-              className={`min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-300 ease-agency ${
-                activeTab === "dodge"
-                  ? "bg-primary text-background shadow-md"
-                  : "text-secondary-light hover:text-secondary"
-              }`}
-            >
-              <FaUserSecret className="shrink-0" size={13} />
-              <span className="truncate">{translate("arcadeDodge")}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                AudioService.playPop();
-                setActiveTab("reflex");
-              }}
-              className={`min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-300 ease-agency ${
-                activeTab === "reflex"
-                  ? "bg-primary text-background shadow-md"
-                  : "text-secondary-light hover:text-secondary"
-              }`}
-            >
-              <FaBolt className="shrink-0" size={12} />
-              <span className="truncate">{translate("arcadeReflex")}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                AudioService.playPop();
-                setActiveTab("extras");
-              }}
-              className={`min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-300 ease-agency ${
-                activeTab === "extras"
-                  ? "bg-primary text-background shadow-md"
-                  : "text-secondary-light hover:text-secondary"
-              }`}
-            >
-              <FaToiletPaper className="shrink-0" size={13} />
-              <span className="truncate">{translate("arcadeClassics")}</span>
-            </button>
+          <div className="flex flex-wrap items-center gap-2 text-xs font-typewriter font-bold">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-paper border-2 border-ink text-ink tabular-nums">
+              <FaTrophy className="text-primary" size={11} />
+              <span>Flappy {bests.flappy}</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-paper border-2 border-ink text-ink tabular-nums">
+              <span>Chefe {bests.dodge}</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-paper border-2 border-ink text-ink tabular-nums">
+              <span>30s {bests.reflex}</span>
+            </span>
           </div>
+        </div>
 
-          {/* GAME 1: Flappy Caco */}
-          {activeTab === "flappy" && (
-            <div className="animate-fade-in">
-              <FlappyCacoGame
-                onBestChange={(val) =>
-                  setBests((prev) => ({ ...prev, flappy: val }))
-                }
-              />
+        {/* Cartridge Selector Bar */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6">
+          <button
+            type="button"
+            onClick={() => {
+              AudioService.playPop();
+              setActiveTab("flappy");
+            }}
+            className={`min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border-2 border-ink text-xs sm:text-sm font-bold transition-all ${
+              activeTab === "flappy"
+                ? "bg-gold text-ink shadow-[2px_2px_0_#1E1814]"
+                : "bg-paper text-ink/75 hover:text-ink hover:bg-paper-deep"
+            }`}
+          >
+            <span>🪽</span>
+            <span className="truncate">{translate("arcadeFlappy")}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              AudioService.playPop();
+              setActiveTab("dodge");
+            }}
+            className={`min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border-2 border-ink text-xs sm:text-sm font-bold transition-all ${
+              activeTab === "dodge"
+                ? "bg-gold text-ink shadow-[2px_2px_0_#1E1814]"
+                : "bg-paper text-ink/75 hover:text-ink hover:bg-paper-deep"
+            }`}
+          >
+            <FaUserSecret className="shrink-0" size={13} />
+            <span className="truncate">{translate("arcadeDodge")}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              AudioService.playPop();
+              setActiveTab("reflex");
+            }}
+            className={`min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border-2 border-ink text-xs sm:text-sm font-bold transition-all ${
+              activeTab === "reflex"
+                ? "bg-gold text-ink shadow-[2px_2px_0_#1E1814]"
+                : "bg-paper text-ink/75 hover:text-ink hover:bg-paper-deep"
+            }`}
+          >
+            <FaBolt className="shrink-0" size={12} />
+            <span className="truncate">{translate("arcadeReflex")}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              AudioService.playPop();
+              setActiveTab("extras");
+            }}
+            className={`min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border-2 border-ink text-xs sm:text-sm font-bold transition-all ${
+              activeTab === "extras"
+                ? "bg-gold text-ink shadow-[2px_2px_0_#1E1814]"
+                : "bg-paper text-ink/75 hover:text-ink hover:bg-paper-deep"
+            }`}
+          >
+            <FaToiletPaper className="shrink-0" size={13} />
+            <span className="truncate">{translate("arcadeClassics")}</span>
+          </button>
+        </div>
+
+        {/* Game Views */}
+        {activeTab === "flappy" && (
+          <div className="animate-fade-in">
+            <FlappyCacoGame
+              onBestChange={(val) =>
+                setBests((prev) => ({ ...prev, flappy: val }))
+              }
+            />
+          </div>
+        )}
+
+        {activeTab === "dodge" && (
+          <div className="animate-fade-in">
+            <BossDodgeGame
+              onBestChange={(val) =>
+                setBests((prev) => ({ ...prev, dodge: val }))
+              }
+            />
+          </div>
+        )}
+
+        {activeTab === "reflex" && (
+          <div className="animate-fade-in">
+            <CashRushGame
+              onBestChange={(val) =>
+                setBests((prev) => ({ ...prev, reflex: val }))
+              }
+            />
+          </div>
+        )}
+
+        {/* Classic Extras */}
+        {activeTab === "extras" && (
+          <div className="animate-fade-in">
+            <div className="grid grid-cols-3 max-w-sm mx-auto bg-paper p-1 rounded-xl border-2 border-ink gap-1 mb-6">
+              <button
+                type="button"
+                onClick={() => {
+                  AudioService.playPop();
+                  setClassicTab("paper");
+                }}
+                className={`py-1.5 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
+                  classicTab === "paper"
+                    ? "bg-ink text-paper"
+                    : "text-ink/70 hover:text-ink"
+                }`}
+              >
+                <FaToiletPaper size={11} />
+                <span>{translate("tabPaperShort")}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  AudioService.playPop();
+                  setClassicTab("shampoo");
+                }}
+                className={`py-1.5 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
+                  classicTab === "shampoo"
+                    ? "bg-ink text-paper"
+                    : "text-ink/70 hover:text-ink"
+                }`}
+              >
+                <FaPumpSoap size={11} />
+                <span>{translate("tabShampooShort")}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  AudioService.playPop();
+                  setClassicTab("quiz");
+                }}
+                className={`py-1.5 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
+                  classicTab === "quiz"
+                    ? "bg-ink text-paper"
+                    : "text-ink/70 hover:text-ink"
+                }`}
+              >
+                <FaCrown size={11} />
+                <span>{translate("tabQuizShort")}</span>
+              </button>
             </div>
-          )}
 
-          {/* GAME 2: Boss Dodge */}
-          {activeTab === "dodge" && (
-            <div className="animate-fade-in">
-              <BossDodgeGame
-                onBestChange={(val) =>
-                  setBests((prev) => ({ ...prev, dodge: val }))
-                }
-              />
-            </div>
-          )}
-
-          {/* GAME 3: Cash Rush 30s */}
-          {activeTab === "reflex" && (
-            <div className="animate-fade-in">
-              <CashRushGame
-                onBestChange={(val) =>
-                  setBests((prev) => ({ ...prev, reflex: val }))
-                }
-              />
-            </div>
-          )}
-
-          {/* CLASSIC EXTRAS: Infinite Roll, Shampoo Reader, Persona Quiz */}
-          {activeTab === "extras" && (
-            <div className="animate-fade-in">
-              <div className="grid grid-cols-3 max-w-md mx-auto bg-background-dark/80 p-1 rounded-full border border-primary/15 gap-1 mb-6">
-                <button
-                  type="button"
-                  onClick={() => {
-                    AudioService.playPop();
-                    setClassicTab("paper");
-                  }}
-                  className={`py-1.5 px-2 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
-                    classicTab === "paper"
-                      ? "bg-espresso-soft text-gold-soft shadow-sm"
-                      : "text-secondary-light hover:text-secondary"
-                  }`}
-                >
-                  <FaToiletPaper size={11} />
-                  <span>{translate("tabPaperShort")}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    AudioService.playPop();
-                    setClassicTab("shampoo");
-                  }}
-                  className={`py-1.5 px-2 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
-                    classicTab === "shampoo"
-                      ? "bg-espresso-soft text-gold-soft shadow-sm"
-                      : "text-secondary-light hover:text-secondary"
-                  }`}
-                >
-                  <FaPumpSoap size={11} />
-                  <span>{translate("tabShampooShort")}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    AudioService.playPop();
-                    setClassicTab("quiz");
-                  }}
-                  className={`py-1.5 px-2 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
-                    classicTab === "quiz"
-                      ? "bg-espresso-soft text-gold-soft shadow-sm"
-                      : "text-secondary-light hover:text-secondary"
-                  }`}
-                >
-                  <FaCrown size={11} />
-                  <span>{translate("tabQuizShort")}</span>
-                </button>
-              </div>
-
-              {classicTab === "paper" && (
-                <div className="flex flex-col items-center justify-center py-3 text-center">
-                  <div className="relative mb-6 select-none">
-                    <button
-                      type="button"
-                      onClick={pullPaper}
-                      aria-label="Puxar folha de papel higiênico"
-                      className={`relative cursor-pointer transition-transform duration-300 ease-agency hover:scale-105 active:scale-95 focus:outline-none ${
-                        pullPulse ? "animate-paper-pull" : ""
-                      }`}
-                    >
-                      <div className="w-44 h-44 rounded-full bg-gradient-to-br from-[#fffef8] to-[#f1e7ce] border-[6px] border-primary/80 shadow-xl flex flex-col items-center justify-center p-4 relative overflow-hidden">
-                        <div className="w-14 h-14 rounded-full bg-background-dark border-4 border-primary/50 shadow-inner flex items-center justify-center">
-                          <span className="text-xl">🧻</span>
-                        </div>
-                        <div
-                          className="absolute -bottom-1 w-28 bg-white border-x border-t border-primary/30 rounded-t-sm shadow-md transition-all duration-200 flex flex-col items-center justify-center font-typewriter text-[10px] font-bold text-primary/80"
-                          style={{
-                            height: `${Math.min(
-                              92,
-                              42 + (paperSheetsPulled % 10) * 5
-                            )}px`,
-                          }}
-                        >
-                          <span>PUXAR</span>
-                          <span className="text-xs leading-none mt-0.5">▼</span>
-                        </div>
-                      </div>
-                    </button>
-                  </div>
-
-                  <div className="bg-espresso-soft text-background px-6 py-4 rounded-2xl border border-primary/25 shadow-lg flex items-center gap-6 mb-4">
-                    <div>
-                      <span className="block text-[11px] uppercase tracking-wider text-background/60 font-semibold">
-                        {translate("sheetsPulled")}
-                      </span>
-                      <span className="font-typewriter text-2xl sm:text-3xl font-bold text-gold-soft tabular-nums">
-                        {paperSheetsPulled}
-                      </span>
-                    </div>
-                    <div className="w-[1px] h-9 bg-background/15" />
-                    <div>
-                      <span className="block text-[11px] uppercase tracking-wider text-background/60 font-semibold">
-                        {translate("metersUnrolled")}
-                      </span>
-                      <span className="font-typewriter text-2xl sm:text-3xl font-bold text-background tabular-nums">
-                        {metersUnrolled} m
-                      </span>
-                    </div>
-                  </div>
-
-                  <p className="text-sm text-secondary-light max-w-md">
-                    {translate("paperFidgetDesc")}
-                  </p>
-
-                  {paperSheetsPulled > 0 && (
-                    <button
-                      type="button"
-                      onClick={resetPaper}
-                      className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-secondary-light hover:text-red-700 px-3 py-1.5 rounded-full hover:bg-red-50 transition-colors"
-                    >
-                      <FaRedo size={11} />
-                      <span>{translate("rewindRoll")}</span>
-                    </button>
-                  )}
-                </div>
-              )}
-
-              {classicTab === "shampoo" && (
-                <div className="flex flex-col items-center py-2">
-                  <div className="w-full max-w-md bg-white border-2 border-primary/30 rounded-[1.5rem] p-5 sm:p-7 shadow-lg relative text-left">
-                    <div className="flex items-center justify-between text-[10px] font-typewriter uppercase tracking-[0.2em] text-primary font-bold pb-3 mb-4 border-b border-primary/15">
-                      <span>LABORATOIRES DE TRÔNE</span>
-                      <span>
-                        0{currentBottleIdx + 1}/0{shampooBottles.length}
-                      </span>
-                    </div>
-
-                    <div className="mb-5">
-                      <h3 className="font-display text-2xl sm:text-3xl text-secondary font-bold leading-tight">
-                        {shampooBottles[currentBottleIdx].name}
-                      </h3>
-                      <span className="text-xs sm:text-sm text-primary font-medium block mt-1 italic">
-                        {shampooBottles[currentBottleIdx].type}
-                      </span>
-                    </div>
-
-                    <div className="mb-4">
-                      <span className="text-xs font-bold uppercase tracking-wider text-secondary-light block mb-1.5">
-                        Instruções
-                      </span>
-                      <p className="text-sm text-secondary bg-background-dark/60 p-3.5 rounded-xl border border-primary/10 leading-relaxed">
-                        {shampooBottles[currentBottleIdx].instructions}
-                      </p>
-                    </div>
-
-                    <div className="mb-4">
-                      <span className="text-xs font-bold uppercase tracking-wider text-secondary-light block mb-1.5">
-                        Composição Química / Ingredients
-                      </span>
-                      <div className="bg-background-dark/35 p-3.5 rounded-xl border border-primary/10 font-typewriter text-[11px] leading-relaxed text-secondary/85 max-h-36 overflow-y-auto">
-                        {shampooBottles[currentBottleIdx].ingredients.join(" • ")}
-                      </div>
-                    </div>
-
-                    <div className="text-xs text-primary-dark bg-amber-50/90 p-3 rounded-xl border border-gold/30 italic">
-                      {shampooBottles[currentBottleIdx].warning}
-                    </div>
-                  </div>
-
+            {classicTab === "paper" && (
+              <div className="flex flex-col items-center justify-center py-3 text-center">
+                <div className="relative mb-6 select-none">
                   <button
                     type="button"
-                    onClick={nextBottle}
-                    className="mt-6 min-h-[44px] py-2.5 px-6 rounded-full text-sm sm:text-base font-bold bg-primary hover:bg-primary-dark text-background shadow-md transition-all duration-300 ease-agency active:scale-95 flex items-center gap-2"
+                    onClick={pullPaper}
+                    aria-label="Puxar folha de papel higiênico"
+                    className={`relative cursor-pointer transition-transform hover:scale-105 active:scale-95 focus:outline-none ${
+                      pullPulse ? "animate-paper-pull" : ""
+                    }`}
                   >
-                    <FaDice />
-                    <span>{translate("nextBottle")}</span>
+                    <div className="w-44 h-44 rounded-full bg-paper border-4 border-ink shadow-[4px_4px_0_#1E1814] flex flex-col items-center justify-center p-4 relative overflow-hidden">
+                      <div className="w-14 h-14 rounded-full bg-paper-deep border-2 border-ink flex items-center justify-center">
+                        <span className="text-xl">🧻</span>
+                      </div>
+                      <div
+                        className="absolute -bottom-1 w-28 bg-white border-x-2 border-t-2 border-ink transition-all duration-200 flex flex-col items-center justify-center font-typewriter text-[10px] font-bold text-ink"
+                        style={{
+                          height: `${Math.min(
+                            92,
+                            42 + (paperSheetsPulled % 10) * 5
+                          )}px`,
+                        }}
+                      >
+                        <span>PUXAR</span>
+                        <span className="text-xs leading-none mt-0.5">▼</span>
+                      </div>
+                    </div>
                   </button>
                 </div>
-              )}
 
-              {classicTab === "quiz" && (
-                <div className="py-2">
-                  {!quizSubmitted ? (
-                    <div className="flex flex-col gap-5 max-w-2xl mx-auto">
-                      <div className="flex items-center justify-between gap-3 text-xs font-typewriter text-secondary-light">
-                        <span>
-                          Progresso: {answeredCount}/{quizQuestions.length}
-                        </span>
-                        <div className="flex-1 max-w-[180px] h-2 bg-background-dark rounded-full overflow-hidden">
-                          <div
-                            className="h-full bg-primary transition-all duration-500 ease-agency rounded-full"
-                            style={{
-                              width: `${
-                                (answeredCount / quizQuestions.length) * 100
-                              }%`,
-                            }}
-                          />
-                        </div>
-                      </div>
-
-                      {quizQuestions.map((q, qIdx) => (
-                        <div
-                          key={qIdx}
-                          className="bg-white p-4 sm:p-6 rounded-2xl border border-primary/15 shadow-sm"
-                        >
-                          <span className="font-typewriter text-[11px] uppercase tracking-wider text-primary font-bold block mb-1">
-                            Pergunta 0{qIdx + 1} / 0{quizQuestions.length}
-                          </span>
-                          <h4 className="font-display text-lg sm:text-xl text-secondary font-bold mb-3.5 leading-snug">
-                            {q.question}
-                          </h4>
-
-                          <div className="flex flex-col gap-2">
-                            {q.options.map((opt, optIdx) => {
-                              const selected = quizAnswers[qIdx] === optIdx;
-                              return (
-                                <button
-                                  key={optIdx}
-                                  type="button"
-                                  onClick={() =>
-                                    handleSelectQuizOption(qIdx, optIdx)
-                                  }
-                                  className={`text-left p-3.5 rounded-xl border text-sm transition-all duration-200 flex items-center justify-between gap-3 ${
-                                    selected
-                                      ? "bg-primary/10 border-primary text-primary-dark font-bold shadow-sm"
-                                      : "bg-[#fffdf9] border-primary/15 text-secondary hover:bg-background-dark/60"
-                                  }`}
-                                >
-                                  <span>{opt.text}</span>
-                                  <span
-                                    className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 border ${
-                                      selected
-                                        ? "bg-primary border-primary text-background"
-                                        : "border-primary/25"
-                                    }`}
-                                  >
-                                    {selected && <FaCheck size={9} />}
-                                  </span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      ))}
-
-                      <button
-                        type="button"
-                        disabled={!isQuizComplete}
-                        onClick={calculatePersonaResult}
-                        className={`w-full min-h-[48px] py-3.5 px-6 rounded-full text-base font-bold shadow-lg transition-all duration-300 ease-agency flex items-center justify-center gap-2 ${
-                          isQuizComplete
-                            ? "bg-primary hover:bg-primary-dark text-background active:scale-[0.98] cursor-pointer"
-                            : "bg-background-dark text-secondary-light/60 cursor-not-allowed shadow-none"
-                        }`}
-                      >
-                        <FaCrown />
-                        <span>{translate("revealPersona")}</span>
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="max-w-md mx-auto bg-espresso-soft text-background border border-gold/30 rounded-2xl p-6 sm:p-8 shadow-xl text-center flex flex-col items-center animate-fade-in">
-                      <div className="w-16 h-16 rounded-2xl bg-gold/15 border border-gold/30 flex items-center justify-center text-3xl mb-4">
-                        👑
-                      </div>
-                      <span className="font-typewriter text-[10px] uppercase tracking-[0.2em] text-gold-soft font-bold">
-                        SEU ARQUÉTIPO DO TRONO
-                      </span>
-                      <h3 className="font-display text-2xl sm:text-3xl text-background font-bold my-2 leading-tight">
-                        {getPersonaResult().title}
-                      </h3>
-                      <p className="text-sm sm:text-base text-background/80 my-3 bg-background/[0.06] p-4 rounded-xl border border-background/10 leading-relaxed">
-                        {getPersonaResult().desc}
-                      </p>
-
-                      <button
-                        type="button"
-                        onClick={resetQuiz}
-                        className="mt-4 min-h-[44px] py-2.5 px-6 rounded-full text-sm font-bold bg-gold hover:bg-gold-soft text-espresso shadow transition-colors flex items-center gap-2"
-                      >
-                        <FaRedo size={11} />
-                        <span>{translate("retakeQuiz")}</span>
-                      </button>
-                    </div>
-                  )}
+                <div className="bg-ink text-paper px-6 py-3.5 rounded-xl border-2 border-ink flex items-center gap-6 mb-4">
+                  <div>
+                    <span className="block text-[11px] uppercase tracking-wider text-paper/65 font-semibold">
+                      {translate("sheetsPulled")}
+                    </span>
+                    <span className="font-typewriter text-2xl sm:text-3xl font-bold text-gold-soft tabular-nums">
+                      {paperSheetsPulled}
+                    </span>
+                  </div>
+                  <div className="w-[1px] h-9 bg-paper/20" />
+                  <div>
+                    <span className="block text-[11px] uppercase tracking-wider text-paper/65 font-semibold">
+                      {translate("metersUnrolled")}
+                    </span>
+                    <span className="font-typewriter text-2xl sm:text-3xl font-bold text-paper tabular-nums">
+                      {metersUnrolled} m
+                    </span>
+                  </div>
                 </div>
-              )}
-            </div>
-          )}
-        </div>
+
+                <p className="text-sm text-secondary-light max-w-md">
+                  {translate("paperFidgetDesc")}
+                </p>
+
+                {paperSheetsPulled > 0 && (
+                  <button
+                    type="button"
+                    onClick={resetPaper}
+                    className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-secondary-light hover:text-red-700"
+                  >
+                    <FaRedo size={11} />
+                    <span>{translate("rewindRoll")}</span>
+                  </button>
+                )}
+              </div>
+            )}
+
+            {classicTab === "shampoo" && (
+              <div className="flex flex-col items-center py-2">
+                <div className="w-full max-w-md bg-paper border-2 border-ink rounded-2xl p-5 sm:p-6 shadow-[4px_4px_0_#1E1814] text-left">
+                  <div className="flex items-center justify-between text-[10px] font-typewriter uppercase tracking-widest text-primary font-bold pb-3 mb-3 border-b-2 border-ink/15">
+                    <span>LABORATOIRES DE TRÔNE</span>
+                    <span>
+                      0{currentBottleIdx + 1}/0{shampooBottles.length}
+                    </span>
+                  </div>
+
+                  <div className="mb-4">
+                    <h3 className="font-display text-2xl text-ink font-bold leading-tight">
+                      {shampooBottles[currentBottleIdx].name}
+                    </h3>
+                    <span className="text-xs text-primary font-semibold block mt-1 italic">
+                      {shampooBottles[currentBottleIdx].type}
+                    </span>
+                  </div>
+
+                  <div className="mb-4">
+                    <span className="text-xs font-bold uppercase text-secondary-light block mb-1">
+                      Instruções
+                    </span>
+                    <p className="text-sm text-ink bg-white p-3 rounded-xl border border-ink/20 leading-relaxed">
+                      {shampooBottles[currentBottleIdx].instructions}
+                    </p>
+                  </div>
+
+                  <div className="mb-4">
+                    <span className="text-xs font-bold uppercase text-secondary-light block mb-1">
+                      Composição Química
+                    </span>
+                    <div className="bg-white p-3 rounded-xl border border-ink/20 font-typewriter text-[11px] leading-relaxed text-ink/85 max-h-36 overflow-y-auto">
+                      {shampooBottles[currentBottleIdx].ingredients.join(" • ")}
+                    </div>
+                  </div>
+
+                  <div className="text-xs text-ink bg-gold/25 p-3 rounded-xl border border-ink/25 italic">
+                    {shampooBottles[currentBottleIdx].warning}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={nextBottle}
+                  className="press-btn mt-5 py-2.5 px-6 rounded-xl text-sm font-bold bg-primary text-background flex items-center gap-2"
+                >
+                  <FaDice />
+                  <span>{translate("nextBottle")}</span>
+                </button>
+              </div>
+            )}
+
+            {classicTab === "quiz" && (
+              <div className="py-2">
+                {!quizSubmitted ? (
+                  <div className="flex flex-col gap-4 max-w-2xl mx-auto">
+                    <div className="flex items-center justify-between gap-3 text-xs font-typewriter text-secondary-light">
+                      <span>
+                        Progresso: {answeredCount}/{quizQuestions.length}
+                      </span>
+                      <div className="flex-1 max-w-[160px] h-2 bg-paper rounded-full overflow-hidden border border-ink">
+                        <div
+                          className="h-full bg-primary transition-all duration-300"
+                          style={{
+                            width: `${
+                              (answeredCount / quizQuestions.length) * 100
+                            }%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    {quizQuestions.map((q, qIdx) => (
+                      <div
+                        key={qIdx}
+                        className="bg-paper p-4 sm:p-5 rounded-xl border-2 border-ink"
+                      >
+                        <h4 className="font-display text-lg text-ink font-bold mb-3">
+                          {qIdx + 1}. {q.question}
+                        </h4>
+
+                        <div className="flex flex-col gap-2">
+                          {q.options.map((opt, optIdx) => {
+                            const selected = quizAnswers[qIdx] === optIdx;
+                            return (
+                              <button
+                                key={optIdx}
+                                type="button"
+                                onClick={() =>
+                                  handleSelectQuizOption(qIdx, optIdx)
+                                }
+                                className={`text-left p-3 rounded-xl border-2 text-sm font-medium transition-all flex items-center justify-between gap-3 ${
+                                  selected
+                                    ? "bg-gold border-ink text-ink font-bold shadow-[2px_2px_0_#1E1814]"
+                                    : "bg-white border-ink/20 text-ink hover:border-ink"
+                                }`}
+                              >
+                                <span>{opt.text}</span>
+                                {selected && <FaCheck size={12} className="shrink-0" />}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ))}
+
+                    <button
+                      type="button"
+                      disabled={!isQuizComplete}
+                      onClick={calculatePersonaResult}
+                      className={`w-full py-3.5 px-6 rounded-xl text-base font-bold flex items-center justify-center gap-2 ${
+                        isQuizComplete
+                          ? "press-btn bg-primary text-background cursor-pointer"
+                          : "bg-paper-deep text-secondary-light border-2 border-ink/20 cursor-not-allowed"
+                      }`}
+                    >
+                      <FaCrown />
+                      <span>{translate("revealPersona")}</span>
+                    </button>
+                  </div>
+                ) : (
+                  <div className="max-w-md mx-auto bg-paper border-2 border-ink rounded-2xl p-6 shadow-[4px_4px_0_#1E1814] text-center flex flex-col items-center animate-fade-in">
+                    <div className="text-4xl mb-2">👑</div>
+                    <h3 className="font-display text-2xl sm:text-3xl text-ink font-bold mb-2">
+                      {getPersonaResult().title}
+                    </h3>
+                    <p className="text-sm sm:text-base text-ink/85 my-2 bg-white p-4 rounded-xl border-2 border-ink/15 leading-relaxed">
+                      {getPersonaResult().desc}
+                    </p>
+
+                    <button
+                      type="button"
+                      onClick={resetQuiz}
+                      className="press-btn mt-4 py-2.5 px-6 rounded-xl text-sm font-bold bg-gold text-ink flex items-center gap-2"
+                    >
+                      <FaRedo size={11} />
+                      <span>{translate("retakeQuiz")}</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </section>
   );

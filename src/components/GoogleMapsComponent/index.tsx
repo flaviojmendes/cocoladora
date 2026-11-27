@@ -13,7 +13,6 @@ import { Modal } from "../Modal";
 import { Location } from "../../entities/Location";
 import {
   FaCheckSquare,
-  FaMapMarkedAlt,
   FaRegSquare,
   FaToiletPaper,
   FaMapMarkerAlt,
@@ -266,7 +265,6 @@ export function GoogleMapComponent({
     lat: number;
     lng: number;
   } | null>(null);
-
   const [clickedLocation, setClickedLocation] = useState<
     Place | Location | null
   >(null);
@@ -278,7 +276,6 @@ export function GoogleMapComponent({
     calculated: true,
     rated: true,
   });
-
   const [searchedPlace, setSearchedPlace] = useState<AutocompletePlace | null>(
     null
   );
@@ -304,25 +301,20 @@ export function GoogleMapComponent({
             lng: position.coords.longitude,
           });
         },
-        () => {
-          setUserLocation({ lat: -23.5505, lng: -46.6333 });
-        }
+        () => setUserLocation({ lat: -23.5505, lng: -46.6333 })
       );
     } else {
       setUserLocation({ lat: -23.5505, lng: -46.6333 });
     }
   }, []);
 
-  const defaultCenter = { lat: -23.5505, lng: -46.6333 };
-  const center = userLocation || defaultCenter;
+  const center = userLocation || { lat: -23.5505, lng: -46.6333 };
 
-  const isPlace = (item: Place | Location | null): item is Place => {
-    return item !== null && (item as Place).cleanRating !== undefined;
-  };
+  const isPlace = (item: Place | Location | null): item is Place =>
+    item !== null && (item as Place).cleanRating !== undefined;
 
-  const isLocation = (item: Place | Location | null): item is Location => {
-    return item !== null && (item as Location).totalearned !== undefined;
-  };
+  const isLocation = (item: Place | Location | null): item is Location =>
+    item !== null && (item as Location).totalearned !== undefined;
 
   const jitteredLocations = useMemo(() => {
     const coordCounts: { [key: string]: number } = {};
@@ -332,11 +324,7 @@ export function GoogleMapComponent({
       const key = `${lat.toFixed(4)},${lng.toFixed(4)}`;
       const index = coordCounts[key] || 0;
       coordCounts[key] = index + 1;
-
-      if (index === 0) {
-        return { ...loc, displayLat: lat, displayLng: lng };
-      }
-
+      if (index === 0) return { ...loc, displayLat: lat, displayLng: lng };
       const angle = (index * 137.5 * Math.PI) / 180;
       const radius = 0.0006 * Math.sqrt(index);
       return {
@@ -356,221 +344,190 @@ export function GoogleMapComponent({
     setIsModalOpen(true);
   };
 
-  const renderRatingBar = (score: number = 0) => {
-    return (
-      <div className="flex items-center justify-center gap-1 mt-1">
-        {[1, 2, 3, 4, 5].map((i) => (
-          <FaToiletPaper
-            key={i}
-            size={16}
-            className={i <= score ? "text-gold" : "text-[#ddd2bc]"}
-          />
-        ))}
-        <span className="font-typewriter text-sm text-primary-dark font-bold ml-1 tabular-nums">
-          {score}/5
-        </span>
-      </div>
-    );
-  };
+  const renderRatingBar = (score: number = 0) => (
+    <div className="flex items-center justify-center gap-1 mt-1">
+      {[1, 2, 3, 4, 5].map((i) => (
+        <FaToiletPaper
+          key={i}
+          size={16}
+          className={i <= score ? "text-primary" : "text-ink/20"}
+        />
+      ))}
+      <span className="font-typewriter text-sm text-ink font-bold ml-1 tabular-nums">
+        {score}/5
+      </span>
+    </div>
+  );
 
   const placesList = Object.values(places || {});
 
   return (
-    <section className="w-full max-w-6xl mx-auto px-4 sm:px-6">
-      <div className="bezel-outer">
-        <div className="bezel-inner text-secondary p-5 sm:p-8 lg:p-10">
-          {/* Header + Mobile-Safe Wrapping Filter Controls */}
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between pb-5 border-b border-primary/15 mb-6 gap-4">
-            <div>
-              <span className="inline-flex items-center gap-1.5 text-[10px] font-typewriter uppercase tracking-[0.2em] text-primary font-bold mb-1.5">
-                <FaMapMarkedAlt />
-                <span>MAPA GLOBAL EM TEMPO REAL</span>
-              </span>
-              <h2 className="font-display text-2xl sm:text-4xl text-secondary font-bold leading-tight tracking-tight">
-                {translate("exploreMapTitle")}
-              </h2>
-              <p className="text-sm sm:text-base text-secondary-light mt-1 max-w-xl">
-                {translate("exploreSubtitle")}
-              </p>
-            </div>
-
-            {/* Responsive Wrapping Filter Pills */}
-            <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
-              <button
-                type="button"
-                onClick={() => {
-                  AudioService.playPop();
-                  setDisplayMarkers((prev) => ({
-                    ...prev,
-                    calculated: !prev.calculated,
-                  }));
-                }}
-                className={`flex-1 sm:flex-initial min-h-[42px] inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold border transition-all duration-300 ease-agency active:scale-95 ${
-                  displayMarkers.calculated
-                    ? "bg-primary text-background border-primary shadow-sm"
-                    : "bg-background-dark/80 text-secondary border-primary/15 hover:border-primary/40"
-                }`}
-              >
-                {displayMarkers.calculated ? (
-                  <FaCheckSquare size={13} className="shrink-0" />
-                ) : (
-                  <FaRegSquare size={13} className="shrink-0" />
-                )}
-                <img
-                  src="/caco.webp"
-                  alt="Pausas"
-                  className="w-5 h-5 object-contain shrink-0"
-                />
-                <span className="truncate">{translate("calculatedSessions")}</span>
-                <span
-                  className={`text-[11px] px-1.5 py-0.5 rounded-full font-typewriter tabular-nums shrink-0 ${
-                    displayMarkers.calculated
-                      ? "bg-background/20 text-background"
-                      : "bg-primary/10 text-primary-dark"
-                  }`}
-                >
-                  {locations.length}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  AudioService.playPop();
-                  setDisplayMarkers((prev) => ({
-                    ...prev,
-                    rated: !prev.rated,
-                  }));
-                }}
-                className={`flex-1 sm:flex-initial min-h-[42px] inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold border transition-all duration-300 ease-agency active:scale-95 ${
-                  displayMarkers.rated
-                    ? "bg-primary text-background border-primary shadow-sm"
-                    : "bg-background-dark/80 text-secondary border-primary/15 hover:border-primary/40"
-                }`}
-              >
-                {displayMarkers.rated ? (
-                  <FaCheckSquare size={13} className="shrink-0" />
-                ) : (
-                  <FaRegSquare size={13} className="shrink-0" />
-                )}
-                <img
-                  src="/sam.webp"
-                  alt="Avaliados"
-                  className="w-5 h-5 object-contain shrink-0"
-                />
-                <span className="truncate">{translate("ratedBathrooms")}</span>
-                <span
-                  className={`text-[11px] px-1.5 py-0.5 rounded-full font-typewriter tabular-nums shrink-0 ${
-                    displayMarkers.rated
-                      ? "bg-background/20 text-background"
-                      : "bg-primary/10 text-primary-dark"
-                  }`}
-                >
-                  {placesList.length}
-                </span>
-              </button>
-            </div>
-          </div>
-
-          {/* Search Bar */}
-          <div className="mb-4">
-            <PlaceAutocomplete
-              value={searchQuery}
-              onChange={(val) => {
-                setSearchQuery(val);
-                if (!val) setSearchedPlace(null);
-              }}
-              onSelectPlace={handleSelectMapPlace}
-              userLat={center.lat}
-              userLng={center.lng}
-              placeholder={translate("searchMapPlaceholder")}
-            />
-
-            {searchedPlace && (
-              <div className="mt-2 py-2 px-3.5 bg-amber-50 rounded-xl border border-gold/40 flex items-center justify-between gap-2 text-xs sm:text-sm text-primary-dark">
-                <span className="flex items-center gap-1.5 min-w-0">
-                  <FaMapMarkerAlt className="text-primary shrink-0" />
-                  <strong className="truncate">{searchedPlace.name}</strong>
-                  <span className="hidden sm:inline text-secondary-light truncate">
-                    — {searchedPlace.fullAddress}
-                  </span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    AudioService.playPop();
-                    setSearchedPlace(null);
-                    setSearchQuery("");
-                  }}
-                  className="text-primary hover:text-primary-dark font-semibold underline text-xs shrink-0 cursor-pointer"
-                >
-                  Limpar
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Responsive Height Map Frame */}
-          <div className="h-[360px] sm:h-[460px] lg:h-[520px] w-full rounded-2xl overflow-hidden border-2 border-primary/20 shadow-inner relative">
-            <MapContainer
-              style={mapFillStyle}
-              center={center}
-              zoom={4}
-              scrollWheelZoom={false}
-            >
-              <TileLayer
-                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-              />
-
-              <SetViewOnce coords={userLocation} />
-              <MapPanController targetCoords={mapTarget} zoom={14} />
-
-              {searchedPlace && (
-                <Marker
-                  position={{
-                    lat: searchedPlace.latitude,
-                    lng: searchedPlace.longitude,
-                  }}
-                >
-                  <Popup>
-                    <div className="p-1">
-                      <strong className="text-primary-dark block text-sm font-bold">
-                        {searchedPlace.name}
-                      </strong>
-                      <span className="text-xs text-secondary-light block mt-0.5">
-                        {searchedPlace.fullAddress}
-                      </span>
-                    </div>
-                  </Popup>
-                </Marker>
-              )}
-
-              <ClusteredLayers
-                locations={jitteredLocations}
-                places={placesList}
-                showCalculated={displayMarkers.calculated}
-                showRated={displayMarkers.rated}
-                onSelectLocation={(loc, siblings) => openDetail(loc, siblings)}
-                onSelectPlace={(place, siblings) => openDetail(place, siblings)}
-              />
-            </MapContainer>
-          </div>
-
-          {(placesList.length > 0 || locations.length > 0) && (
-            <p className="mt-3.5 flex items-center justify-center gap-2 text-center text-xs sm:text-sm text-secondary-light">
-              <FaSearchPlus className="text-primary shrink-0" />
-              <span>{translate("mapZoomHint")}</span>
+    <section className="w-full max-w-5xl mx-auto px-4 sm:px-6">
+      <div className="print-sheet text-ink p-4 sm:p-7">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between pb-4 border-b-2 border-ink/10 mb-5 gap-4">
+          <div>
+            <h2 className="font-display text-2xl sm:text-3xl text-ink font-bold leading-tight">
+              {translate("exploreMapTitle")}
+            </h2>
+            <p className="text-sm text-secondary-light mt-1">
+              {translate("exploreSubtitle")}
             </p>
-          )}
+          </div>
 
-          {placesList.length === 0 && locations.length === 0 && (
-            <div className="mt-4 py-3 px-4 bg-background-dark/80 rounded-xl border border-primary/15 text-center text-secondary-light text-sm">
-              Nenhum ponto registrado no mapa ainda. Calcule uma pausa ou avalie
-              um banheiro para adicionar o primeiro marcador.
+          <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+            <button
+              type="button"
+              onClick={() => {
+                AudioService.playPop();
+                setDisplayMarkers((prev) => ({
+                  ...prev,
+                  calculated: !prev.calculated,
+                }));
+              }}
+              className={`flex-1 sm:flex-initial min-h-[40px] inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border-2 border-ink transition-colors ${
+                displayMarkers.calculated
+                  ? "bg-ink text-paper"
+                  : "bg-paper text-ink/70"
+              }`}
+            >
+              {displayMarkers.calculated ? (
+                <FaCheckSquare size={13} className="shrink-0" />
+              ) : (
+                <FaRegSquare size={13} className="shrink-0" />
+              )}
+              <img
+                src="/caco.webp"
+                alt="Pausas"
+                className="w-5 h-5 object-contain shrink-0"
+              />
+              <span className="truncate">{translate("calculatedSessions")}</span>
+              <span className="font-typewriter text-[11px] opacity-80 tabular-nums shrink-0">
+                {locations.length}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                AudioService.playPop();
+                setDisplayMarkers((prev) => ({
+                  ...prev,
+                  rated: !prev.rated,
+                }));
+              }}
+              className={`flex-1 sm:flex-initial min-h-[40px] inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border-2 border-ink transition-colors ${
+                displayMarkers.rated
+                  ? "bg-ink text-paper"
+                  : "bg-paper text-ink/70"
+              }`}
+            >
+              {displayMarkers.rated ? (
+                <FaCheckSquare size={13} className="shrink-0" />
+              ) : (
+                <FaRegSquare size={13} className="shrink-0" />
+              )}
+              <img
+                src="/sam.webp"
+                alt="Avaliados"
+                className="w-5 h-5 object-contain shrink-0"
+              />
+              <span className="truncate">{translate("ratedBathrooms")}</span>
+              <span className="font-typewriter text-[11px] opacity-80 tabular-nums shrink-0">
+                {placesList.length}
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div className="mb-4">
+          <PlaceAutocomplete
+            value={searchQuery}
+            onChange={(val) => {
+              setSearchQuery(val);
+              if (!val) setSearchedPlace(null);
+            }}
+            onSelectPlace={handleSelectMapPlace}
+            userLat={center.lat}
+            userLng={center.lng}
+            placeholder={translate("searchMapPlaceholder")}
+          />
+
+          {searchedPlace && (
+            <div className="mt-2 py-2 px-3 bg-paper rounded-xl border-2 border-ink flex items-center justify-between gap-2 text-xs sm:text-sm text-ink">
+              <span className="flex items-center gap-1.5 min-w-0">
+                <FaMapMarkerAlt className="text-primary shrink-0" />
+                <strong className="truncate">{searchedPlace.name}</strong>
+                <span className="hidden sm:inline text-secondary-light truncate">
+                  — {searchedPlace.fullAddress}
+                </span>
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  AudioService.playPop();
+                  setSearchedPlace(null);
+                  setSearchQuery("");
+                }}
+                className="text-primary font-bold underline text-xs shrink-0"
+              >
+                Limpar
+              </button>
             </div>
           )}
         </div>
+
+        <div className="h-[360px] sm:h-[460px] lg:h-[500px] w-full rounded-xl overflow-hidden border-2 border-ink relative">
+          <MapContainer
+            style={mapFillStyle}
+            center={center}
+            zoom={4}
+            scrollWheelZoom={false}
+          >
+            <TileLayer
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            />
+
+            <SetViewOnce coords={userLocation} />
+            <MapPanController targetCoords={mapTarget} zoom={14} />
+
+            {searchedPlace && (
+              <Marker
+                position={{
+                  lat: searchedPlace.latitude,
+                  lng: searchedPlace.longitude,
+                }}
+              >
+                <Popup>
+                  <div className="p-1">
+                    <strong className="text-ink block text-sm font-bold">
+                      {searchedPlace.name}
+                    </strong>
+                    <span className="text-xs text-secondary-light block mt-0.5">
+                      {searchedPlace.fullAddress}
+                    </span>
+                  </div>
+                </Popup>
+              </Marker>
+            )}
+
+            <ClusteredLayers
+              locations={jitteredLocations}
+              places={placesList}
+              showCalculated={displayMarkers.calculated}
+              showRated={displayMarkers.rated}
+              onSelectLocation={(loc, siblings) => openDetail(loc, siblings)}
+              onSelectPlace={(place, siblings) => openDetail(place, siblings)}
+            />
+          </MapContainer>
+        </div>
+
+        {(placesList.length > 0 || locations.length > 0) && (
+          <p className="mt-3 flex items-center justify-center gap-2 text-center text-xs sm:text-sm text-secondary-light">
+            <FaSearchPlus className="text-primary shrink-0" />
+            <span>{translate("mapZoomHint")}</span>
+          </p>
+        )}
       </div>
 
       <Modal
@@ -601,15 +558,15 @@ export function GoogleMapComponent({
                   setClickedLocation(item);
                   setClusterSiblings(null);
                 }}
-                className="text-left bg-white p-3.5 rounded-xl border border-primary/15 hover:border-primary text-secondary transition-colors flex items-center justify-between gap-2"
+                className="text-left bg-paper p-3 rounded-xl border-2 border-ink/20 hover:border-ink text-ink transition-colors flex items-center justify-between gap-2"
               >
                 {isPlace(item) ? (
-                  <span className="font-bold text-primary-dark truncate">
+                  <span className="font-bold truncate">
                     {item.name || "Banheiro"}
                   </span>
                 ) : (
                   <>
-                    <span className="font-bold text-primary-dark truncate">
+                    <span className="font-bold truncate">
                       {item.city || "Sessão"}
                     </span>
                     <span className="font-typewriter text-sm font-bold text-primary shrink-0 tabular-nums">
@@ -624,23 +581,21 @@ export function GoogleMapComponent({
 
         {!clusterSiblings && clickedLocation && isPlace(clickedLocation) && (
           <div className="flex flex-col gap-5">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-background-dark/70 p-4 rounded-2xl border border-primary/15">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-paper p-4 rounded-xl border-2 border-ink">
               <div className="flex flex-col items-center text-center p-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-secondary-light">
+                <span className="text-xs font-bold uppercase text-secondary-light">
                   {translate("cleaness")}
                 </span>
                 {renderRatingBar(clickedLocation.cleanRating)}
               </div>
-
-              <div className="flex flex-col items-center text-center p-2 border-y sm:border-y-0 sm:border-x border-primary/15">
-                <span className="text-xs font-bold uppercase tracking-wider text-secondary-light">
+              <div className="flex flex-col items-center text-center p-2 border-y sm:border-y-0 sm:border-x border-ink/15">
+                <span className="text-xs font-bold uppercase text-secondary-light">
                   {translate("facilities")}
                 </span>
                 {renderRatingBar(clickedLocation.facilitiesRating)}
               </div>
-
               <div className="flex flex-col items-center text-center p-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-secondary-light">
+                <span className="text-xs font-bold uppercase text-secondary-light">
                   {translate("privacy")}
                 </span>
                 {renderRatingBar(clickedLocation.privacyRating)}
@@ -648,7 +603,7 @@ export function GoogleMapComponent({
             </div>
 
             <div>
-              <h4 className="font-display text-lg text-secondary font-bold mb-2">
+              <h4 className="font-display text-lg text-ink font-bold mb-2">
                 {translate("commentsLabel")}
               </h4>
               <div className="flex flex-col gap-2 max-h-48 overflow-y-auto">
@@ -657,16 +612,16 @@ export function GoogleMapComponent({
                   clickedLocation.notes.map((note, i) => (
                     <div
                       key={i}
-                      className="bg-white p-3.5 rounded-xl border border-primary/15 text-sm text-secondary leading-relaxed"
+                      className="bg-paper p-3 rounded-xl border border-ink/20 text-sm text-ink"
                     >
-                      <span className="text-primary-dark font-bold mr-2">
+                      <span className="text-primary font-bold mr-2">
                         {translate("anonymous")}
                       </span>
                       “{note}”
                     </div>
                   ))
                 ) : typeof clickedLocation.notes === "string" ? (
-                  <div className="bg-white p-3.5 rounded-xl border border-primary/15 text-sm text-secondary">
+                  <div className="bg-paper p-3 rounded-xl border border-ink/20 text-sm text-ink">
                     “{clickedLocation.notes}”
                   </div>
                 ) : (
@@ -681,16 +636,13 @@ export function GoogleMapComponent({
 
         {!clusterSiblings && clickedLocation && isLocation(clickedLocation) && (
           <div className="flex flex-col gap-4 text-center">
-            <div className="w-16 h-16 mx-auto rounded-2xl bg-primary/10 flex items-center justify-center">
-              <img
-                src="/caco.webp"
-                alt="Pausa"
-                className="w-12 h-12 object-contain"
-              />
-            </div>
-
-            <div className="bg-background-dark/80 p-4 rounded-2xl border border-primary/15">
-              <span className="text-xs font-bold uppercase tracking-wider text-secondary-light block">
+            <img
+              src="/caco.webp"
+              alt="Pausa"
+              className="w-14 h-14 mx-auto object-contain"
+            />
+            <div className="bg-paper p-4 rounded-xl border-2 border-ink">
+              <span className="text-xs font-bold uppercase text-secondary-light block">
                 {translate("totalEarned")}
               </span>
               <span className="font-display text-3xl sm:text-4xl text-primary font-bold tabular-nums">
@@ -698,20 +650,20 @@ export function GoogleMapComponent({
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 text-secondary font-typewriter text-sm">
-              <div className="bg-white p-3 rounded-xl border border-primary/15">
+            <div className="grid grid-cols-2 gap-3 text-ink font-typewriter text-sm">
+              <div className="bg-paper p-3 rounded-xl border-2 border-ink/20">
                 <span className="text-[11px] text-secondary-light block">
                   {translate("start")}
                 </span>
-                <span className="font-bold text-primary tabular-nums">
+                <span className="font-bold text-ink tabular-nums">
                   {clickedLocation.timestarted || "-"}
                 </span>
               </div>
-              <div className="bg-white p-3 rounded-xl border border-primary/15">
+              <div className="bg-paper p-3 rounded-xl border-2 border-ink/20">
                 <span className="text-[11px] text-secondary-light block">
                   {translate("end")}
                 </span>
-                <span className="font-bold text-primary tabular-nums">
+                <span className="font-bold text-ink tabular-nums">
                   {clickedLocation.timeended || "-"}
                 </span>
               </div>

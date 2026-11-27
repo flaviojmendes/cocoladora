@@ -167,7 +167,7 @@ export function PlaceAutocomplete({
           placeholder={placeholder || translate("searchPlace")}
           className={
             inputClassName ||
-            "w-full py-2.5 pl-9 pr-8 rounded-xl border-2 border-primary/25 focus:border-primary focus:ring-4 focus:ring-primary/10 text-sm sm:text-base text-secondary bg-white focus:outline-none transition-all placeholder:text-secondary-light/60"
+            "w-full py-2.5 pl-9 pr-8 rounded-xl border-2 border-ink focus:ring-2 focus:ring-gold text-sm sm:text-base text-ink bg-white focus:outline-none transition-all placeholder:text-secondary-light/60"
           }
         />
 

@@ -36,9 +36,9 @@ export function Menu({
   };
 
   return (
-    <div className="flex flex-col w-full max-w-6xl mx-auto px-4 sm:px-6">
-      {/* Compact Tactile 2-Way Studio Bar — Keeps Calculator Above the Fold! */}
-      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 mb-4 sm:mb-5">
+    <div className="flex flex-col w-full max-w-5xl mx-auto px-4 sm:px-6">
+      {/* Manila-Folder Ledger Tabs physically attached to the sheet below */}
+      <div className="flex items-end gap-1.5 sm:gap-2 pl-2 sm:pl-4">
         <button
           type="button"
           onClick={() => {
@@ -51,25 +51,13 @@ export function Menu({
               });
             } catch {}
           }}
-          className={`group flex items-center justify-between gap-2 sm:gap-3 px-3.5 sm:px-5 py-3 sm:py-3.5 rounded-2xl border transition-all duration-300 ease-agency active:scale-[0.98] text-left ${
+          className={`relative px-4 sm:px-6 py-2.5 sm:py-3 rounded-t-xl border-2 border-b-0 border-ink font-display text-base sm:text-lg font-bold transition-colors flex items-center gap-2 ${
             selectedComponent === ComponentType.Calculator
-              ? "bg-primary border-gold/60 text-background shadow-[0_12px_30px_-10px_rgba(217,155,56,0.45)]"
-              : "bg-espresso-card border-background/10 text-background/75 hover:text-background hover:border-background/25"
+              ? "bg-background text-ink -mb-[2px] z-10 pb-3 sm:pb-3.5"
+              : "bg-paper-deep text-ink/65 hover:text-ink hover:bg-background-dark"
           }`}
         >
-          <div className="min-w-0">
-            <span className="font-display text-base sm:text-xl font-bold block leading-tight truncate">
-              {translate("calculatePoop")} 💩
-            </span>
-            <span className="hidden sm:block text-xs opacity-80 mt-0.5 truncate">
-              {translate("menuCalcSubtitle")}
-            </span>
-          </div>
-          <img
-            src="/caco.webp"
-            alt="Caco"
-            className="w-9 h-9 sm:w-11 sm:h-11 object-contain shrink-0 transition-transform duration-300 group-hover:scale-110"
-          />
+          <span>{translate("calculatePoop")} 💩</span>
         </button>
 
         <button
@@ -84,30 +72,18 @@ export function Menu({
               });
             } catch {}
           }}
-          className={`group flex items-center justify-between gap-2 sm:gap-3 px-3.5 sm:px-5 py-3 sm:py-3.5 rounded-2xl border transition-all duration-300 ease-agency active:scale-[0.98] text-left ${
+          className={`relative px-4 sm:px-6 py-2.5 sm:py-3 rounded-t-xl border-2 border-b-0 border-ink font-display text-base sm:text-lg font-bold transition-colors flex items-center gap-2 ${
             selectedComponent === ComponentType.RatePlace
-              ? "bg-primary border-gold/60 text-background shadow-[0_12px_30px_-10px_rgba(217,155,56,0.45)]"
-              : "bg-espresso-card border-background/10 text-background/75 hover:text-background hover:border-background/25"
+              ? "bg-background text-ink -mb-[2px] z-10 pb-3 sm:pb-3.5"
+              : "bg-paper-deep text-ink/65 hover:text-ink hover:bg-background-dark"
           }`}
         >
-          <div className="min-w-0">
-            <span className="font-display text-base sm:text-xl font-bold block leading-tight truncate">
-              {translate("ratePoop")} 🧻
-            </span>
-            <span className="hidden sm:block text-xs opacity-80 mt-0.5 truncate">
-              {translate("menuRateSubtitle")}
-            </span>
-          </div>
-          <img
-            src="/sam.webp"
-            alt="Sam"
-            className="w-9 h-9 sm:w-11 sm:h-11 object-contain shrink-0 transition-transform duration-300 group-hover:scale-110"
-          />
+          <span>{translate("ratePoop")} 🧻</span>
         </button>
       </div>
 
-      {/* Active Studio Panel — Calculator stays mounted for live timer continuity */}
-      <div className="w-full">
+      {/* Active Print Sheet */}
+      <div className="w-full relative z-0">
         <Calculator
           selectedComponent={selectedComponent}
           setSelectedComponent={setSelectedComponent}

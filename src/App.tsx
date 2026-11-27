@@ -10,7 +10,6 @@ import { Menu } from "./components/Menu";
 import {
   FaArrowRight,
   FaDonate,
-  FaGamepad,
   FaInstagram,
   FaPaypal,
   FaRocket,
@@ -28,7 +27,6 @@ import {
   ParallaxLayer,
   Reveal,
   ScrollProgressBar,
-  SpotlightSurface,
 } from "./components/MotionPrimitives";
 import { LiveTimerHudState } from "./components/Calculator";
 
@@ -58,7 +56,6 @@ function App() {
 
   useEffect(() => {
     let isMounted = true;
-
     async function loadData() {
       try {
         const data = await ApiService.getBootstrap();
@@ -72,9 +69,7 @@ function App() {
         if (isMounted) setIsLoading(false);
       }
     }
-
     loadData();
-
     return () => {
       isMounted = false;
     };
@@ -97,11 +92,7 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (mobileNavOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
+    document.body.style.overflow = mobileNavOpen ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
@@ -117,14 +108,6 @@ function App() {
   const toggleMasterSound = () => {
     const next = AudioService.toggleSound();
     setSoundEnabled(next);
-  };
-
-  const handleLocationsUpdated = (updatedLocations: Location[]) => {
-    setLocations(updatedLocations);
-  };
-
-  const handlePlaceAdded = (updatedPlaces: { [key: string]: Place }) => {
-    setPlaces(updatedPlaces);
   };
 
   const openZeroToMVP = () => {
@@ -150,78 +133,56 @@ function App() {
   const placesCount = Object.keys(places || {}).length;
 
   return (
-    <div className="relative bg-espresso min-h-[100dvh] w-full flex flex-col text-background font-body overflow-x-clip">
-      {/* Subtle fixed film-grain texture */}
-      <div className="agency-grain" aria-hidden="true" />
+    <div className="relative bg-paper min-h-[100dvh] w-full flex flex-col text-ink font-body overflow-x-clip">
+      <div className="paper-grain" aria-hidden="true" />
       <ScrollProgressBar />
 
-      {/* Ambient warm parallax depth lighting */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-0 right-0 h-[760px] overflow-hidden"
-      >
-        <div className="agency-grid-bg absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_78%)]" />
-        <ParallaxLayer
-          speed={0.14}
-          className="absolute -top-32 left-1/2 -translate-x-1/2 w-[560px] sm:w-[860px] h-[420px] rounded-full bg-[#b56d37]/20 blur-[110px]"
-        >
-          <div className="w-full h-full" />
-        </ParallaxLayer>
-        <ParallaxLayer
-          speed={-0.1}
-          className="hidden md:block absolute top-48 -right-24 w-[380px] h-[380px] rounded-full bg-[#d99b38]/10 blur-[100px]"
-        >
-          <div className="w-full h-full" />
-        </ParallaxLayer>
-      </div>
-
-      {/* Floating Fluid Island Header */}
-      <header className="sticky top-2.5 sm:top-4 z-40 w-full px-3 sm:px-6 pointer-events-none">
-        <div className="pointer-events-auto max-w-6xl mx-auto bg-[#221c18]/85 backdrop-blur-xl border border-background/[0.12] rounded-full px-3 sm:px-4 py-1.5 sm:py-2 shadow-[0_14px_36px_-10px_rgba(0,0,0,0.65)] flex items-center justify-between gap-2">
-          {/* Brand */}
+      {/* Clean Editorial Top Utility Bar — Zero pill-inside-pill bloat */}
+      <header className="sticky top-0 z-40 w-full bg-paper/95 backdrop-blur-sm border-b-2 border-ink">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
+          {/* Brand Wordmark */}
           <a
             href="#top"
             onClick={() => setMobileNavOpen(false)}
-            className="flex items-center gap-2 pl-1 pr-2 py-0.5 rounded-full hover:bg-background/5 transition-colors duration-300 ease-agency shrink-0"
+            className="flex items-center gap-2 shrink-0 group"
           >
             <img
               src="/caco.webp"
               alt="Cocoladora"
-              className="w-7 h-7 sm:w-8 sm:h-8 object-contain"
+              className="w-7 h-7 sm:w-8 sm:h-8 object-contain transition-transform duration-300 group-hover:-rotate-6"
             />
-            <span className="font-brand text-xl sm:text-2xl tracking-wide text-background leading-none">
+            <span className="font-brand text-2xl sm:text-[1.75rem] tracking-wide text-ink leading-none">
               Cocoladora
             </span>
           </a>
 
-          {/* Desktop Anchor Pills */}
+          {/* Clean Text Links (Desktop) */}
           <nav
             aria-label="Navegação principal"
-            className="hidden lg:flex items-center gap-1 bg-background/[0.04] px-1.5 py-1 rounded-full border border-background/[0.08]"
+            className="hidden md:flex items-center gap-6"
           >
             {navItems.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
                 onClick={() => AudioService.playPop()}
-                className="px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide text-background/75 hover:text-background hover:bg-background/10 transition-all duration-300 ease-agency"
+                className="text-sm font-semibold text-ink/70 hover:text-primary transition-colors"
               >
                 {item.label}
               </a>
             ))}
           </nav>
 
-          {/* Right Controls */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <div className="flex items-center bg-background/[0.07] p-0.5 rounded-full border border-background/[0.12]">
+          {/* Compact Utility Controls */}
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="inline-flex items-center border-2 border-ink rounded-lg overflow-hidden bg-background text-[11px] font-typewriter font-bold">
               <button
                 type="button"
                 onClick={() => changeLanguage("pt")}
-                aria-label="Português"
-                className={`px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold tracking-wider transition-all duration-300 ease-agency ${
+                className={`px-2 py-1 transition-colors ${
                   currentLang.includes("pt")
-                    ? "bg-primary text-background shadow-sm"
-                    : "text-background/65 hover:text-background"
+                    ? "bg-ink text-background"
+                    : "text-ink/70 hover:text-ink"
                 }`}
               >
                 PT
@@ -229,11 +190,10 @@ function App() {
               <button
                 type="button"
                 onClick={() => changeLanguage("en")}
-                aria-label="English"
-                className={`px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold tracking-wider transition-all duration-300 ease-agency ${
+                className={`px-2 py-1 transition-colors ${
                   currentLang.includes("en")
-                    ? "bg-primary text-background shadow-sm"
-                    : "text-background/65 hover:text-background"
+                    ? "bg-ink text-background"
+                    : "text-ink/70 hover:text-ink"
                 }`}
               >
                 EN
@@ -245,10 +205,10 @@ function App() {
               onClick={toggleMasterSound}
               aria-label={soundEnabled ? "Desativar sons" : "Ativar sons"}
               title={soundEnabled ? "Sons ativados" : "Sons mutados"}
-              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full border flex items-center justify-center transition-all duration-300 ease-agency active:scale-95 ${
+              className={`w-8 h-8 rounded-lg border-2 border-ink flex items-center justify-center transition-colors ${
                 soundEnabled
-                  ? "bg-primary/25 border-gold/40 text-gold-soft hover:bg-primary/40"
-                  : "bg-background/[0.06] border-background/[0.12] text-background/50 hover:text-background"
+                  ? "bg-gold text-ink"
+                  : "bg-background text-ink/45 hover:text-ink"
               }`}
             >
               {soundEnabled ? <FaVolumeUp size={13} /> : <FaVolumeMute size={13} />}
@@ -256,17 +216,7 @@ function App() {
 
             <TrophyCase />
 
-            <a
-              href="#arcade"
-              onClick={() => AudioService.playPop()}
-              className="hidden xl:inline-flex items-center gap-1.5 pl-3.5 pr-2 py-1.5 rounded-full bg-gold/15 hover:bg-gold/25 border border-gold/35 text-gold-soft text-xs font-semibold transition-all duration-300 ease-agency active:scale-95 group"
-            >
-              <span>{translate("navArcade")}</span>
-              <span className="w-5 h-5 rounded-full bg-gold/20 flex items-center justify-center transition-transform duration-300 ease-agency group-hover:scale-110">
-                <FaGamepad size={11} />
-              </span>
-            </a>
-
+            {/* Mobile Drawer Trigger */}
             <button
               type="button"
               onClick={() => {
@@ -275,16 +225,16 @@ function App() {
               }}
               aria-label={mobileNavOpen ? "Fechar menu" : "Abrir menu"}
               aria-expanded={mobileNavOpen}
-              className="lg:hidden relative w-9 h-9 rounded-full bg-background/[0.08] border border-background/15 flex items-center justify-center active:scale-95 transition-colors hover:bg-background/15"
+              className="md:hidden relative w-8 h-8 rounded-lg border-2 border-ink bg-background flex items-center justify-center"
             >
               <span
-                className={`absolute w-4 h-[1.5px] bg-background rounded-full transition-all duration-500 ease-agency ${
-                  mobileNavOpen ? "rotate-45 translate-y-0" : "-translate-y-[4px]"
+                className={`absolute w-4 h-[2px] bg-ink rounded-full transition-transform duration-300 ${
+                  mobileNavOpen ? "rotate-45" : "-translate-y-[3.5px]"
                 }`}
               />
               <span
-                className={`absolute w-4 h-[1.5px] bg-background rounded-full transition-all duration-500 ease-agency ${
-                  mobileNavOpen ? "-rotate-45 translate-y-0" : "translate-y-[4px]"
+                className={`absolute w-4 h-[2px] bg-ink rounded-full transition-transform duration-300 ${
+                  mobileNavOpen ? "-rotate-45" : "translate-y-[3.5px]"
                 }`}
               />
             </button>
@@ -292,16 +242,16 @@ function App() {
         </div>
       </header>
 
-      {/* Mobile Full-Screen Glass Menu Overlay */}
+      {/* Mobile Menu Drawer */}
       <div
-        className={`lg:hidden fixed inset-0 z-30 bg-[#181310]/95 backdrop-blur-2xl flex flex-col justify-between px-6 pt-24 pb-8 transition-all duration-500 ease-agency ${
+        className={`md:hidden fixed inset-0 top-14 z-30 bg-paper flex flex-col justify-between px-5 py-6 transition-all duration-300 ${
           mobileNavOpen
             ? "opacity-100 pointer-events-auto"
             : "opacity-0 pointer-events-none"
         }`}
       >
-        <nav className="flex flex-col gap-3">
-          {navItems.map((item, idx) => (
+        <nav className="flex flex-col border-t-2 border-ink">
+          {navItems.map((item) => (
             <a
               key={item.href}
               href={item.href}
@@ -309,149 +259,101 @@ function App() {
                 AudioService.playPop();
                 setMobileNavOpen(false);
               }}
-              style={{
-                transitionDelay: mobileNavOpen ? `${80 + idx * 55}ms` : "0ms",
-              }}
-              className={`font-display text-3xl font-semibold text-background/90 hover:text-gold-soft py-2.5 border-b border-background/10 flex items-center justify-between transition-all duration-500 ease-agency ${
-                mobileNavOpen
-                  ? "translate-y-0 opacity-100"
-                  : "translate-y-8 opacity-0"
-              }`}
+              className="font-display text-2xl font-bold text-ink py-3.5 border-b border-ink/15 flex items-center justify-between"
             >
               <span>{item.label}</span>
-              <FaArrowRight className="text-sm text-gold/70" />
+              <FaArrowRight size={13} className="text-primary" />
             </a>
           ))}
         </nav>
 
-        <div
-          style={{ transitionDelay: mobileNavOpen ? "360ms" : "0ms" }}
-          className={`flex flex-col gap-5 transition-all duration-500 ease-agency ${
-            mobileNavOpen
-              ? "translate-y-0 opacity-100"
-              : "translate-y-8 opacity-0"
-          }`}
-        >
+        <div className="flex flex-col gap-4">
           <button
             type="button"
             onClick={() => {
               setMobileNavOpen(false);
               openZeroToMVP();
             }}
-            className="w-full flex items-center justify-between p-4 rounded-2xl bg-primary/20 border border-gold/30 text-left"
+            className="press-btn w-full flex items-center justify-between px-4 py-3.5 rounded-xl bg-gold text-ink font-bold text-left"
           >
             <div>
-              <span className="text-xs uppercase tracking-widest text-gold-soft font-semibold block">
+              <span className="text-[11px] font-typewriter uppercase block opacity-75">
                 {translate("mvpQuestion")}
               </span>
-              <span className="font-display text-xl text-background font-semibold">
-                {translate("mvpCta")}
-              </span>
+              <span className="font-display text-lg">{translate("mvpCta")}</span>
             </div>
-            <span className="w-10 h-10 rounded-full bg-primary text-background flex items-center justify-center shrink-0">
-              <FaRocket size={15} />
-            </span>
+            <FaRocket size={16} />
           </button>
 
-          <div className="flex items-center justify-center gap-6 text-background/75">
+          <div className="flex items-center justify-center gap-5 text-ink/75">
             <a
               href="https://instagram.com/trilhainfo"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Instagram"
-              className="p-2 hover:text-gold-soft transition-colors"
+              className="p-2 hover:text-primary"
             >
-              <FaInstagram size={22} />
+              <FaInstagram size={20} />
             </a>
             <a
               href="https://apoia.se/trilhainfo"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Apoia.se"
-              className="p-2 hover:text-gold-soft transition-colors"
+              className="p-2 hover:text-primary"
             >
-              <FaDonate size={22} />
+              <FaDonate size={20} />
             </a>
             <a
               href="https://www.paypal.com/donate/?hosted_button_id=9LR5BW2NCE25U"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="PayPal"
-              className="p-2 hover:text-gold-soft transition-colors"
+              className="p-2 hover:text-primary"
             >
-              <FaPaypal size={22} />
+              <FaPaypal size={20} />
             </a>
           </div>
         </div>
       </div>
 
-      {/* Compact Creative Masthead — Puts Computing the Poop IMMEDIATELY ABOVE THE FOLD */}
+      {/* Editorial Headline Strip — Compact so the Calculator starts IMMEDIATELY above the fold */}
       <section
         id="top"
-        className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-3 sm:pt-8 sm:pb-5"
+        className="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-4 sm:pt-7 sm:pb-5"
       >
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
-            <ParallaxLayer speed={0.08} className="shrink-0">
-              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-background/[0.07] border border-gold/30 flex items-center justify-center shadow-lg animate-float-subtle">
-                <img
-                  src="/caco.webp"
-                  alt="Cocoladora Mascot"
-                  className="w-11 h-11 sm:w-12 sm:h-12 object-contain"
-                />
-              </div>
-            </ParallaxLayer>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-6">
+          <h1 className="font-display text-3xl sm:text-[2.6rem] font-bold text-ink leading-[1.06] tracking-[-0.025em] text-balance">
+            {translate("subtitle")}
+          </h1>
 
-            <div className="min-w-0">
-              <div className="inline-flex items-center gap-1.5 text-[10px] font-typewriter uppercase tracking-[0.18em] text-gold-soft font-semibold mb-0.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                <span>{translate("heroEyebrow")}</span>
-              </div>
-              <h1 className="font-display text-2xl sm:text-4xl font-bold text-background leading-[1.1] tracking-tight text-balance">
-                {translate("subtitle")}
-              </h1>
-            </div>
-          </div>
-
-          {/* Live Community Ticker Pill + Quick Arcade Jump */}
-          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0">
-            <div className="inline-flex items-center gap-3 px-3.5 py-2 rounded-full bg-background/[0.06] border border-background/[0.12] text-xs font-typewriter">
-              <span className="text-background font-bold tabular-nums">
-                {isLoading ? "—" : locations.length.toLocaleString("pt-BR")}{" "}
-                <span className="text-background/55 font-normal">
-                  {translate("heroStatSessions")}
-                </span>
-              </span>
-              <span className="w-[1px] h-3.5 bg-background/15" />
-              <span className="text-gold-soft font-bold tabular-nums">
-                {isLoading ? "—" : placesCount.toLocaleString("pt-BR")}{" "}
-                <span className="text-background/55 font-normal">
-                  {translate("heroStatPlaces")}
-                </span>
-              </span>
-            </div>
-
-            <a
-              href="#arcade"
-              onClick={() => AudioService.playPop()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-gold/15 hover:bg-gold/25 border border-gold/35 text-gold-soft text-xs font-bold transition-all duration-300 ease-agency active:scale-95"
-            >
-              <FaGamepad size={13} />
-              <span>{translate("arcadeTitle")}</span>
-            </a>
+          <div className="flex items-center gap-3 text-xs font-typewriter text-secondary-light shrink-0 pb-0.5">
+            <span>
+              <strong className="text-ink tabular-nums">
+                {isLoading ? "—" : locations.length.toLocaleString("pt-BR")}
+              </strong>{" "}
+              {translate("heroStatSessions")}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>
+              <strong className="text-primary tabular-nums">
+                {isLoading ? "—" : placesCount.toLocaleString("pt-BR")}
+              </strong>{" "}
+              {translate("heroStatPlaces")}
+            </span>
           </div>
         </div>
       </section>
 
-      {/* Main Content Flow — Calculator FIRST, then Arcade right underneath */}
-      <main className="relative z-10 w-full flex-grow space-y-16 sm:space-y-24 pb-20">
-        {/* 1. FIRST THING: Compute the Poop (or Rate a Restroom) */}
-        <section id="workspace" className="scroll-mt-20">
+      {/* Main Content Flow */}
+      <main className="relative z-10 w-full flex-grow">
+        {/* 1. FIRST THING: Compute the Poop / Rate a Restroom */}
+        <section id="workspace" className="scroll-mt-20 pb-12 sm:pb-16">
           <Menu
             locations={locations}
-            onLocationsUpdated={handleLocationsUpdated}
+            onLocationsUpdated={setLocations}
             places={places}
-            onPlaceAdded={handlePlaceAdded}
+            onPlaceAdded={setPlaces}
             selectedComponent={selectedComponent}
             setSelectedComponent={setSelectedComponent}
             onLiveStateChange={setLiveHud}
@@ -459,46 +361,84 @@ function App() {
           />
         </section>
 
-        {/* 2. SECOND THING: Addictive Throne Arcade Mini-Games + Classic Extras */}
-        <div id="arcade" className="scroll-mt-24">
-          <Reveal>
-            <ThroneEntertainment />
-          </Reveal>
+        {/* Editorial Print Ticker Ribbon separating Calculator & Arcade */}
+        <div
+          aria-hidden="true"
+          className="w-full bg-ink text-paper border-y-2 border-ink py-2.5 overflow-hidden select-none"
+        >
+          <div className="editorial-marquee font-typewriter text-xs font-bold uppercase tracking-[0.18em]">
+            {Array.from({ length: 2 }).map((_, loopIdx) => (
+              <div key={loopIdx} className="flex items-center gap-8 pr-8">
+                <span>★ {locations.length.toLocaleString("pt-BR")} PAUSAS REMUNERADAS</span>
+                <span className="text-gold">★ FLAPPY CACO</span>
+                <span>★ FUGA DO CHEFE</span>
+                <span className="text-gold">★ CAÇA-LUCRO 30S</span>
+                <span>★ {placesCount} BANHEIROS AVALIADOS NO MAPA</span>
+                <span className="text-gold">★ PRODUTIVIDADE EM PRIMEIRO LUGAR</span>
+              </div>
+            ))}
+          </div>
         </div>
 
-        {/* 3. Annual Projections ROI Calculator */}
-        <div id="projections" className="scroll-mt-24">
-          <Reveal>
-            <AnnualProjections />
-          </Reveal>
-        </div>
+        {/* Remaining Sections with Subtle Parallax Mascot Stamps on Desktop Margins */}
+        <div className="relative space-y-14 sm:space-y-20 py-12 sm:py-16">
+          {/* Subtle desktop-only parallax margin stamps */}
+          <ParallaxLayer
+            speed={0.12}
+            className="hidden 2xl:block pointer-events-none absolute top-28 right-8 opacity-90"
+          >
+            <div className="w-20 h-20 rounded-full border-2 border-ink bg-gold flex items-center justify-center shadow-[3px_3px_0_#1E1814] rotate-6">
+              <img src="/caco.webp" alt="" className="w-12 h-12 object-contain" />
+            </div>
+          </ParallaxLayer>
 
-        {/* 4. Leaflet Interactive Map */}
-        <div id="map" className="scroll-mt-24">
-          <Reveal>
-            <GoogleMapComponent locations={locations} places={places} />
-          </Reveal>
-        </div>
+          <ParallaxLayer
+            speed={-0.1}
+            className="hidden 2xl:block pointer-events-none absolute top-[52%] left-8 opacity-90"
+          >
+            <div className="w-20 h-20 rounded-full border-2 border-ink bg-background flex items-center justify-center shadow-[3px_3px_0_#1E1814] -rotate-6">
+              <img src="/sam.webp" alt="" className="w-12 h-12 object-contain" />
+            </div>
+          </ParallaxLayer>
 
-        {/* 5. Global Cocometer Odometer */}
-        <div id="cocometer" className="scroll-mt-24">
-          <Reveal>
-            <Cocometer title={translate("cocometer")} locations={locations} />
-          </Reveal>
+          {/* 2. Arcade do Trono */}
+          <div id="arcade" className="scroll-mt-20">
+            <Reveal>
+              <ThroneEntertainment />
+            </Reveal>
+          </div>
+
+          {/* 3. Annual Almanac Projections */}
+          <div id="projections" className="scroll-mt-20">
+            <Reveal>
+              <AnnualProjections />
+            </Reveal>
+          </div>
+
+          {/* 4. Interactive Restroom Map */}
+          <div id="map" className="scroll-mt-20">
+            <Reveal>
+              <GoogleMapComponent locations={locations} places={places} />
+            </Reveal>
+          </div>
+
+          {/* 5. Global Cocometer */}
+          <div id="cocometer" className="scroll-mt-20">
+            <Reveal>
+              <Cocometer title={translate("cocometer")} locations={locations} />
+            </Reveal>
+          </div>
         </div>
       </main>
 
-      {/* Live Floating Stopwatch HUD (persists while user plays Arcade mini-games!) */}
+      {/* Live Floating Stopwatch Bar (appears when timer runs while playing Arcade) */}
       {liveHud?.running && (
         <div className="fixed bottom-4 left-3 right-3 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-40 sm:w-max animate-fade-in">
-          <div className="bg-[#1b1512]/95 backdrop-blur-xl border border-gold/45 rounded-full px-3.5 py-2 shadow-[0_18px_45px_-8px_rgba(0,0,0,0.8)] flex items-center justify-between sm:justify-center gap-3 sm:gap-4">
-            <a
-              href="#workspace"
-              className="flex items-center gap-2.5 min-w-0"
-            >
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-              <div className="flex items-baseline gap-2 font-typewriter">
-                <span className="text-sm sm:text-base font-bold text-background tabular-nums">
+          <div className="bg-ink text-paper border-2 border-ink rounded-full px-4 py-2 shadow-[4px_4px_0_#E0A229] flex items-center justify-between sm:justify-center gap-4">
+            <a href="#workspace" className="flex items-center gap-2.5 min-w-0">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0" />
+              <div className="flex items-baseline gap-2.5 font-typewriter">
+                <span className="text-sm sm:text-base font-bold tabular-nums">
                   {liveHud.formattedTime}
                 </span>
                 <span className="text-xs sm:text-sm font-bold text-gold-soft tabular-nums">
@@ -514,7 +454,7 @@ function App() {
                 const el = document.getElementById("workspace");
                 el?.scrollIntoView({ behavior: "smooth", block: "start" });
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition-colors active:scale-95 shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition-colors shrink-0"
             >
               <FaStop size={10} />
               <span>{translate("liveHudFinish")}</span>
@@ -523,85 +463,81 @@ function App() {
         </div>
       )}
 
-      {/* Editorial Footer */}
-      <footer className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-12">
-        <Reveal className="mb-10">
-          <div className="bezel-outer">
-            <SpotlightSurface className="bezel-dark-inner p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-              <div className="max-w-xl">
-                <span className="inline-block text-[10px] font-typewriter uppercase tracking-[0.2em] text-gold-soft mb-2">
-                  TRILHA INFO • BUILDER EDITION
-                </span>
-                <h3 className="font-display text-2xl sm:text-3xl font-semibold text-background leading-tight">
-                  {translate("mvpQuestion")}
-                </h3>
-              </div>
+      {/* Clean Editorial Print Footer */}
+      <footer className="relative z-10 w-full border-t-2 border-ink bg-paper-deep/70">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
+          <div className="print-sheet p-5 sm:p-7 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 mb-8">
+            <div>
+              <h3 className="font-display text-xl sm:text-2xl font-bold text-ink">
+                {translate("mvpQuestion")}
+              </h3>
+              <p className="text-sm text-secondary-light mt-1">
+                Aprenda o processo real do zero até publicar seu próprio produto na web.
+              </p>
+            </div>
 
-              <button
-                type="button"
-                onClick={openZeroToMVP}
-                className="group w-full md:w-auto inline-flex items-center justify-between md:justify-center gap-4 pl-6 pr-2.5 py-2.5 rounded-full bg-gold text-espresso font-bold text-sm sm:text-base hover:bg-gold-soft transition-all duration-500 ease-agency active:scale-[0.98] shrink-0"
+            <button
+              type="button"
+              onClick={openZeroToMVP}
+              className="press-btn w-full md:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl bg-gold text-ink font-bold text-sm sm:text-base shrink-0"
+            >
+              <FaRocket size={14} />
+              <span>{translate("mvpCta")}</span>
+            </button>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-5">
+            <div className="flex flex-col sm:flex-row items-center gap-3 text-sm font-medium text-ink/80">
+              <span>{translate("madeWith")}</span>
+              <a
+                href="https://instagram.com/trilhainfo"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block bg-ink px-3 py-1.5 rounded-lg transition-transform hover:scale-105"
               >
-                <span>{translate("mvpCta")}</span>
-                <span className="w-9 h-9 rounded-full bg-espresso/15 flex items-center justify-center transition-transform duration-500 ease-agency group-hover:translate-x-0.5 group-hover:-translate-y-[1px]">
-                  <FaRocket size={13} />
-                </span>
-              </button>
-            </SpotlightSurface>
-          </div>
-        </Reveal>
+                <img
+                  src="/trilhainfo.png"
+                  alt="Trilha Info"
+                  className="w-28 sm:w-32"
+                />
+              </a>
+            </div>
 
-        <div className="border-t border-background/10 pt-8 flex flex-col sm:flex-row items-center justify-between gap-6">
-          <div className="flex flex-col sm:flex-row items-center gap-3 text-sm text-background/75">
-            <span>{translate("madeWith")}</span>
-            <a
-              href="https://instagram.com/trilhainfo"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block transition-transform duration-300 ease-agency hover:scale-105"
-            >
-              <img
-                src="/trilhainfo.png"
-                alt="Trilha Info"
-                className="w-32 sm:w-36 brightness-110"
-              />
-            </a>
+            <div className="flex items-center gap-2">
+              <a
+                href="https://instagram.com/trilhainfo"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                className="press-btn w-10 h-10 rounded-lg bg-background flex items-center justify-center text-ink"
+              >
+                <FaInstagram size={16} />
+              </a>
+              <a
+                href="https://apoia.se/trilhainfo"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Apoia.se"
+                className="press-btn w-10 h-10 rounded-lg bg-background flex items-center justify-center text-ink"
+              >
+                <FaDonate size={16} />
+              </a>
+              <a
+                href="https://www.paypal.com/donate/?hosted_button_id=9LR5BW2NCE25U"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="PayPal"
+                className="press-btn w-10 h-10 rounded-lg bg-background flex items-center justify-center text-ink"
+              >
+                <FaPaypal size={16} />
+              </a>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <a
-              href="https://instagram.com/trilhainfo"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Instagram"
-              className="w-10 h-10 rounded-full bg-background/[0.06] border border-background/10 flex items-center justify-center text-background/75 hover:text-gold-soft hover:border-gold/40 transition-all duration-300 ease-agency"
-            >
-              <FaInstagram size={17} />
-            </a>
-            <a
-              href="https://apoia.se/trilhainfo"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Apoia.se"
-              className="w-10 h-10 rounded-full bg-background/[0.06] border border-background/10 flex items-center justify-center text-background/75 hover:text-gold-soft hover:border-gold/40 transition-all duration-300 ease-agency"
-            >
-              <FaDonate size={17} />
-            </a>
-            <a
-              href="https://www.paypal.com/donate/?hosted_button_id=9LR5BW2NCE25U"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="PayPal"
-              className="w-10 h-10 rounded-full bg-background/[0.06] border border-background/10 flex items-center justify-center text-background/75 hover:text-gold-soft hover:border-gold/40 transition-all duration-300 ease-agency"
-            >
-              <FaPaypal size={17} />
-            </a>
-          </div>
+          <p className="font-typewriter text-[11px] text-secondary-light text-center sm:text-left mt-6">
+            {translate("footerRealData")}
+          </p>
         </div>
-
-        <p className="font-typewriter text-[11px] text-background/45 text-center sm:text-left mt-6">
-          {translate("footerRealData")}
-        </p>
       </footer>
     </div>
   );
