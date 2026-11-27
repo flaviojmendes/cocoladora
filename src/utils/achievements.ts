@@ -68,6 +68,27 @@ export const INITIAL_ACHIEVEMENTS: Achievement[] = [
     icon: "📊",
     unlocked: false,
   },
+  {
+    id: "flappy_pro",
+    titleKey: "ach_flappy_pro_title",
+    descKey: "ach_flappy_pro_desc",
+    icon: "🪽",
+    unlocked: false,
+  },
+  {
+    id: "boss_dodger",
+    titleKey: "ach_boss_dodger_title",
+    descKey: "ach_boss_dodger_desc",
+    icon: "🕵️",
+    unlocked: false,
+  },
+  {
+    id: "reflex_king",
+    titleKey: "ach_reflex_king_title",
+    descKey: "ach_reflex_king_desc",
+    icon: "⚡",
+    unlocked: false,
+  },
 ];
 
 type AchievementListener = (achievement: Achievement) => void;

@@ -1,18 +1,18 @@
 import html2canvas from "html2canvas";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ReactGA from "react-ga4";
 
 import {
   FaArrowRight,
   FaCog,
   FaDownload,
+  FaGamepad,
   FaHistory,
   FaMoneyBillWave,
   FaPlay,
   FaPoop,
   FaShareAlt,
   FaStop,
-  FaTimes,
   FaTrash,
   FaCoffee,
   FaPizzaSlice,
@@ -32,23 +32,50 @@ import { StorageService } from "../../services/storage";
 import { AudioService } from "../../utils/audio";
 import { AchievementService } from "../../utils/achievements";
 
+export interface LiveTimerHudState {
+  running: boolean;
+  seconds: number;
+  formattedTime: string;
+  formattedEarned: string;
+}
+
 interface CalculatorProps {
   selectedComponent: ComponentType | null;
   setSelectedComponent: (component: ComponentType | null) => void;
   locations?: Location[];
   onLocationsUpdated?: (locations: Location[]) => void;
+  onLiveStateChange?: (hud: LiveTimerHudState | null) => void;
+  stopLiveTimerRef?: React.MutableRefObject<(() => void) | null>;
+}
+
+interface BurstPiece {
+  id: number;
+  emoji: string;
+  tx: string;
+  ty: string;
+  rot: string;
+}
+
+function getThroneRank(minutes: number): { badge: string; title: string } {
+  if (minutes >= 35) return { badge: "🦵", title: "Lenda da Dormência" };
+  if (minutes >= 25) return { badge: "👑", title: "Magnata do Trono" };
+  if (minutes >= 15) return { badge: "🧘", title: "Filósofo da Porcelana" };
+  if (minutes >= 8) return { badge: "💼", title: "Executivo do Azulejo" };
+  return { badge: "⚡", title: "Sniper Express" };
 }
 
 export function Calculator({
   selectedComponent,
-  setSelectedComponent,
   locations: propLocations,
   onLocationsUpdated,
+  onLiveStateChange,
+  stopLiveTimerRef,
 }: CalculatorProps) {
   const [salary, setSalary] = useState<string>("5000");
   const [currency, setCurrency] = useState<string>("BRL");
   const [hourStarted, setHourStarted] = useState<string>("14:00");
   const [hourEnded, setHourEnded] = useState<string>("14:20");
+  const [activePreset, setActivePreset] = useState<number | null>(20);
   const [salaryConfig, setSalaryConfig] = useState<SalaryConfig>(() =>
     StorageService.getSalaryConfig()
   );
@@ -60,6 +87,7 @@ export function Calculator({
   const [sessionMinutes, setSessionMinutes] = useState<number>(20);
   const [locations, setLocations] = useState<Location[]>(propLocations || []);
   const [showStealthBoard, setShowStealthBoard] = useState(false);
+  const [burstPieces, setBurstPieces] = useState<BurstPiece[]>([]);
 
   useEffect(() => {
     if (propLocations) {
@@ -77,6 +105,23 @@ export function Calculator({
   const [numbnessAlertShown, setNumbnessAlertShown] = useState(false);
 
   const resultRef = useRef<HTMLDivElement>(null);
+
+  const triggerCelebrationBurst = () => {
+    const emojis = ["💩", "💸", "🪙", "✨", "💰", "🧻"];
+    const pieces: BurstPiece[] = Array.from({ length: 14 }, (_, i) => {
+      const angle = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.4;
+      const dist = 65 + Math.random() * 75;
+      return {
+        id: Date.now() + i,
+        emoji: emojis[i % emojis.length],
+        tx: `${Math.cos(angle) * dist}px`,
+        ty: `${Math.sin(angle) * dist - 20}px`,
+        rot: `${Math.round((Math.random() - 0.5) * 180)}deg`,
+      };
+    });
+    setBurstPieces(pieces);
+    window.setTimeout(() => setBurstPieces([]), 1000);
+  };
 
   const handleUpdateSalaryConfig = (newConfig: SalaryConfig) => {
     setSalaryConfig(newConfig);
@@ -102,7 +147,7 @@ export function Calculator({
     return () => clearInterval(interval);
   }, [timerRunning]);
 
-  const getHourlyRate = (): number => {
+  const getHourlyRate = useCallback((): number => {
     const s = parseFloat(salary) || 0;
     const hours = salaryConfig.hoursPerWeek || 40;
     if (salaryConfig.periodicity === "hourly") {
@@ -113,21 +158,49 @@ export function Calculator({
       return s / (hours * 52);
     }
     return s / (hours * 4.33);
-  };
+  }, [salary, salaryConfig]);
 
-  const formatMoney = (amount: number, cur: string) => {
+  const formatMoney = useCallback((amount: number, cur: string) => {
     return new Intl.NumberFormat(cur === "BRL" ? "pt-BR" : "en-US", {
       style: "currency",
       currency: cur,
     }).format(amount);
-  };
+  }, []);
 
-  const calculateEarnedAmount = (minutes: number) => {
-    const hourlyRate = getHourlyRate();
-    const hours = minutes / 60;
-    const val = hours * hourlyRate;
-    return Math.max(0, val);
-  };
+  const calculateEarnedAmount = useCallback(
+    (minutes: number) => {
+      const hourlyRate = getHourlyRate();
+      const hours = minutes / 60;
+      const val = hours * hourlyRate;
+      return Math.max(0, val);
+    },
+    [getHourlyRate]
+  );
+
+  // Sync live HUD pill with parent App so user sees live earnings while playing Arcade games!
+  useEffect(() => {
+    if (!onLiveStateChange) return;
+    if (!timerRunning) {
+      onLiveStateChange(null);
+      return;
+    }
+    const mm = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+    const ss = String(timerSeconds % 60).padStart(2, "0");
+    const liveEarned = calculateEarnedAmount(timerSeconds / 60);
+    onLiveStateChange({
+      running: true,
+      seconds: timerSeconds,
+      formattedTime: `${mm}:${ss}`,
+      formattedEarned: formatMoney(liveEarned, currency),
+    });
+  }, [
+    timerRunning,
+    timerSeconds,
+    currency,
+    calculateEarnedAmount,
+    formatMoney,
+    onLiveStateChange,
+  ]);
 
   const getPurchasingPower = (earned: number, cur: string) => {
     const prices = {
@@ -148,10 +221,57 @@ export function Calculator({
     return { coffees, coxinhas, streaming };
   };
 
+  const applyDurationPreset = (mins: number) => {
+    AudioService.playPop();
+    const now = new Date();
+    const start = new Date(now.getTime() - mins * 60 * 1000);
+    const fmt = (d: Date) =>
+      `${String(d.getHours()).padStart(2, "0")}:${String(
+        d.getMinutes()
+      ).padStart(2, "0")}`;
+    setHourStarted(fmt(start));
+    setHourEnded(fmt(now));
+    setActivePreset(mins);
+  };
+
+  const saveSessionRecord = useCallback(
+    async (formattedEarnings: string, start: string, end: string) => {
+      const saveWithCoords = async (lat: number, lng: number) => {
+        const newRecord: Location = {
+          latitude: lat,
+          longitude: lng,
+          city: "Meu Trono",
+          totalearned: formattedEarnings,
+          timestarted: start,
+          timeended: end,
+          day: new Date().toLocaleDateString("pt-BR", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+          }),
+        };
+        const updated = await StorageService.addLocation(newRecord);
+        setLocations(updated);
+        onLocationsUpdated?.(updated);
+      };
+
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => saveWithCoords(pos.coords.latitude, pos.coords.longitude),
+          () => saveWithCoords(-23.5505, -46.6333)
+        );
+      } else {
+        saveWithCoords(-23.5505, -46.6333);
+      }
+    },
+    [onLocationsUpdated]
+  );
+
   const handleCalculateManual = () => {
     if (!salary || !hourStarted || !hourEnded) return;
 
     AudioService.playCoin();
+    triggerCelebrationBurst();
 
     const [startH, startM] = hourStarted.split(":").map(Number);
     const [endH, endM] = hourEnded.split(":").map(Number);
@@ -190,9 +310,10 @@ export function Calculator({
     setNumbnessAlertShown(false);
   };
 
-  const handleStopTimer = () => {
+  const handleStopTimer = useCallback(() => {
     AudioService.playFlush();
     AudioService.playCoin();
+    triggerCelebrationBurst();
     setTimerRunning(false);
     const now = new Date();
     const start = timerStartTimestamp || now;
@@ -217,41 +338,20 @@ export function Calculator({
     AchievementService.unlock("first_calc");
 
     saveSessionRecord(formatted, `${startH}:${startM}`, `${endH}:${endM}`);
-  };
+  }, [
+    timerStartTimestamp,
+    timerSeconds,
+    calculateEarnedAmount,
+    formatMoney,
+    currency,
+    saveSessionRecord,
+  ]);
 
-  const saveSessionRecord = async (
-    formattedEarnings: string,
-    start: string,
-    end: string
-  ) => {
-    const saveWithCoords = async (lat: number, lng: number) => {
-      const newRecord: Location = {
-        latitude: lat,
-        longitude: lng,
-        city: "Meu Trono",
-        totalearned: formattedEarnings,
-        timestarted: start,
-        timeended: end,
-        day: new Date().toLocaleDateString("pt-BR", {
-          day: "2-digit",
-          month: "2-digit",
-          year: "numeric",
-        }),
-      };
-      const updated = await StorageService.addLocation(newRecord);
-      setLocations(updated);
-      onLocationsUpdated?.(updated);
-    };
-
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => saveWithCoords(pos.coords.latitude, pos.coords.longitude),
-        () => saveWithCoords(-23.5505, -46.6333)
-      );
-    } else {
-      saveWithCoords(-23.5505, -46.6333);
+  useEffect(() => {
+    if (stopLiveTimerRef) {
+      stopLiveTimerRef.current = handleStopTimer;
     }
-  };
+  }, [stopLiveTimerRef, handleStopTimer]);
 
   const myLocations = useMemo(
     () => locations.filter((loc) => loc.mine),
@@ -327,82 +427,49 @@ export function Calculator({
     }
   };
 
-  if (selectedComponent !== ComponentType.Calculator) {
-    return null;
-  }
+  // Keep component mounted when hidden so Live Stopwatch never resets!
+  const isVisible = selectedComponent === ComponentType.Calculator;
 
   const liveEarnedNow = calculateEarnedAmount(timerSeconds / 60);
   const livePower = getPurchasingPower(liveEarnedNow, currency);
   const resultPower = getPurchasingPower(earnedNumeric, currency);
+  const rank = getThroneRank(sessionMinutes);
 
   return (
-    <div className="w-full animate-fade-in">
+    <div className={isVisible ? "w-full animate-fade-in" : "hidden"}>
       <div className="bezel-outer">
-        <div className="bezel-inner text-secondary p-5 sm:p-8 lg:p-10">
-          {/* Header — Responsive flex, zero overlapping buttons */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-5 border-b border-primary/15 mb-6 sm:mb-8 gap-4">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <span className="inline-block text-[10px] font-typewriter uppercase tracking-[0.2em] text-primary font-semibold mb-1">
-                  STUDIO 01 • REMUNERAÇÃO
-                </span>
-                <h2 className="font-display text-2xl sm:text-4xl text-secondary font-bold leading-tight tracking-tight">
-                  {translate("calculatePoop")} 💩
-                </h2>
-                <p className="text-sm text-secondary-light mt-1">
-                  {translate("calcIntroSubtitle")}
-                </p>
-              </div>
-
-              {/* Mobile Close Button (inline, never overlaps title) */}
-              <button
-                type="button"
-                onClick={() => {
-                  AudioService.playPop();
-                  setSelectedComponent(null);
-                }}
-                aria-label={translate("close")}
-                className="sm:hidden w-10 h-10 rounded-full bg-background-dark text-primary-dark hover:bg-primary hover:text-background flex items-center justify-center shrink-0 transition-colors"
-              >
-                <FaTimes size={16} />
-              </button>
+        <div className="bezel-inner text-secondary p-4 sm:p-7 lg:p-9">
+          {/* Compact Top Bar */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-primary/15 mb-5 sm:mb-6 gap-3">
+            <div className="min-w-0">
+              <span className="inline-block text-[10px] font-typewriter uppercase tracking-[0.2em] text-primary font-bold">
+                STUDIO 01 • REMUNERAÇÃO NO TRONO
+              </span>
+              <h2 className="font-display text-2xl sm:text-3xl text-secondary font-bold leading-tight tracking-tight mt-0.5">
+                {translate("calculatePoop")} 💩
+              </h2>
             </div>
 
-            <div className="flex items-center gap-2.5 self-stretch sm:self-auto">
-              <button
-                type="button"
-                onClick={() => {
-                  AudioService.playPop();
-                  setShowHistory(!showHistory);
-                }}
-                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 text-sm font-semibold text-primary-dark hover:text-background bg-background-dark hover:bg-primary px-4 py-2.5 rounded-full border border-primary/20 transition-all duration-300 ease-agency active:scale-[0.98]"
-              >
-                <FaHistory size={13} />
-                <span className="truncate">
-                  {showHistory
-                    ? translate("closePaycheck")
-                    : translate("myPaycheck")}
-                </span>
-                <span className="bg-primary text-background text-[11px] px-2 py-0.5 rounded-full font-typewriter font-bold tabular-nums">
-                  {myLocations.length}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  AudioService.playPop();
-                  setSelectedComponent(null);
-                }}
-                aria-label={translate("close")}
-                className="hidden sm:flex w-10 h-10 rounded-full bg-background-dark hover:bg-primary text-primary-dark hover:text-background items-center justify-center transition-colors duration-300 ease-agency shrink-0"
-              >
-                <FaTimes size={16} />
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                AudioService.playPop();
+                setShowHistory(!showHistory);
+              }}
+              className="inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-primary-dark hover:text-background bg-background-dark hover:bg-primary px-4 py-2 rounded-full border border-primary/20 transition-all duration-300 ease-agency active:scale-[0.98] self-start sm:self-auto"
+            >
+              <FaHistory size={12} />
+              <span>
+                {showHistory
+                  ? translate("closePaycheck")
+                  : translate("myPaycheck")}
+              </span>
+              <span className="bg-primary text-background text-[11px] px-2 py-0.5 rounded-full font-typewriter font-bold tabular-nums">
+                {myLocations.length}
+              </span>
+            </button>
           </div>
 
-          {/* Main Content: Paycheck History vs Calculator */}
           {showHistory ? (
             <div className="flex flex-col gap-5 animate-fade-in">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -435,7 +502,6 @@ export function Calculator({
                 </div>
               ) : (
                 <>
-                  {/* Mobile Card List (Zero Horizontal Table Overflow!) */}
                   <div className="flex flex-col gap-3 sm:hidden">
                     {myLocations.map((loc) => (
                       <div
@@ -468,7 +534,6 @@ export function Calculator({
                     ))}
                   </div>
 
-                  {/* Desktop Ledger Table */}
                   <div className="hidden sm:block overflow-x-auto bg-white rounded-2xl border border-primary/15 shadow-sm">
                     <table className="w-full text-left border-collapse font-typewriter">
                       <thead>
@@ -521,19 +586,18 @@ export function Calculator({
               )}
             </div>
           ) : (
-            /* Calculator Studio Grid */
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
               {/* Left Input Column */}
-              <div className="lg:col-span-7 flex flex-col gap-5 min-w-0">
-                {/* Segmented Mode Toggle */}
-                <div className="grid grid-cols-2 bg-background-dark p-1.5 rounded-2xl border border-primary/15 gap-1.5">
+              <div className="lg:col-span-7 flex flex-col gap-4 sm:gap-5 min-w-0">
+                {/* Mode Toggle */}
+                <div className="grid grid-cols-2 bg-background-dark p-1 rounded-2xl border border-primary/15 gap-1">
                   <button
                     type="button"
                     onClick={() => {
                       AudioService.playPop();
                       setIsLiveMode(false);
                     }}
-                    className={`min-h-[44px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all duration-300 ease-agency ${
+                    className={`min-h-[42px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all duration-300 ease-agency ${
                       !isLiveMode
                         ? "bg-primary text-background shadow-md"
                         : "text-secondary-light hover:text-secondary"
@@ -547,7 +611,7 @@ export function Calculator({
                       AudioService.playPop();
                       setIsLiveMode(true);
                     }}
-                    className={`min-h-[44px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all duration-300 ease-agency flex items-center justify-center gap-2 ${
+                    className={`min-h-[42px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all duration-300 ease-agency flex items-center justify-center gap-2 ${
                       isLiveMode
                         ? "bg-primary text-background shadow-md"
                         : "text-secondary-light hover:text-secondary"
@@ -559,7 +623,7 @@ export function Calculator({
                 </div>
 
                 {/* Salary Card */}
-                <div className="bg-white rounded-2xl p-4 sm:p-5 border border-primary/15 shadow-sm flex flex-col gap-3">
+                <div className="bg-white rounded-2xl p-4 sm:p-5 border border-primary/15 shadow-sm flex flex-col gap-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <label
                       htmlFor="salaryInput"
@@ -593,7 +657,7 @@ export function Calculator({
                         AudioService.playPop();
                       }}
                       aria-label="Currency"
-                      className="bg-background-dark/75 font-typewriter text-sm sm:text-base font-bold text-primary-dark py-3.5 px-3 border-r border-primary/20 focus:outline-none cursor-pointer shrink-0"
+                      className="bg-background-dark/75 font-typewriter text-sm sm:text-base font-bold text-primary-dark py-3 px-3 border-r border-primary/20 focus:outline-none cursor-pointer shrink-0"
                     >
                       <option value="BRL">R$ BRL</option>
                       <option value="USD">$ USD</option>
@@ -608,12 +672,12 @@ export function Calculator({
                       value={salary}
                       onChange={(e) => setSalary(e.target.value)}
                       placeholder="5000"
-                      className="min-w-0 w-full py-3.5 px-4 text-lg sm:text-xl font-typewriter font-semibold text-secondary bg-transparent focus:outline-none tabular-nums"
+                      className="min-w-0 w-full py-3 px-4 text-lg sm:text-xl font-typewriter font-semibold text-secondary bg-transparent focus:outline-none tabular-nums"
                     />
                   </div>
 
                   {isSalaryConfigOpen && (
-                    <div className="mt-1 pt-4 border-t border-primary/15 flex flex-col gap-3 animate-fade-in">
+                    <div className="mt-1 pt-3.5 border-t border-primary/15 flex flex-col gap-3 animate-fade-in">
                       <span className="text-xs font-typewriter uppercase tracking-wider text-primary font-bold">
                         {translate("salaryConfig")}
                       </span>
@@ -672,52 +736,107 @@ export function Calculator({
                   )}
                 </div>
 
-                {/* Manual Time vs Live Stopwatch */}
+                {/* Manual Mode vs Live Stopwatch */}
                 {!isLiveMode ? (
                   <div className="bg-white rounded-2xl p-4 sm:p-5 border border-primary/15 shadow-sm flex flex-col gap-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {/* 1-Tap Quick Duration Pills */}
+                    <div>
+                      <span className="block text-xs font-semibold text-secondary-light mb-2">
+                        {translate("quickDurationLabel")}
+                      </span>
+                      <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+                        {[5, 10, 15, 20, 30, 45].map((mins) => (
+                          <button
+                            key={mins}
+                            type="button"
+                            onClick={() => applyDurationPreset(mins)}
+                            className={`py-2 rounded-xl font-typewriter text-xs font-bold border transition-all duration-200 active:scale-95 ${
+                              activePreset === mins
+                                ? "bg-primary text-background border-primary shadow-sm"
+                                : "bg-background-dark/60 text-primary-dark border-primary/15 hover:border-primary/40"
+                            }`}
+                          >
+                            {mins}m
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-sm font-bold text-secondary mb-1.5">
+                        <label className="block text-xs sm:text-sm font-bold text-secondary mb-1.5">
                           {translate("whatTimeStartedPoop")}
                         </label>
                         <input
                           type="time"
                           value={hourStarted}
-                          onChange={(e) => setHourStarted(e.target.value)}
-                          className="w-full py-3 px-3 rounded-xl border-2 border-primary/25 focus:border-primary focus:ring-4 focus:ring-primary/10 font-typewriter text-base sm:text-lg font-semibold text-center text-secondary bg-[#fffdf8] focus:outline-none transition-all tabular-nums"
+                          onChange={(e) => {
+                            setHourStarted(e.target.value);
+                            setActivePreset(null);
+                          }}
+                          className="w-full py-2.5 px-2 sm:px-3 rounded-xl border-2 border-primary/25 focus:border-primary focus:ring-4 focus:ring-primary/10 font-typewriter text-sm sm:text-lg font-semibold text-center text-secondary bg-[#fffdf8] focus:outline-none transition-all tabular-nums"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-sm font-bold text-secondary mb-1.5">
+                        <label className="block text-xs sm:text-sm font-bold text-secondary mb-1.5">
                           {translate("whatTimeEndedPoop")}
                         </label>
                         <input
                           type="time"
                           value={hourEnded}
-                          onChange={(e) => setHourEnded(e.target.value)}
-                          className="w-full py-3 px-3 rounded-xl border-2 border-primary/25 focus:border-primary focus:ring-4 focus:ring-primary/10 font-typewriter text-base sm:text-lg font-semibold text-center text-secondary bg-[#fffdf8] focus:outline-none transition-all tabular-nums"
+                          onChange={(e) => {
+                            setHourEnded(e.target.value);
+                            setActivePreset(null);
+                          }}
+                          className="w-full py-2.5 px-2 sm:px-3 rounded-xl border-2 border-primary/25 focus:border-primary focus:ring-4 focus:ring-primary/10 font-typewriter text-sm sm:text-lg font-semibold text-center text-secondary bg-[#fffdf8] focus:outline-none transition-all tabular-nums"
                         />
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={handleCalculateManual}
-                      className="group w-full pl-6 pr-2.5 py-2.5 rounded-full font-bold text-base sm:text-lg bg-primary hover:bg-primary-dark text-background shadow-[0_12px_28px_-8px_rgba(140,84,41,0.5)] transition-all duration-300 ease-agency active:scale-[0.98] flex items-center justify-between"
-                    >
-                      <span className="flex items-center gap-2.5">
-                        <FaMoneyBillWave className="text-gold-soft" />
-                        <span>{translate("calculate")}</span>
-                      </span>
-                      <span className="w-10 h-10 rounded-full bg-background/15 flex items-center justify-center transition-transform duration-300 ease-agency group-hover:translate-x-0.5">
-                        <FaArrowRight size={13} />
-                      </span>
-                    </button>
+                    <div className="relative">
+                      {/* Celebration Confetti Burst */}
+                      {burstPieces.length > 0 && (
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 flex items-center justify-center z-20 overflow-visible"
+                        >
+                          {burstPieces.map((p) => (
+                            <span
+                              key={p.id}
+                              className="absolute text-xl animate-confetti"
+                              style={
+                                {
+                                  "--tx": p.tx,
+                                  "--ty": p.ty,
+                                  "--rot": p.rot,
+                                } as React.CSSProperties
+                              }
+                            >
+                              {p.emoji}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={handleCalculateManual}
+                        className="group w-full pl-6 pr-2.5 py-2.5 rounded-full font-bold text-base sm:text-lg bg-primary hover:bg-primary-dark text-background shadow-[0_12px_28px_-8px_rgba(140,84,41,0.5)] transition-all duration-300 ease-agency active:scale-[0.98] flex items-center justify-between"
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <FaMoneyBillWave className="text-gold-soft" />
+                          <span>{translate("calculate")}</span>
+                        </span>
+                        <span className="w-10 h-10 rounded-full bg-background/15 flex items-center justify-center transition-transform duration-300 ease-agency group-hover:translate-x-0.5">
+                          <FaArrowRight size={13} />
+                        </span>
+                      </button>
+                    </div>
                   </div>
                 ) : (
                   /* Machined Live Stopwatch Panel */
-                  <div className="bg-espresso-soft text-background rounded-2xl p-5 sm:p-7 border border-primary/30 shadow-inner flex flex-col items-center gap-5 text-center">
+                  <div className="bg-espresso-soft text-background rounded-2xl p-5 sm:p-7 border border-primary/30 shadow-inner flex flex-col items-center gap-4 text-center">
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-background/[0.08] text-[10px] font-typewriter uppercase tracking-[0.2em] text-gold-soft">
                       <span
                         className={`w-2 h-2 rounded-full ${
@@ -757,6 +876,16 @@ export function Calculator({
                             {livePower.coxinhas} {translate("snacks")}
                           </span>
                         </div>
+
+                        {/* Bridge straight into Arcade while timer ticks! */}
+                        <a
+                          href="#arcade"
+                          onClick={() => AudioService.playPop()}
+                          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gold/15 hover:bg-gold/25 border border-gold/35 text-gold-soft text-xs font-bold transition-colors"
+                        >
+                          <FaGamepad size={13} />
+                          <span>{translate("liveHudPlayGames")} ↓</span>
+                        </a>
                       </div>
                     )}
 
@@ -873,13 +1002,17 @@ export function Calculator({
               <div className="lg:col-span-5 flex flex-col items-center justify-center min-w-0">
                 {showResult ? (
                   <div className="w-full flex flex-col items-center animate-fade-in">
-                    {/* Exportable Certificate Canvas */}
                     <div
                       ref={resultRef}
                       className="w-full max-w-sm bg-background border-2 border-primary/80 rounded-[1.5rem] p-2 shadow-xl"
                     >
                       <div className="rounded-[calc(1.5rem-0.5rem)] border border-dashed border-primary/40 p-5 sm:p-6 flex flex-col items-center text-center bg-gradient-to-b from-[#fffef8] to-[#f6efe0]">
-                        <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center mb-3">
+                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-[11px] font-bold text-primary-dark mb-3">
+                          <span>{rank.badge}</span>
+                          <span>{rank.title}</span>
+                        </div>
+
+                        <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center mb-2.5">
                           <img
                             src="/caco.webp"
                             alt="Mascot"
@@ -891,7 +1024,7 @@ export function Calculator({
                           {translate("officialCertificate")}
                         </span>
 
-                        <div className="h-[1px] w-24 bg-primary/25 my-3" />
+                        <div className="h-[1px] w-24 bg-primary/25 my-2.5" />
 
                         <p className="text-sm font-medium text-secondary-light">
                           {translate("iveEarned")}
@@ -924,7 +1057,6 @@ export function Calculator({
                       </div>
                     </div>
 
-                    {/* Responsive Export Buttons */}
                     <div className="w-full max-w-sm grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4">
                       <button
                         type="button"
@@ -946,11 +1078,11 @@ export function Calculator({
                     </div>
                   </div>
                 ) : (
-                  <div className="w-full flex flex-col items-center justify-center p-7 sm:p-8 bg-background-dark/55 rounded-2xl border border-dashed border-primary/25 text-center min-h-[260px] lg:min-h-[360px]">
+                  <div className="w-full flex flex-col items-center justify-center p-6 sm:p-8 bg-background-dark/55 rounded-2xl border border-dashed border-primary/25 text-center min-h-[240px] lg:min-h-[360px]">
                     <img
                       src="/caco.webp"
                       alt="Mascot"
-                      className="w-20 h-20 mb-4 opacity-80 animate-float-subtle"
+                      className="w-20 h-20 mb-3 opacity-85 animate-float-subtle"
                     />
                     <p className="font-display text-lg sm:text-xl text-secondary font-bold max-w-xs leading-snug">
                       {translate("calcEmptyCta")}
