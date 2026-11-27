@@ -30,6 +30,7 @@ import { SalaryConfig } from "../../entities/SalaryConfig";
 import { StorageService } from "../../services/storage";
 import { AudioService } from "../../utils/audio";
 import { AchievementService } from "../../utils/achievements";
+import { WallPlaque } from "../RestroomHardware";
 
 export interface LiveTimerHudState {
   running: boolean;
@@ -360,7 +361,7 @@ export function Calculator({
     html2canvas(resultRef.current, {
       useCORS: true,
       scale: 2,
-      backgroundColor: "#FFFDF7",
+      backgroundColor: "#FAF8F2",
     }).then((canvas) => {
       const link = document.createElement("a");
       link.download = `cocoladora-certificado-${Date.now()}.png`;
@@ -376,7 +377,7 @@ export function Calculator({
         const canvas = await html2canvas(resultRef.current, {
           useCORS: true,
           scale: 2,
-          backgroundColor: "#FFFDF7",
+          backgroundColor: "#FAF8F2",
         });
         canvas.toBlob(async (blob) => {
           if (blob) {
@@ -406,20 +407,20 @@ export function Calculator({
 
   return (
     <div className={isVisible ? "w-full animate-fade-in" : "hidden"}>
-      <div className="print-sheet text-ink p-4 sm:p-7">
-        {/* Clean Mode Toolbar + Paycheck History Toggle (Zero redundant title!) */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b-2 border-ink/10">
+      <WallPlaque className="text-ink p-5 sm:p-8">
+        {/* Top Control Row */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-ink/15">
           {!showHistory ? (
-            <div className="grid grid-cols-2 sm:inline-flex bg-paper p-1 rounded-xl border-2 border-ink gap-1">
+            <div className="grid grid-cols-2 sm:inline-flex bg-background-dark p-1 rounded-lg border border-ink/25 gap-1">
               <button
                 type="button"
                 onClick={() => {
                   AudioService.playPop();
                   setIsLiveMode(false);
                 }}
-                className={`min-h-[38px] px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-colors ${
+                className={`min-h-[38px] px-4 py-1.5 rounded-md text-xs sm:text-sm font-bold transition-colors ${
                   !isLiveMode
-                    ? "bg-ink text-background"
+                    ? "bg-tile-teal text-background shadow-sm"
                     : "text-ink/70 hover:text-ink"
                 }`}
               >
@@ -431,13 +432,13 @@ export function Calculator({
                   AudioService.playPop();
                   setIsLiveMode(true);
                 }}
-                className={`min-h-[38px] px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-colors flex items-center justify-center gap-2 ${
+                className={`min-h-[38px] px-4 py-1.5 rounded-md text-xs sm:text-sm font-bold transition-colors flex items-center justify-center gap-2 ${
                   isLiveMode
-                    ? "bg-ink text-background"
+                    ? "bg-tile-teal text-background shadow-sm"
                     : "text-ink/70 hover:text-ink"
                 }`}
               >
-                <span className="w-2 h-2 rounded-full bg-red-500 shrink-0" />
+                <span className="w-2 h-2 rounded-full bg-occupied shrink-0" />
                 <span>{translate("liveTimer")}</span>
               </button>
             </div>
@@ -453,7 +454,7 @@ export function Calculator({
               AudioService.playPop();
               setShowHistory(!showHistory);
             }}
-            className="inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-ink bg-paper hover:bg-paper-deep px-3.5 py-2 rounded-xl border-2 border-ink transition-colors self-start sm:self-auto"
+            className="chrome-btn inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-ink px-3.5 py-2 rounded-lg self-start sm:self-auto"
           >
             <FaHistory size={12} />
             <span>
@@ -461,7 +462,7 @@ export function Calculator({
                 ? translate("closePaycheck")
                 : translate("myPaycheck")}
             </span>
-            <span className="bg-primary text-background text-[11px] px-1.5 py-0.5 rounded font-typewriter font-bold tabular-nums">
+            <span className="bg-tile-teal text-background text-[11px] px-1.5 py-0.5 rounded font-typewriter font-bold tabular-nums">
               {myLocations.length}
             </span>
           </button>
@@ -477,7 +478,7 @@ export function Calculator({
                 <button
                   type="button"
                   onClick={handleClearHistory}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-red-700 hover:underline shrink-0"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-occupied hover:underline shrink-0"
                 >
                   <FaTrash size={11} />
                   <span>{translate("clearHistory")}</span>
@@ -498,10 +499,10 @@ export function Calculator({
                   {myLocations.map((loc) => (
                     <div
                       key={String(loc.id)}
-                      className="bg-paper rounded-xl p-3.5 border-2 border-ink flex items-center justify-between gap-3"
+                      className="bg-white rounded-lg p-3.5 border border-ink/25 flex items-center justify-between gap-3"
                     >
                       <div className="min-w-0">
-                        <span className="font-typewriter text-lg font-bold text-primary block tabular-nums">
+                        <span className="font-typewriter text-lg font-bold text-tile-teal block tabular-nums">
                           {loc.totalearned}
                         </span>
                         <span className="text-xs font-semibold text-ink block truncate">
@@ -518,7 +519,7 @@ export function Calculator({
                         type="button"
                         onClick={() => handleDeleteLocation(loc)}
                         aria-label="Delete entry"
-                        className="w-9 h-9 rounded-lg border border-ink/20 text-secondary-light hover:text-red-600 flex items-center justify-center shrink-0"
+                        className="w-9 h-9 rounded-md border border-ink/20 text-secondary-light hover:text-occupied flex items-center justify-center shrink-0"
                       >
                         <FaTrash size={12} />
                       </button>
@@ -526,10 +527,10 @@ export function Calculator({
                   ))}
                 </div>
 
-                <div className="hidden sm:block overflow-x-auto bg-white rounded-xl border-2 border-ink">
+                <div className="hidden sm:block overflow-x-auto bg-white rounded-lg border-2 border-ink/25">
                   <table className="w-full text-left border-collapse font-typewriter">
                     <thead>
-                      <tr className="border-b-2 border-ink text-ink text-xs uppercase bg-paper">
+                      <tr className="border-b-2 border-ink/20 text-ink text-xs uppercase bg-paper">
                         <th className="py-3 px-4">Data</th>
                         <th className="py-3 px-4">Horário</th>
                         <th className="py-3 px-4">Local</th>
@@ -553,7 +554,7 @@ export function Calculator({
                               {loc.city || "Meu Trono"}
                             </span>
                           </td>
-                          <td className="py-2.5 px-4 text-right font-bold text-primary whitespace-nowrap tabular-nums">
+                          <td className="py-2.5 px-4 text-right font-bold text-tile-teal whitespace-nowrap tabular-nums">
                             {loc.totalearned}
                           </td>
                           <td className="py-2.5 px-4 text-center">
@@ -561,7 +562,7 @@ export function Calculator({
                               type="button"
                               onClick={() => handleDeleteLocation(loc)}
                               aria-label="Delete entry"
-                              className="p-1.5 text-secondary-light hover:text-red-600"
+                              className="p-1.5 text-secondary-light hover:text-occupied"
                             >
                               <FaTrash size={13} />
                             </button>
@@ -597,14 +598,14 @@ export function Calculator({
                       AudioService.playPop();
                       setIsSalaryConfigOpen(!isSalaryConfigOpen);
                     }}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline shrink-0"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-tile-teal hover:underline shrink-0"
                   >
                     <FaCog size={12} />
                     <span>Jornada ({salaryConfig.hoursPerWeek}h)</span>
                   </button>
                 </div>
 
-                <div className="flex items-center rounded-xl border-2 border-ink overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gold">
+                <div className="flex items-center rounded-lg border-2 border-[#353735] overflow-hidden bg-white focus-within:ring-2 focus-within:ring-tile-teal shadow-[inset_0_1px_3px_rgba(0,0,0,0.08)]">
                   <select
                     value={currency}
                     onChange={(e) => {
@@ -612,7 +613,7 @@ export function Calculator({
                       AudioService.playPop();
                     }}
                     aria-label="Currency"
-                    className="bg-paper font-typewriter text-sm sm:text-base font-bold text-ink py-3 px-3 border-r-2 border-ink focus:outline-none cursor-pointer shrink-0"
+                    className="bg-background-dark font-typewriter text-sm sm:text-base font-bold text-ink py-3 px-3 border-r-2 border-[#353735] focus:outline-none cursor-pointer shrink-0"
                   >
                     <option value="BRL">R$ BRL</option>
                     <option value="USD">$ USD</option>
@@ -632,12 +633,12 @@ export function Calculator({
                 </div>
 
                 {isSalaryConfigOpen && (
-                  <div className="mt-1 p-3.5 rounded-xl bg-paper border-2 border-ink/20 grid grid-cols-1 sm:grid-cols-2 gap-3 animate-fade-in">
+                  <div className="mt-1 p-3.5 rounded-lg bg-paper border border-ink/20 grid grid-cols-1 sm:grid-cols-2 gap-3 animate-fade-in">
                     <div>
                       <label className="block text-xs font-bold text-secondary-light mb-1.5">
                         {translate("mySalary")}
                       </label>
-                      <div className="grid grid-cols-3 rounded-lg overflow-hidden border-2 border-ink bg-white">
+                      <div className="grid grid-cols-3 rounded-md overflow-hidden border border-ink/30 bg-white">
                         {(["hourly", "monthly", "yearly"] as const).map(
                           (period) => (
                             <button
@@ -651,7 +652,7 @@ export function Calculator({
                               }
                               className={`py-1.5 px-1 text-xs font-bold transition-colors ${
                                 salaryConfig.periodicity === period
-                                  ? "bg-ink text-background"
+                                  ? "bg-tile-teal text-background"
                                   : "text-ink hover:bg-paper"
                               }`}
                             >
@@ -677,17 +678,17 @@ export function Calculator({
                             hoursPerWeek: parseInt(e.target.value, 10) || 40,
                           })
                         }
-                        className="w-full py-1.5 px-3 rounded-lg border-2 border-ink bg-white text-sm font-typewriter font-bold text-center text-ink tabular-nums"
+                        className="w-full py-1.5 px-3 rounded-md border border-ink/30 bg-white text-sm font-typewriter font-bold text-center text-ink tabular-nums"
                       />
                     </div>
                   </div>
                 )}
               </div>
 
-              {/* Manual vs Live Stopwatch */}
+              {/* Manual Mode vs Live Stopwatch */}
               {!isLiveMode ? (
                 <div className="flex flex-col gap-4">
-                  {/* 1-Tap Duration Keys */}
+                  {/* 1-Tap Chrome Duration Keys */}
                   <div>
                     <span className="block text-xs font-bold text-secondary-light mb-2">
                       {translate("quickDurationLabel")}
@@ -698,10 +699,10 @@ export function Calculator({
                           key={mins}
                           type="button"
                           onClick={() => applyDurationPreset(mins)}
-                          className={`py-2 rounded-lg font-typewriter text-xs font-bold border-2 border-ink transition-all active:translate-y-[1px] ${
+                          className={`py-2 rounded-lg font-typewriter text-xs font-bold transition-all ${
                             activePreset === mins
-                              ? "bg-gold text-ink shadow-[2px_2px_0_#1E1814]"
-                              : "bg-paper text-ink hover:bg-paper-deep"
+                              ? "bg-tile-teal text-background border-2 border-tile-teal-dark shadow-inner"
+                              : "chrome-btn text-ink"
                           }`}
                         >
                           {mins}m
@@ -722,7 +723,7 @@ export function Calculator({
                           setHourStarted(e.target.value);
                           setActivePreset(null);
                         }}
-                        className="w-full py-2.5 px-2 sm:px-3 rounded-xl border-2 border-ink bg-white font-typewriter text-sm sm:text-lg font-bold text-center text-ink focus:outline-none focus:ring-2 focus:ring-gold tabular-nums"
+                        className="w-full py-2.5 px-2 sm:px-3 rounded-lg border-2 border-[#353735] bg-white font-typewriter text-sm sm:text-lg font-bold text-center text-ink focus:outline-none focus:ring-2 focus:ring-tile-teal tabular-nums"
                       />
                     </div>
 
@@ -737,11 +738,12 @@ export function Calculator({
                           setHourEnded(e.target.value);
                           setActivePreset(null);
                         }}
-                        className="w-full py-2.5 px-2 sm:px-3 rounded-xl border-2 border-ink bg-white font-typewriter text-sm sm:text-lg font-bold text-center text-ink focus:outline-none focus:ring-2 focus:ring-gold tabular-nums"
+                        className="w-full py-2.5 px-2 sm:px-3 rounded-lg border-2 border-[#353735] bg-white font-typewriter text-sm sm:text-lg font-bold text-center text-ink focus:outline-none focus:ring-2 focus:ring-tile-teal tabular-nums"
                       />
                     </div>
                   </div>
 
+                  {/* Tactile Hydra Valve Push CTA */}
                   <div className="relative pt-1">
                     {burstPieces.length > 0 && (
                       <div
@@ -769,7 +771,7 @@ export function Calculator({
                     <button
                       type="button"
                       onClick={handleCalculateManual}
-                      className="press-btn w-full py-3.5 px-6 rounded-xl font-display text-xl font-bold bg-primary hover:bg-primary-light text-background flex items-center justify-center gap-2.5"
+                      className="hydra-btn w-full py-3.5 px-6 rounded-xl font-display text-xl font-bold text-background flex items-center justify-center gap-2.5"
                     >
                       <FaMoneyBillWave className="text-gold-soft" />
                       <span>{translate("calculate")}</span>
@@ -777,23 +779,23 @@ export function Calculator({
                   </div>
                 </div>
               ) : (
-                /* Mechanical Stopwatch Console */
-                <div className="bg-ink text-paper rounded-2xl p-5 sm:p-6 border-2 border-ink flex flex-col items-center gap-4 text-center">
-                  <div className="font-typewriter text-5xl sm:text-6xl font-bold tracking-wider text-paper tabular-nums">
+                /* Industrial Restroom Wall Timer LED Unit */
+                <div className="bg-[#1b1e1d] text-background rounded-xl p-5 sm:p-6 border-4 border-[#9b988e] shadow-[inset_0_4px_14px_rgba(0,0,0,0.65)] flex flex-col items-center gap-4 text-center">
+                  <div className="font-typewriter text-5xl sm:text-6xl font-bold tracking-wider text-emerald-300 tabular-nums drop-shadow-[0_0_8px_rgba(110,231,183,0.35)]">
                     {String(Math.floor(timerSeconds / 60)).padStart(2, "0")}:
                     {String(timerSeconds % 60).padStart(2, "0")}
                   </div>
 
                   {timerRunning && (
                     <div className="w-full flex flex-col items-center gap-2.5 animate-fade-in">
-                      <div className="bg-paper/10 px-4 py-2 rounded-xl border border-paper/20 text-paper text-sm w-full max-w-sm">
+                      <div className="bg-white/10 px-4 py-2 rounded-lg border border-white/15 text-background text-sm w-full max-w-sm">
                         {translate("earnedSoFar")}{" "}
                         <span className="font-bold text-gold-soft font-typewriter text-lg tabular-nums ml-1">
                           {formatMoney(liveEarnedNow, currency)}
                         </span>
                       </div>
 
-                      <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-paper/75">
+                      <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-background/75">
                         <span className="inline-flex items-center gap-1.5">
                           <FaCoffee className="text-gold-soft" />{" "}
                           {livePower.coffees} {translate("coffees")}
@@ -816,7 +818,7 @@ export function Calculator({
                   )}
 
                   {numbnessAlertShown && (
-                    <div className="w-full bg-red-950 border border-red-400 rounded-xl p-3 flex items-start gap-3 text-left">
+                    <div className="w-full bg-red-950 border border-red-400 rounded-lg p-3 flex items-start gap-3 text-left">
                       <FaExclamationTriangle className="text-red-400 text-lg shrink-0 mt-0.5" />
                       <div>
                         <span className="text-red-200 font-bold text-sm block">
@@ -833,7 +835,7 @@ export function Calculator({
                     <button
                       type="button"
                       onClick={handleStartTimer}
-                      className="w-full py-3.5 px-6 rounded-xl text-base sm:text-lg font-bold bg-emerald-600 hover:bg-emerald-500 text-white border-2 border-emerald-300/30 transition-colors flex items-center justify-center gap-2.5"
+                      className="w-full py-3.5 px-6 rounded-xl text-base sm:text-lg font-bold bg-vacant hover:bg-emerald-600 text-white transition-colors flex items-center justify-center gap-2.5"
                     >
                       <FaPlay size={14} />
                       <span>{translate("startTimer")}</span>
@@ -842,21 +844,21 @@ export function Calculator({
                     <button
                       type="button"
                       onClick={handleStopTimer}
-                      className="w-full py-3.5 px-6 rounded-xl text-base sm:text-lg font-bold bg-red-600 hover:bg-red-500 text-white transition-colors flex items-center justify-center gap-2.5"
+                      className="w-full py-3.5 px-6 rounded-xl text-base sm:text-lg font-bold bg-occupied hover:bg-red-700 text-white transition-colors flex items-center justify-center gap-2.5"
                     >
                       <FaStop size={14} />
                       <span>{translate("stopTimer")}</span>
                     </button>
                   )}
 
-                  <div className="w-full pt-3 border-t border-paper/15">
+                  <div className="w-full pt-3 border-t border-white/15">
                     <button
                       type="button"
                       onClick={() => {
                         AudioService.playPop();
                         setShowStealthBoard(!showStealthBoard);
                       }}
-                      className="text-xs font-semibold text-paper/75 hover:text-gold-soft inline-flex items-center justify-center gap-1.5"
+                      className="text-xs font-semibold text-background/75 hover:text-gold-soft inline-flex items-center justify-center gap-1.5"
                     >
                       <FaUserSecret />
                       <span>
@@ -873,7 +875,7 @@ export function Calculator({
                           onClick={() =>
                             AudioService.playStealthSound("keyboard")
                           }
-                          className="px-3 py-2 rounded-lg bg-paper/10 hover:bg-paper/20 text-xs font-semibold text-paper flex items-center justify-center gap-1.5"
+                          className="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-background flex items-center justify-center gap-1.5"
                         >
                           <FaKeyboard className="shrink-0 text-gold-soft" />
                           <span className="truncate">
@@ -885,7 +887,7 @@ export function Calculator({
                           onClick={() =>
                             AudioService.playStealthSound("faucet")
                           }
-                          className="px-3 py-2 rounded-lg bg-paper/10 hover:bg-paper/20 text-xs font-semibold text-paper flex items-center justify-center gap-1.5"
+                          className="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-background flex items-center justify-center gap-1.5"
                         >
                           <FaWater className="shrink-0 text-gold-soft" />
                           <span className="truncate">
@@ -897,7 +899,7 @@ export function Calculator({
                           onClick={() =>
                             AudioService.playStealthSound("cough")
                           }
-                          className="px-3 py-2 rounded-lg bg-paper/10 hover:bg-paper/20 text-xs font-semibold text-paper flex items-center justify-center gap-1.5"
+                          className="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-background flex items-center justify-center gap-1.5"
                         >
                           <FaVolumeUp className="shrink-0 text-gold-soft" />
                           <span className="truncate">
@@ -909,7 +911,7 @@ export function Calculator({
                           onClick={() =>
                             AudioService.playStealthSound("papers")
                           }
-                          className="px-3 py-2 rounded-lg bg-paper/10 hover:bg-paper/20 text-xs font-semibold text-paper flex items-center justify-center gap-1.5"
+                          className="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-background flex items-center justify-center gap-1.5"
                         >
                           <FaFileAlt className="shrink-0 text-gold-soft" />
                           <span className="truncate">
@@ -923,15 +925,21 @@ export function Calculator({
               )}
             </div>
 
-            {/* Right Column: Vintage Printed Paycheck Receipt */}
+            {/* Right Column: Perforated Toilet-Paper Dispenser Sheet Certificate */}
             <div className="lg:col-span-5 flex flex-col items-center justify-center min-w-0">
               {showResult ? (
                 <div className="w-full flex flex-col items-center animate-fade-in">
+                  {/* Chrome Dispenser Slot Lip */}
+                  <div className="w-full max-w-sm h-4 rounded-t-lg bg-gradient-to-b from-[#d8d6ce] to-[#a9a69d] border-2 border-[#353735] shadow-inner flex items-center justify-center">
+                    <div className="w-24 h-1 rounded-full bg-[#353735]/40" />
+                  </div>
+
+                  {/* Hanging Perforated TP Sheet */}
                   <div
                     ref={resultRef}
-                    className="w-full max-w-sm bg-paper border-2 border-ink rounded-xl p-5 sm:p-6 shadow-[4px_4px_0_#1E1814] flex flex-col items-center text-center"
+                    className="tp-sheet w-[94%] max-w-[356px] px-5 py-6 flex flex-col items-center text-center mt-1"
                   >
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-gold border-2 border-ink text-xs font-bold text-ink mb-3 -rotate-1">
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border-2 border-tile-teal text-tile-teal text-xs font-typewriter font-bold uppercase mb-3 -rotate-2">
                       <span>{rank.badge}</span>
                       <span>{rank.title}</span>
                     </div>
@@ -946,7 +954,7 @@ export function Calculator({
                       {translate("officialCertificate")}
                     </span>
 
-                    <div className="receipt-divider w-full my-3" />
+                    <div className="w-full border-t border-dashed border-ink/25 my-3" />
 
                     <p className="text-xs font-semibold uppercase tracking-wider text-secondary-light">
                       {translate("iveEarned")}
@@ -960,7 +968,7 @@ export function Calculator({
                       {translate("whileMeditating")} ({sessionMinutes} min)
                     </p>
 
-                    <div className="my-4 py-2 px-3 bg-white rounded-lg border-2 border-ink w-full text-xs font-bold text-ink flex items-center justify-around gap-2">
+                    <div className="my-4 py-2 px-3 bg-paper rounded-lg border border-ink/20 w-full text-xs font-bold text-ink flex items-center justify-around gap-2">
                       <span>
                         ☕ {resultPower.coffees} {translate("coffees")}
                       </span>
@@ -976,11 +984,11 @@ export function Calculator({
                     </div>
                   </div>
 
-                  <div className="w-full max-w-sm grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4">
+                  <div className="w-full max-w-sm grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-5">
                     <button
                       type="button"
                       onClick={downloadCertificate}
-                      className="press-btn py-2.5 px-4 rounded-xl text-sm font-bold bg-gold text-ink flex items-center justify-center gap-2"
+                      className="hydra-btn py-2.5 px-4 rounded-xl text-sm font-bold text-background flex items-center justify-center gap-2"
                     >
                       <FaDownload size={13} />
                       <span>{translate("downloadCertificate")}</span>
@@ -989,7 +997,7 @@ export function Calculator({
                     <button
                       type="button"
                       onClick={shareCertificate}
-                      className="press-btn py-2.5 px-4 rounded-xl text-sm font-bold bg-background text-ink flex items-center justify-center gap-2"
+                      className="chrome-btn py-2.5 px-4 rounded-xl text-sm font-bold text-ink flex items-center justify-center gap-2"
                     >
                       <FaShareAlt size={13} />
                       <span>{translate("shareCertificate")}</span>
@@ -997,24 +1005,30 @@ export function Calculator({
                   </div>
                 </div>
               ) : (
-                <div className="w-full flex flex-col items-center justify-center p-6 sm:p-8 bg-paper rounded-xl border-2 border-dashed border-ink/25 text-center min-h-[220px] lg:min-h-[320px]">
-                  <img
-                    src="/caco.webp"
-                    alt="Mascot"
-                    className="w-16 h-16 mb-3 animate-float-subtle"
-                  />
-                  <p className="font-display text-lg sm:text-xl text-ink font-bold max-w-xs leading-snug">
-                    {translate("calcEmptyCta")}
-                  </p>
-                  <p className="text-xs sm:text-sm text-secondary-light mt-1.5 max-w-xs">
-                    {translate("calcEmptyHint")}
-                  </p>
+                <div className="w-full flex flex-col items-center">
+                  {/* Chrome Dispenser Slot Lip */}
+                  <div className="w-full max-w-sm h-4 rounded-t-lg bg-gradient-to-b from-[#d8d6ce] to-[#a9a69d] border-2 border-[#353735] flex items-center justify-center">
+                    <div className="w-24 h-1 rounded-full bg-[#353735]/40" />
+                  </div>
+                  <div className="tp-sheet w-[94%] max-w-[356px] p-6 sm:p-8 flex flex-col items-center justify-center text-center min-h-[220px] lg:min-h-[300px] mt-1">
+                    <img
+                      src="/caco.webp"
+                      alt="Mascot"
+                      className="w-16 h-16 mb-3 animate-float-subtle"
+                    />
+                    <p className="font-display text-lg sm:text-xl text-ink font-bold max-w-xs leading-snug">
+                      {translate("calcEmptyCta")}
+                    </p>
+                    <p className="text-xs sm:text-sm text-secondary-light mt-1.5 max-w-xs">
+                      {translate("calcEmptyHint")}
+                    </p>
+                  </div>
                 </div>
               )}
             </div>
           </div>
         )}
-      </div>
+      </WallPlaque>
     </div>
   );
 }

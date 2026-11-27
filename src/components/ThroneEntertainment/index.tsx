@@ -16,6 +16,7 @@ import { AchievementService } from "../../utils/achievements";
 import { FlappyCacoGame } from "../ThroneArcade/FlappyCacoGame";
 import { BossDodgeGame } from "../ThroneArcade/BossDodgeGame";
 import { CashRushGame } from "../ThroneArcade/CashRushGame";
+import { WallPlaque } from "../RestroomHardware";
 
 type ArcadeTab = "flappy" | "dodge" | "reflex" | "extras";
 type ClassicTab = "paper" | "shampoo" | "quiz";
@@ -243,9 +244,8 @@ export function ThroneEntertainment() {
 
   return (
     <section className="w-full max-w-5xl mx-auto px-4 sm:px-6">
-      <div className="print-sheet text-ink p-4 sm:p-7">
-        {/* Clean Header + Record Strip */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between pb-4 border-b-2 border-ink/10 mb-5 gap-3">
+      <WallPlaque className="text-ink p-5 sm:p-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between pb-4 border-b border-ink/15 mb-5 gap-3">
           <div>
             <h2 className="font-display text-2xl sm:text-3xl text-ink font-bold leading-tight">
               {translate("arcadeTitle")} 🕹️
@@ -256,20 +256,20 @@ export function ThroneEntertainment() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-xs font-typewriter font-bold">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-paper border-2 border-ink text-ink tabular-nums">
-              <FaTrophy className="text-primary" size={11} />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-paper border border-ink/25 text-ink tabular-nums">
+              <FaTrophy className="text-tile-teal" size={11} />
               <span>Flappy {bests.flappy}</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-paper border-2 border-ink text-ink tabular-nums">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-paper border border-ink/25 text-ink tabular-nums">
               <span>Chefe {bests.dodge}</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-paper border-2 border-ink text-ink tabular-nums">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-paper border border-ink/25 text-ink tabular-nums">
               <span>30s {bests.reflex}</span>
             </span>
           </div>
         </div>
 
-        {/* Cartridge Selector Bar */}
+        {/* Chrome Push-Button Game Switcher */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6">
           <button
             type="button"
@@ -277,10 +277,10 @@ export function ThroneEntertainment() {
               AudioService.playPop();
               setActiveTab("flappy");
             }}
-            className={`min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border-2 border-ink text-xs sm:text-sm font-bold transition-all ${
+            className={`min-h-[42px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all ${
               activeTab === "flappy"
-                ? "bg-gold text-ink shadow-[2px_2px_0_#1E1814]"
-                : "bg-paper text-ink/75 hover:text-ink hover:bg-paper-deep"
+                ? "bg-tile-teal text-background border-2 border-tile-teal-dark shadow-inner"
+                : "chrome-btn text-ink"
             }`}
           >
             <span>🪽</span>
@@ -293,10 +293,10 @@ export function ThroneEntertainment() {
               AudioService.playPop();
               setActiveTab("dodge");
             }}
-            className={`min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border-2 border-ink text-xs sm:text-sm font-bold transition-all ${
+            className={`min-h-[42px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all ${
               activeTab === "dodge"
-                ? "bg-gold text-ink shadow-[2px_2px_0_#1E1814]"
-                : "bg-paper text-ink/75 hover:text-ink hover:bg-paper-deep"
+                ? "bg-tile-teal text-background border-2 border-tile-teal-dark shadow-inner"
+                : "chrome-btn text-ink"
             }`}
           >
             <FaUserSecret className="shrink-0" size={13} />
@@ -309,10 +309,10 @@ export function ThroneEntertainment() {
               AudioService.playPop();
               setActiveTab("reflex");
             }}
-            className={`min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border-2 border-ink text-xs sm:text-sm font-bold transition-all ${
+            className={`min-h-[42px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all ${
               activeTab === "reflex"
-                ? "bg-gold text-ink shadow-[2px_2px_0_#1E1814]"
-                : "bg-paper text-ink/75 hover:text-ink hover:bg-paper-deep"
+                ? "bg-tile-teal text-background border-2 border-tile-teal-dark shadow-inner"
+                : "chrome-btn text-ink"
             }`}
           >
             <FaBolt className="shrink-0" size={12} />
@@ -325,10 +325,10 @@ export function ThroneEntertainment() {
               AudioService.playPop();
               setActiveTab("extras");
             }}
-            className={`min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border-2 border-ink text-xs sm:text-sm font-bold transition-all ${
+            className={`min-h-[42px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all ${
               activeTab === "extras"
-                ? "bg-gold text-ink shadow-[2px_2px_0_#1E1814]"
-                : "bg-paper text-ink/75 hover:text-ink hover:bg-paper-deep"
+                ? "bg-tile-teal text-background border-2 border-tile-teal-dark shadow-inner"
+                : "chrome-btn text-ink"
             }`}
           >
             <FaToiletPaper className="shrink-0" size={13} />
@@ -336,7 +336,6 @@ export function ThroneEntertainment() {
           </button>
         </div>
 
-        {/* Game Views */}
         {activeTab === "flappy" && (
           <div className="animate-fade-in">
             <FlappyCacoGame
@@ -367,19 +366,18 @@ export function ThroneEntertainment() {
           </div>
         )}
 
-        {/* Classic Extras */}
         {activeTab === "extras" && (
           <div className="animate-fade-in">
-            <div className="grid grid-cols-3 max-w-sm mx-auto bg-paper p-1 rounded-xl border-2 border-ink gap-1 mb-6">
+            <div className="grid grid-cols-3 max-w-sm mx-auto bg-background-dark p-1 rounded-lg border border-ink/25 gap-1 mb-6">
               <button
                 type="button"
                 onClick={() => {
                   AudioService.playPop();
                   setClassicTab("paper");
                 }}
-                className={`py-1.5 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
+                className={`py-1.5 px-2 rounded-md text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
                   classicTab === "paper"
-                    ? "bg-ink text-paper"
+                    ? "bg-tile-teal text-background"
                     : "text-ink/70 hover:text-ink"
                 }`}
               >
@@ -392,9 +390,9 @@ export function ThroneEntertainment() {
                   AudioService.playPop();
                   setClassicTab("shampoo");
                 }}
-                className={`py-1.5 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
+                className={`py-1.5 px-2 rounded-md text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
                   classicTab === "shampoo"
-                    ? "bg-ink text-paper"
+                    ? "bg-tile-teal text-background"
                     : "text-ink/70 hover:text-ink"
                 }`}
               >
@@ -407,9 +405,9 @@ export function ThroneEntertainment() {
                   AudioService.playPop();
                   setClassicTab("quiz");
                 }}
-                className={`py-1.5 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
+                className={`py-1.5 px-2 rounded-md text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
                   classicTab === "quiz"
-                    ? "bg-ink text-paper"
+                    ? "bg-tile-teal text-background"
                     : "text-ink/70 hover:text-ink"
                 }`}
               >
@@ -429,12 +427,12 @@ export function ThroneEntertainment() {
                       pullPulse ? "animate-paper-pull" : ""
                     }`}
                   >
-                    <div className="w-44 h-44 rounded-full bg-paper border-4 border-ink shadow-[4px_4px_0_#1E1814] flex flex-col items-center justify-center p-4 relative overflow-hidden">
-                      <div className="w-14 h-14 rounded-full bg-paper-deep border-2 border-ink flex items-center justify-center">
+                    <div className="w-44 h-44 rounded-full bg-white border-4 border-[#353735] shadow-lg flex flex-col items-center justify-center p-4 relative overflow-hidden">
+                      <div className="w-14 h-14 rounded-full bg-paper-deep border-2 border-[#353735] flex items-center justify-center">
                         <span className="text-xl">🧻</span>
                       </div>
                       <div
-                        className="absolute -bottom-1 w-28 bg-white border-x-2 border-t-2 border-ink transition-all duration-200 flex flex-col items-center justify-center font-typewriter text-[10px] font-bold text-ink"
+                        className="absolute -bottom-1 w-28 bg-background border-x-2 border-t-2 border-[#353735] transition-all duration-200 flex flex-col items-center justify-center font-typewriter text-[10px] font-bold text-ink"
                         style={{
                           height: `${Math.min(
                             92,
@@ -449,21 +447,21 @@ export function ThroneEntertainment() {
                   </button>
                 </div>
 
-                <div className="bg-ink text-paper px-6 py-3.5 rounded-xl border-2 border-ink flex items-center gap-6 mb-4">
+                <div className="bg-ink text-background px-6 py-3.5 rounded-lg border-2 border-[#9b988e] flex items-center gap-6 mb-4">
                   <div>
-                    <span className="block text-[11px] uppercase tracking-wider text-paper/65 font-semibold">
+                    <span className="block text-[11px] uppercase tracking-wider text-background/65 font-semibold">
                       {translate("sheetsPulled")}
                     </span>
-                    <span className="font-typewriter text-2xl sm:text-3xl font-bold text-gold-soft tabular-nums">
+                    <span className="font-typewriter text-2xl sm:text-3xl font-bold text-emerald-300 tabular-nums">
                       {paperSheetsPulled}
                     </span>
                   </div>
-                  <div className="w-[1px] h-9 bg-paper/20" />
+                  <div className="w-[1px] h-9 bg-white/20" />
                   <div>
-                    <span className="block text-[11px] uppercase tracking-wider text-paper/65 font-semibold">
+                    <span className="block text-[11px] uppercase tracking-wider text-background/65 font-semibold">
                       {translate("metersUnrolled")}
                     </span>
-                    <span className="font-typewriter text-2xl sm:text-3xl font-bold text-paper tabular-nums">
+                    <span className="font-typewriter text-2xl sm:text-3xl font-bold text-background tabular-nums">
                       {metersUnrolled} m
                     </span>
                   </div>
@@ -477,7 +475,7 @@ export function ThroneEntertainment() {
                   <button
                     type="button"
                     onClick={resetPaper}
-                    className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-secondary-light hover:text-red-700"
+                    className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-secondary-light hover:text-occupied"
                   >
                     <FaRedo size={11} />
                     <span>{translate("rewindRoll")}</span>
@@ -488,8 +486,8 @@ export function ThroneEntertainment() {
 
             {classicTab === "shampoo" && (
               <div className="flex flex-col items-center py-2">
-                <div className="w-full max-w-md bg-paper border-2 border-ink rounded-2xl p-5 sm:p-6 shadow-[4px_4px_0_#1E1814] text-left">
-                  <div className="flex items-center justify-between text-[10px] font-typewriter uppercase tracking-widest text-primary font-bold pb-3 mb-3 border-b-2 border-ink/15">
+                <div className="w-full max-w-md bg-white border-2 border-[#353735] rounded-2xl p-5 sm:p-6 shadow-md text-left">
+                  <div className="flex items-center justify-between text-[10px] font-typewriter uppercase tracking-widest text-tile-teal font-bold pb-3 mb-3 border-b border-ink/15">
                     <span>LABORATOIRES DE TRÔNE</span>
                     <span>
                       0{currentBottleIdx + 1}/0{shampooBottles.length}
@@ -500,7 +498,7 @@ export function ThroneEntertainment() {
                     <h3 className="font-display text-2xl text-ink font-bold leading-tight">
                       {shampooBottles[currentBottleIdx].name}
                     </h3>
-                    <span className="text-xs text-primary font-semibold block mt-1 italic">
+                    <span className="text-xs text-tile-teal font-semibold block mt-1 italic">
                       {shampooBottles[currentBottleIdx].type}
                     </span>
                   </div>
@@ -509,7 +507,7 @@ export function ThroneEntertainment() {
                     <span className="text-xs font-bold uppercase text-secondary-light block mb-1">
                       Instruções
                     </span>
-                    <p className="text-sm text-ink bg-white p-3 rounded-xl border border-ink/20 leading-relaxed">
+                    <p className="text-sm text-ink bg-paper p-3 rounded-lg border border-ink/15 leading-relaxed">
                       {shampooBottles[currentBottleIdx].instructions}
                     </p>
                   </div>
@@ -518,12 +516,12 @@ export function ThroneEntertainment() {
                     <span className="text-xs font-bold uppercase text-secondary-light block mb-1">
                       Composição Química
                     </span>
-                    <div className="bg-white p-3 rounded-xl border border-ink/20 font-typewriter text-[11px] leading-relaxed text-ink/85 max-h-36 overflow-y-auto">
+                    <div className="bg-paper p-3 rounded-lg border border-ink/15 font-typewriter text-[11px] leading-relaxed text-ink/85 max-h-36 overflow-y-auto">
                       {shampooBottles[currentBottleIdx].ingredients.join(" • ")}
                     </div>
                   </div>
 
-                  <div className="text-xs text-ink bg-gold/25 p-3 rounded-xl border border-ink/25 italic">
+                  <div className="text-xs text-ink bg-amber-50 p-3 rounded-lg border border-gold/40 italic">
                     {shampooBottles[currentBottleIdx].warning}
                   </div>
                 </div>
@@ -531,7 +529,7 @@ export function ThroneEntertainment() {
                 <button
                   type="button"
                   onClick={nextBottle}
-                  className="press-btn mt-5 py-2.5 px-6 rounded-xl text-sm font-bold bg-primary text-background flex items-center gap-2"
+                  className="hydra-btn mt-5 py-2.5 px-6 rounded-xl text-sm font-bold text-background flex items-center gap-2"
                 >
                   <FaDice />
                   <span>{translate("nextBottle")}</span>
@@ -547,9 +545,9 @@ export function ThroneEntertainment() {
                       <span>
                         Progresso: {answeredCount}/{quizQuestions.length}
                       </span>
-                      <div className="flex-1 max-w-[160px] h-2 bg-paper rounded-full overflow-hidden border border-ink">
+                      <div className="flex-1 max-w-[160px] h-2 bg-paper rounded-full overflow-hidden border border-ink/30">
                         <div
-                          className="h-full bg-primary transition-all duration-300"
+                          className="h-full bg-tile-teal transition-all duration-300"
                           style={{
                             width: `${
                               (answeredCount / quizQuestions.length) * 100
@@ -562,7 +560,7 @@ export function ThroneEntertainment() {
                     {quizQuestions.map((q, qIdx) => (
                       <div
                         key={qIdx}
-                        className="bg-paper p-4 sm:p-5 rounded-xl border-2 border-ink"
+                        className="bg-paper p-4 sm:p-5 rounded-xl border border-ink/25"
                       >
                         <h4 className="font-display text-lg text-ink font-bold mb-3">
                           {qIdx + 1}. {q.question}
@@ -578,10 +576,10 @@ export function ThroneEntertainment() {
                                 onClick={() =>
                                   handleSelectQuizOption(qIdx, optIdx)
                                 }
-                                className={`text-left p-3 rounded-xl border-2 text-sm font-medium transition-all flex items-center justify-between gap-3 ${
+                                className={`text-left p-3 rounded-lg border-2 text-sm font-medium transition-all flex items-center justify-between gap-3 ${
                                   selected
-                                    ? "bg-gold border-ink text-ink font-bold shadow-[2px_2px_0_#1E1814]"
-                                    : "bg-white border-ink/20 text-ink hover:border-ink"
+                                    ? "bg-tile-teal border-tile-teal-dark text-background font-bold"
+                                    : "bg-white border-ink/15 text-ink hover:border-ink/40"
                                 }`}
                               >
                                 <span>{opt.text}</span>
@@ -599,8 +597,8 @@ export function ThroneEntertainment() {
                       onClick={calculatePersonaResult}
                       className={`w-full py-3.5 px-6 rounded-xl text-base font-bold flex items-center justify-center gap-2 ${
                         isQuizComplete
-                          ? "press-btn bg-primary text-background cursor-pointer"
-                          : "bg-paper-deep text-secondary-light border-2 border-ink/20 cursor-not-allowed"
+                          ? "hydra-btn text-background cursor-pointer"
+                          : "bg-paper-deep text-secondary-light border border-ink/20 cursor-not-allowed"
                       }`}
                     >
                       <FaCrown />
@@ -608,19 +606,19 @@ export function ThroneEntertainment() {
                     </button>
                   </div>
                 ) : (
-                  <div className="max-w-md mx-auto bg-paper border-2 border-ink rounded-2xl p-6 shadow-[4px_4px_0_#1E1814] text-center flex flex-col items-center animate-fade-in">
+                  <div className="max-w-md mx-auto bg-paper border-2 border-[#353735] rounded-xl p-6 shadow-md text-center flex flex-col items-center animate-fade-in">
                     <div className="text-4xl mb-2">👑</div>
                     <h3 className="font-display text-2xl sm:text-3xl text-ink font-bold mb-2">
                       {getPersonaResult().title}
                     </h3>
-                    <p className="text-sm sm:text-base text-ink/85 my-2 bg-white p-4 rounded-xl border-2 border-ink/15 leading-relaxed">
+                    <p className="text-sm sm:text-base text-ink/85 my-2 bg-white p-4 rounded-lg border border-ink/15 leading-relaxed">
                       {getPersonaResult().desc}
                     </p>
 
                     <button
                       type="button"
                       onClick={resetQuiz}
-                      className="press-btn mt-4 py-2.5 px-6 rounded-xl text-sm font-bold bg-gold text-ink flex items-center gap-2"
+                      className="chrome-btn mt-4 py-2.5 px-6 rounded-lg text-sm font-bold text-ink flex items-center gap-2"
                     >
                       <FaRedo size={11} />
                       <span>{translate("retakeQuiz")}</span>
@@ -631,7 +629,7 @@ export function ThroneEntertainment() {
             )}
           </div>
         )}
-      </div>
+      </WallPlaque>
     </section>
   );
 }

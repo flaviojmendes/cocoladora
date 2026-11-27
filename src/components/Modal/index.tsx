@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import { FaTimes } from "react-icons/fa";
+import { WallPlaque } from "../RestroomHardware";
 
 interface ModalProps {
   isOpen: boolean;
@@ -43,26 +44,28 @@ export function Modal({
       <div
         role="dialog"
         aria-modal="true"
-        className={`relative w-full ${maxWidth} print-sheet text-ink p-5 sm:p-7 max-h-[88dvh] overflow-y-auto animate-fade-in my-auto`}
+        className={`relative w-full ${maxWidth} animate-fade-in my-auto`}
       >
-        <div className="flex items-start justify-between gap-3 pb-3.5 border-b-2 border-ink/10 mb-5">
-          {title ? (
-            <h3 className="font-display text-xl sm:text-2xl text-ink font-bold leading-snug">
-              {title}
-            </h3>
-          ) : (
-            <div />
-          )}
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close modal"
-            className="w-9 h-9 rounded-lg border-2 border-ink bg-paper hover:bg-gold text-ink flex items-center justify-center shrink-0 transition-colors"
-          >
-            <FaTimes size={14} />
-          </button>
-        </div>
-        {children}
+        <WallPlaque className="text-ink p-5 sm:p-7 max-h-[88dvh] overflow-y-auto">
+          <div className="flex items-start justify-between gap-3 pb-3.5 border-b border-ink/15 mb-5">
+            {title ? (
+              <h3 className="font-display text-xl sm:text-2xl text-ink font-bold leading-snug">
+                {title}
+              </h3>
+            ) : (
+              <div />
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close modal"
+              className="chrome-btn w-9 h-9 rounded-lg text-ink flex items-center justify-center shrink-0"
+            >
+              <FaTimes size={14} />
+            </button>
+          </div>
+          {children}
+        </WallPlaque>
       </div>
     </div>
   );

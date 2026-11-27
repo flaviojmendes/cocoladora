@@ -37,8 +37,8 @@ export function Menu({
 
   return (
     <div className="flex flex-col w-full max-w-5xl mx-auto px-4 sm:px-6">
-      {/* Manila-Folder Ledger Tabs physically attached to the sheet below */}
-      <div className="flex items-end gap-1.5 sm:gap-2 pl-2 sm:pl-4">
+      {/* Enameled Restroom Door Plate Tabs bolted directly into the wall panel */}
+      <div className="flex items-end gap-1.5 sm:gap-2 pl-2 sm:pl-5">
         <button
           type="button"
           onClick={() => {
@@ -51,10 +51,10 @@ export function Menu({
               });
             } catch {}
           }}
-          className={`relative px-4 sm:px-6 py-2.5 sm:py-3 rounded-t-xl border-2 border-b-0 border-ink font-display text-base sm:text-lg font-bold transition-colors flex items-center gap-2 ${
+          className={`relative px-4 sm:px-6 py-2.5 sm:py-3 rounded-t-xl border-2 border-b-0 border-[#2a2c2a] font-display text-base sm:text-lg font-bold transition-colors flex items-center gap-2 ${
             selectedComponent === ComponentType.Calculator
               ? "bg-background text-ink -mb-[2px] z-10 pb-3 sm:pb-3.5"
-              : "bg-paper-deep text-ink/65 hover:text-ink hover:bg-background-dark"
+              : "bg-tile-teal text-background/90 hover:bg-tile-teal-dark"
           }`}
         >
           <span>{translate("calculatePoop")} 💩</span>
@@ -72,17 +72,17 @@ export function Menu({
               });
             } catch {}
           }}
-          className={`relative px-4 sm:px-6 py-2.5 sm:py-3 rounded-t-xl border-2 border-b-0 border-ink font-display text-base sm:text-lg font-bold transition-colors flex items-center gap-2 ${
+          className={`relative px-4 sm:px-6 py-2.5 sm:py-3 rounded-t-xl border-2 border-b-0 border-[#2a2c2a] font-display text-base sm:text-lg font-bold transition-colors flex items-center gap-2 ${
             selectedComponent === ComponentType.RatePlace
               ? "bg-background text-ink -mb-[2px] z-10 pb-3 sm:pb-3.5"
-              : "bg-paper-deep text-ink/65 hover:text-ink hover:bg-background-dark"
+              : "bg-tile-teal text-background/90 hover:bg-tile-teal-dark"
           }`}
         >
           <span>{translate("ratePoop")} 🧻</span>
         </button>
       </div>
 
-      {/* Active Print Sheet */}
+      {/* Active Wall-Mounted Unit */}
       <div className="w-full relative z-0">
         <Calculator
           selectedComponent={selectedComponent}

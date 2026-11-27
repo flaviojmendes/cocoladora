@@ -5,8 +5,8 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #f6f0df;
-    color: #1e1814;
+    background-color: #eae7dc;
+    color: #1f2120;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -16,7 +16,7 @@
   body,
   #root {
     min-height: 100%;
-    background-color: #f6f0df;
+    background-color: #eae7dc;
   }
 
   body {
@@ -25,83 +25,176 @@
   }
 
   ::selection {
-    background-color: #e0a229;
-    color: #1e1814;
+    background-color: #1d5b57;
+    color: #faf8f2;
   }
 }
 
-/* Tactile risograph paper grain overlay */
+/* =========================================================
+   PHYSICAL PUBLIC RESTROOM CERAMIC TILE WALL
+   ========================================================= */
+.restroom-wall {
+  background-color: #ebe8dd;
+  background-image:
+    /* Overhead fluorescent restroom tube light falloff */
+    radial-gradient(ellipse 90% 420px at 50% 0%, rgba(255, 254, 245, 0.85) 0%, rgba(235, 232, 221, 0) 75%),
+    /* Subtle grout shadows (bottom & right of each 56px tile) */
+    linear-gradient(to right, rgba(31, 33, 32, 0.13) 1.5px, transparent 1.5px),
+    linear-gradient(to bottom, rgba(31, 33, 32, 0.13) 1.5px, transparent 1.5px),
+    /* Glazed porcelain bevel highlight (top & left edge of each tile) */
+    linear-gradient(to right, transparent 1.5px, rgba(255, 255, 255, 0.65) 1.5px, rgba(255, 255, 255, 0.65) 3px, transparent 3px),
+    linear-gradient(to bottom, transparent 1.5px, rgba(255, 255, 255, 0.65) 1.5px, rgba(255, 255, 255, 0.65) 3px, transparent 3px);
+  background-size: 100% 100%, 56px 56px, 56px 56px, 56px 56px, 56px 56px;
+}
+
+/* Classic Brazilian Glazed Teal Tile Accent Band (Faixa de Azulejo) */
+.tile-dado-band {
+  background-color: #1d5b57;
+  background-image:
+    linear-gradient(to right, rgba(12, 36, 34, 0.45) 1.5px, transparent 1.5px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.22) 0px, rgba(255, 255, 255, 0.08) 4px, transparent 5px, transparent calc(100% - 4px), rgba(0, 0, 0, 0.25) 100%);
+  background-size: 56px 100%, 100% 100%;
+  border-top: 2px solid #133f3c;
+  border-bottom: 3px solid #133f3c;
+  box-shadow: 0 3px 8px rgba(31, 33, 32, 0.16);
+}
+
+/* Brushed Stainless Steel Hardware Bar (Restroom Fixture Metal) */
+.chrome-bar {
+  background: linear-gradient(180deg, #e7e5de 0%, #cfccc3 48%, #c2bfb5 52%, #dcdad2 100%);
+  border-bottom: 2px solid #353735;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 4px 12px rgba(31, 33, 32, 0.14);
+}
+
+/* Physical Wall-Mounted Enameled Plaque / Dispenser Unit */
+.wall-plaque {
+  position: relative;
+  background-color: #faf8f2;
+  border: 2px solid #2a2c2a;
+  border-radius: 12px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 12px 24px -10px rgba(24, 26, 24, 0.24),
+    0 3px 0 #b8b3a4;
+}
+
+/* Brushed Steel Mounting Screws (4 corners via helper class) */
+.screw-head {
+  width: 11px;
+  height: 11px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #f5f4f0, #9c998f 72%, #595751 100%);
+  border: 1px solid #494842;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.7), 0 1px 1px rgba(0, 0, 0, 0.2);
+  position: relative;
+}
+
+.screw-head::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 1.5px;
+  right: 1.5px;
+  height: 1.5px;
+  background: #3d3c37;
+  transform: translateY(-50%) rotate(-32deg);
+}
+
+/* Physical Toilet Paper / Inspection Sheet (Perforated Top & Bottom) */
+.tp-sheet {
+  position: relative;
+  background: linear-gradient(180deg, #ffffff 0%, #faf8f1 100%);
+  border-left: 1.5px solid #d4cfc2;
+  border-right: 1.5px solid #d4cfc2;
+  box-shadow:
+    0 10px 22px -8px rgba(31, 33, 32, 0.22),
+    inset 0 0 24px rgba(215, 208, 192, 0.25);
+}
+
+.tp-sheet::before,
+.tp-sheet::after {
+  content: "";
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  height: 7px;
+  background-repeat: repeat-x;
+  background-size: 14px 7px;
+}
+
+.tp-sheet::before {
+  top: -7px;
+  background-image: radial-gradient(circle at 7px 0px, transparent 5px, #ffffff 5.5px);
+  filter: drop-shadow(0 -1px 0 #d4cfc2);
+}
+
+.tp-sheet::after {
+  bottom: -7px;
+  background-image: radial-gradient(circle at 7px 7px, transparent 5px, #faf8f1 5.5px);
+  filter: drop-shadow(0 1px 0 #d4cfc2);
+}
+
+/* Tactile Chrome Hydra Push Button */
+.hydra-btn {
+  background: linear-gradient(180deg, #a65724 0%, #8a4519 55%, #6e3511 100%);
+  border: 2px solid #2a221c;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 4px 0 #2a221c,
+    0 6px 14px rgba(31, 33, 32, 0.22);
+  transition: transform 140ms ease, box-shadow 140ms ease, filter 140ms ease;
+}
+
+.hydra-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.hydra-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.35),
+    0 1px 0 #2a221c;
+}
+
+/* Chrome secondary tactile button */
+.chrome-btn {
+  background: linear-gradient(180deg, #f3f1eb 0%, #dedad0 100%);
+  border: 1.5px solid #494945;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 2px 0 #494945;
+  transition: transform 140ms ease, box-shadow 140ms ease, background 140ms ease;
+}
+
+.chrome-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #faf8f2 0%, #e7e3d9 100%);
+}
+
+.chrome-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2), 0 0 0 #494945;
+}
+
+/* Clipboard Metal Clip for Almanac / Inspection Sheet */
+.clipboard-clip {
+  background: linear-gradient(180deg, #e5e3dc 0%, #a9a69d 55%, #d6d4cc 100%);
+  border: 2px solid #353735;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 3px 6px rgba(0, 0, 0, 0.22);
+}
+
+/* Subtle paper/porcelain grain */
 .paper-grain {
   position: fixed;
   inset: 0;
   z-index: 40;
   pointer-events: none;
-  opacity: 0.035;
+  opacity: 0.028;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 200px 200px;
-}
-
-/* Editorial Print Sheet Surfaces */
-.print-sheet {
-  background-color: #fffdf7;
-  border: 2px solid #1e1814;
-  border-radius: 16px;
-  box-shadow: 5px 5px 0 #1e1814;
-}
-
-.print-sheet-sm {
-  background-color: #fffdf7;
-  border: 2px solid #1e1814;
-  border-radius: 12px;
-  box-shadow: 3px 3px 0 #1e1814;
-}
-
-/* Mechanical tactile press button */
-.press-btn {
-  border: 2px solid #1e1814;
-  box-shadow: 3px 3px 0 #1e1814;
-  transition:
-    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 180ms ease;
-}
-
-.press-btn:hover:not(:disabled) {
-  transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0 #1e1814;
-}
-
-.press-btn:active:not(:disabled) {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 #1e1814;
-}
-
-/* Receipt jagged edge divider */
-.receipt-divider {
-  background-image: radial-gradient(circle at 6px 0, transparent 4px, #1e1814 4.5px, transparent 5px);
-  background-size: 12px 6px;
-  height: 6px;
-  opacity: 0.16;
-}
-
-/* Horizontal editorial marquee */
-@keyframes marqueeScroll {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-.editorial-marquee {
-  display: flex;
-  width: max-content;
-  animation: marqueeScroll 34s linear infinite;
-}
-
-.editorial-marquee:hover {
-  animation-play-state: paused;
 }
 
 /* Tabular numbers utility */
@@ -113,15 +206,16 @@
   text-wrap: balance;
 }
 
-/* Custom Range Slider */
+/* Custom Range Slider (Brass Faucet Knob feel) */
 .throne-slider {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
   height: 8px;
   border-radius: 9999px;
-  background: #e3d7bc;
-  border: 1.5px solid #1e1814;
+  background: #d5d0c3;
+  border: 1.5px solid #494945;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
   outline: none;
 }
 
@@ -131,9 +225,9 @@
   width: 22px;
   height: 22px;
   border-radius: 9999px;
-  background: #e0a229;
-  border: 2px solid #1e1814;
-  box-shadow: 2px 2px 0 #1e1814;
+  background: radial-gradient(circle at 35% 35%, #f5f4f0, #b8b5ab 70%, #6f6d66 100%);
+  border: 2px solid #2a2c2a;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
   cursor: pointer;
   transition: transform 160ms ease;
 }
@@ -146,9 +240,9 @@
   width: 22px;
   height: 22px;
   border-radius: 9999px;
-  background: #e0a229;
-  border: 2px solid #1e1814;
-  box-shadow: 2px 2px 0 #1e1814;
+  background: #c5c2b8;
+  border: 2px solid #2a2c2a;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
   cursor: pointer;
 }
 
@@ -227,7 +321,7 @@
 }
 
 .animate-fade-in {
-  animation: fadeInScale 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: fadeInScale 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .animate-paper-pull {
@@ -246,7 +340,7 @@
   animation: scoreFloatUp 650ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Mechanical Odometer override */
+/* Mechanical Odometer override (Restroom Counter Drum) */
 .cocometer-odometer .odometer.odometer-auto-theme,
 .cocometer-odometer .odometer.odometer-theme-car {
   font-family: "JetBrains Mono", ui-monospace, monospace !important;
@@ -257,40 +351,39 @@
 }
 
 .cocometer-odometer .odometer.odometer-theme-car .odometer-digit {
-  background: #1e1814 !important;
-  color: #fffdf7 !important;
-  border-radius: 5px !important;
+  background: linear-gradient(180deg, #1b1d1c 0%, #2d302e 50%, #191b1a 100%) !important;
+  color: #faf8f2 !important;
+  border-radius: 4px !important;
   margin: 0 1px !important;
   padding: 0.08em 0.18em !important;
-  box-shadow: inset 0 -2px 0 rgba(255, 255, 255, 0.1) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
 }
 
 .cocometer-odometer .odometer.odometer-theme-car .odometer-digit:last-child {
-  background: #8a4519 !important;
-  color: #fffdf7 !important;
+  background: linear-gradient(180deg, #1d5b57 0%, #133f3c 100%) !important;
+  color: #faf8f2 !important;
 }
 
-/* Leaflet warm integration */
+/* Leaflet restroom tile integration */
 .leaflet-container {
   font-family: "Plus Jakarta Sans", system-ui, sans-serif !important;
-  background: #e9e1cc !important;
+  background: #e4e1d6 !important;
 }
 
 .leaflet-control-zoom a {
-  background-color: #fffdf7 !important;
-  color: #1e1814 !important;
-  border-color: #1e1814 !important;
+  background-color: #faf8f2 !important;
+  color: #1f2120 !important;
+  border-color: #494945 !important;
 }
 
 .leaflet-control-zoom a:hover {
-  background-color: #ede4ce !important;
+  background-color: #e6e2d6 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .editorial-marquee,
   .animate-float-subtle,
   .animate-fade-in,
   .animate-paper-pull,

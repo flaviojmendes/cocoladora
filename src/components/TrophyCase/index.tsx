@@ -33,7 +33,6 @@ export function TrophyCase() {
 
   return (
     <>
-      {/* Crisp Trophy Utility Button */}
       <button
         type="button"
         onClick={() => {
@@ -41,7 +40,7 @@ export function TrophyCase() {
           setIsOpen(true);
         }}
         aria-label="Conquistas do Trono"
-        className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-background hover:bg-gold border-2 border-ink text-ink text-xs font-typewriter font-bold transition-colors"
+        className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md bg-background hover:bg-paper border-2 border-[#353735] text-ink text-xs font-typewriter font-bold transition-colors"
       >
         <FaTrophy className="text-primary shrink-0" size={12} />
         <span className="tabular-nums">
@@ -49,10 +48,9 @@ export function TrophyCase() {
         </span>
       </button>
 
-      {/* Mobile-Safe Achievement Toast */}
       {toastAchievement && (
         <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 z-50 sm:max-w-sm animate-fade-in">
-          <div className="bg-ink text-paper border-2 border-ink rounded-xl p-4 shadow-[4px_4px_0_#E0A229] flex items-center gap-3.5">
+          <div className="bg-tile-teal text-background border-2 border-tile-teal-dark rounded-xl p-4 shadow-xl flex items-center gap-3.5">
             <div className="w-11 h-11 rounded-lg bg-gold text-ink flex items-center justify-center text-2xl shrink-0">
               {toastAchievement.icon}
             </div>
@@ -60,10 +58,10 @@ export function TrophyCase() {
               <span className="text-[10px] uppercase font-typewriter tracking-wider text-gold-soft font-bold block">
                 {translate("achievementUnlocked")}
               </span>
-              <h4 className="font-display text-lg text-paper font-bold leading-tight truncate">
+              <h4 className="font-display text-lg text-background font-bold leading-tight truncate">
                 {translate(toastAchievement.titleKey)}
               </h4>
-              <p className="text-xs text-paper/80 leading-snug mt-0.5">
+              <p className="text-xs text-background/85 leading-snug mt-0.5">
                 {translate(toastAchievement.descKey)}
               </p>
             </div>
@@ -71,7 +69,6 @@ export function TrophyCase() {
         </div>
       )}
 
-      {/* Trophy Case Modal */}
       <Modal
         isOpen={isOpen}
         onClose={() => {
@@ -81,19 +78,19 @@ export function TrophyCase() {
         title={translate("throneHallOfFame")}
       >
         <div className="flex flex-col gap-4">
-          <div className="bg-paper p-4 rounded-xl border-2 border-ink">
+          <div className="bg-paper p-4 rounded-lg border border-ink/20">
             <div className="flex justify-between items-center mb-2 text-xs sm:text-sm">
               <span className="text-ink font-bold">
                 {translate("conquestsUnlocked")}: {unlockedCount} /{" "}
                 {achievements.length}
               </span>
-              <span className="font-typewriter font-bold text-primary tabular-nums">
+              <span className="font-typewriter font-bold text-tile-teal tabular-nums">
                 {progressPercent}%
               </span>
             </div>
-            <div className="w-full h-2.5 bg-white rounded-full overflow-hidden border border-ink">
+            <div className="w-full h-2.5 bg-white rounded-full overflow-hidden border border-ink/30">
               <div
-                className="h-full bg-primary transition-all duration-500"
+                className="h-full bg-tile-teal transition-all duration-500"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
@@ -103,16 +100,16 @@ export function TrophyCase() {
             {achievements.map((ach) => (
               <div
                 key={ach.id}
-                className={`p-3.5 rounded-xl border-2 flex items-start gap-3 ${
+                className={`p-3.5 rounded-lg border flex items-start gap-3 ${
                   ach.unlocked
-                    ? "bg-white border-ink text-ink shadow-[2px_2px_0_#1E1814]"
+                    ? "bg-white border-tile-teal/50 text-ink shadow-sm"
                     : "bg-paper border-ink/15 text-secondary-light opacity-75"
                 }`}
               >
                 <div
                   className={`w-10 h-10 rounded-lg border flex items-center justify-center text-xl shrink-0 ${
                     ach.unlocked
-                      ? "bg-gold/30 border-ink"
+                      ? "bg-emerald-50 border-tile-teal/40"
                       : "bg-paper-deep border-ink/15"
                   }`}
                 >
@@ -129,7 +126,7 @@ export function TrophyCase() {
                       {translate(ach.titleKey)}
                     </h5>
                     {ach.unlocked && (
-                      <FaCheckCircle className="text-emerald-700 text-xs shrink-0" />
+                      <FaCheckCircle className="text-vacant text-xs shrink-0" />
                     )}
                   </div>
                   <p className="text-xs mt-1 leading-snug text-secondary-light">
