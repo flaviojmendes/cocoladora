@@ -5,8 +5,8 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #f4f1ea;
-    color: #181614;
+    background-color: #f6f0df;
+    color: #1e1814;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -16,7 +16,7 @@
   body,
   #root {
     min-height: 100%;
-    background-color: #f4f1ea;
+    background-color: #f6f0df;
   }
 
   body {
@@ -25,97 +25,105 @@
   }
 
   ::selection {
-    background-color: #1b4d3e;
-    color: #ffffff;
+    background-color: #e0a229;
+    color: #1e1814;
   }
 }
 
-/* =========================================================
-   ARCHITECTURAL SUBWAY TILE CERAMIC WALL (Offset Brick Bond)
-   Clean, airy, museum-grade public restroom porcelain finish
-   ========================================================= */
-.subway-tile-wall {
-  background-color: #f4f1ea;
-  background-image:
-    radial-gradient(ellipse 85% 360px at 50% 0%, rgba(255, 255, 255, 0.75) 0%, rgba(244, 241, 234, 0) 75%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60' viewBox='0 0 120 60'%3E%3Crect width='120' height='60' fill='none'/%3E%3Cpath d='M0 0.5 H120 M0 30.5 H120 M0.5 0 V30 M60.5 30 V60' stroke='%23E3DED3' stroke-width='1'/%3E%3Cpath d='M1 1.5 H119 M1 31.5 H59 M61 31.5 H119' stroke='%23FFFFFF' stroke-opacity='0.75' stroke-width='1'/%3E%3C/svg%3E");
-  background-size: 100% 100%, 120px 60px;
+/* Tactile risograph paper grain + subtle dot texture */
+.paper-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
 }
 
-/* Glazed Porcelain Wall-Mounted Fixture Card */
-.porcelain-fixture {
-  position: relative;
-  background-color: #ffffff;
-  border: 1px solid #ded9ce;
+.riso-dots {
+  background-image: radial-gradient(rgba(30, 24, 20, 0.09) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Neo-Brutalist Editorial Print Sheets */
+.print-sheet {
+  background-color: #fffdf7;
+  border: 2px solid #1e1814;
   border-radius: 16px;
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    0 1px 2px rgba(24, 22, 20, 0.04),
-    0 14px 36px -16px rgba(24, 22, 20, 0.11);
+  box-shadow: 5px 5px 0 #1e1814;
+  transition: box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Precision 6px Recessed Brass Rivet Pin (Understated Hardware) */
-.brass-pin {
-  width: 6px;
+.print-sheet-sm {
+  background-color: #fffdf7;
+  border: 2px solid #1e1814;
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 #1e1814;
+}
+
+/* Tactile Neo-Brutalist Mechanical Press Button */
+.press-btn {
+  border: 2px solid #1e1814;
+  box-shadow: 3px 3px 0 #1e1814;
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease;
+}
+
+.press-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #1e1814;
+}
+
+.press-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #1e1814;
+}
+
+/* Receipt perforation divider */
+.receipt-divider {
+  background-image: radial-gradient(circle at 6px 0, transparent 4px, #1e1814 4.5px, transparent 5px);
+  background-size: 12px 6px;
   height: 6px;
-  border-radius: 9999px;
-  background: radial-gradient(circle at 35% 35%, #e8cfa0, #b08a45 75%, #7d5f29 100%);
-  box-shadow: 0 0 0 1px rgba(24, 22, 20, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  opacity: 0.16;
 }
 
-/* Porcelain Dado Bullnose Molding Line */
-.porcelain-dado {
-  background: linear-gradient(180deg, #ffffff 0%, #f1ede4 55%, #e6e0d4 100%);
-  border-top: 1px solid #e2ddd2;
-  border-bottom: 1px solid #d5cfc1;
-  box-shadow: 0 2px 6px rgba(24, 22, 20, 0.04);
+/* Counter-scrolling editorial marquees */
+@keyframes marqueeScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
 }
 
-/* Crisp Tactile Primary Enamel Button */
-.enamel-btn {
-  background-color: #1b4d3e;
-  color: #ffffff;
-  border: 1px solid #133a2e;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 2px 6px rgba(27, 77, 62, 0.22);
-  transition:
-    background-color 200ms cubic-bezier(0.32, 0.72, 0, 1),
-    transform 160ms cubic-bezier(0.32, 0.72, 0, 1),
-    box-shadow 200ms cubic-bezier(0.32, 0.72, 0, 1);
+@keyframes marqueeScrollReverse {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
 }
 
-.enamel-btn:hover:not(:disabled) {
-  background-color: #153f32;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 6px 16px -4px rgba(27, 77, 62, 0.34);
+.editorial-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 30s linear infinite;
 }
 
-.enamel-btn:active:not(:disabled) {
-  transform: scale(0.985) translateY(1px);
-  box-shadow: 0 1px 2px rgba(27, 77, 62, 0.2);
+.editorial-marquee-reverse {
+  display: flex;
+  width: max-content;
+  animation: marqueeScrollReverse 38s linear infinite;
 }
 
-/* Subtle Porcelain Secondary Button */
-.tile-btn {
-  background-color: #faf9f5;
-  color: #181614;
-  border: 1px solid #dbd5c8;
-  box-shadow: 0 1px 2px rgba(24, 22, 20, 0.04);
-  transition:
-    background-color 180ms ease,
-    border-color 180ms ease,
-    transform 150ms ease;
-}
-
-.tile-btn:hover:not(:disabled) {
-  background-color: #f2efe7;
-  border-color: #c8c1b1;
-}
-
-.tile-btn:active:not(:disabled) {
-  transform: scale(0.98);
+.editorial-marquee:hover,
+.editorial-marquee-reverse:hover {
+  animation-play-state: paused;
 }
 
 /* Tabular numbers utility */
@@ -127,28 +135,29 @@
   text-wrap: balance;
 }
 
-/* Precision Range Slider */
+/* Neo-Brutalist Range Slider */
 .throne-slider {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 6px;
+  height: 8px;
   border-radius: 9999px;
-  background: #e5e0d5;
+  background: #e3d7bc;
+  border: 2px solid #1e1814;
   outline: none;
 }
 
 .throne-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border-radius: 9999px;
-  background: #1b4d3e;
-  border: 3px solid #ffffff;
-  box-shadow: 0 1px 4px rgba(24, 22, 20, 0.28), 0 0 0 1px rgba(27, 77, 62, 0.2);
+  background: #e0a229;
+  border: 2px solid #1e1814;
+  box-shadow: 2px 2px 0 #1e1814;
   cursor: pointer;
-  transition: transform 180ms cubic-bezier(0.32, 0.72, 0, 1);
+  transition: transform 160ms ease;
 }
 
 .throne-slider::-webkit-slider-thumb:hover {
@@ -156,33 +165,78 @@
 }
 
 .throne-slider::-moz-range-thumb {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border-radius: 9999px;
-  background: #1b4d3e;
-  border: 3px solid #ffffff;
-  box-shadow: 0 1px 4px rgba(24, 22, 20, 0.28);
+  background: #e0a229;
+  border: 2px solid #1e1814;
+  box-shadow: 2px 2px 0 #1e1814;
   cursor: pointer;
+}
+
+/* Neo-Brutalist Mechanical 3D Split-Flap Counter Cells */
+.split-flap-cell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  height: 2.9rem;
+  padding: 0 0.35rem;
+  border-radius: 8px;
+  border: 2px solid #1e1814;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: #fffdf7;
+  background: linear-gradient(180deg, #2b231d 0%, #1e1814 49%, #15100d 51%, #231c17 100%);
+  box-shadow: 2px 2px 0 #1e1814;
+  overflow: hidden;
+}
+
+.split-flap-cell::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1.5px;
+  background: rgba(0, 0, 0, 0.65);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1);
+  z-index: 20;
+  pointer-events: none;
+}
+
+.split-flap-cell--accent {
+  background: linear-gradient(180deg, #a65724 0%, #8a4519 49%, #6e3511 51%, #8a4519 100%);
+}
+
+@media (min-width: 640px) {
+  .split-flap-cell {
+    min-width: 2.35rem;
+    height: 3.35rem;
+    font-size: 1.9rem;
+  }
 }
 
 /* Motion Keyframes (GPU-safe transform & opacity only) */
 @keyframes floatSubtle {
   0%, 100% {
-    transform: translate3d(0, 0px, 0);
+    transform: translate3d(0, 0px, 0) rotate(-1.5deg);
   }
   50% {
-    transform: translate3d(0, -4px, 0);
+    transform: translate3d(0, -6px, 0) rotate(1.5deg);
   }
 }
 
 @keyframes fadeInScale {
   from {
     opacity: 0;
-    transform: translate3d(0, 8px, 0);
+    transform: translate3d(0, 12px, 0) scale(0.985);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
@@ -205,18 +259,18 @@
   }
   100% {
     opacity: 0;
-    transform: translate3d(var(--tx), var(--ty), 0) scale(1.1) rotate(var(--rot));
+    transform: translate3d(var(--tx), var(--ty), 0) scale(1.15) rotate(var(--rot));
   }
 }
 
 @keyframes tilePopIn {
   0% {
     opacity: 0;
-    transform: translate3d(0, 10px, 0) scale(0.8);
+    transform: translate3d(0, 10px, 0) scale(0.78);
   }
   65% {
     opacity: 1;
-    transform: translate3d(0, -2px, 0) scale(1.04);
+    transform: translate3d(0, -3px, 0) scale(1.06);
   }
   100% {
     opacity: 1;
@@ -231,16 +285,16 @@
   }
   100% {
     opacity: 0;
-    transform: translate3d(0, -28px, 0) scale(1.08);
+    transform: translate3d(0, -30px, 0) scale(1.1);
   }
 }
 
 .animate-float-subtle {
-  animation: floatSubtle 4.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  animation: floatSubtle 4.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
 }
 
 .animate-fade-in {
-  animation: fadeInScale 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: fadeInScale 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .animate-paper-pull {
@@ -259,72 +313,28 @@
   animation: scoreFloatUp 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Mechanical 3D Split-Flap Counter Cells */
-.split-flap-cell {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 2rem;
-  height: 2.85rem;
-  padding: 0 0.35rem;
-  border-radius: 7px;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 1.55rem;
-  font-weight: 700;
-  color: #ffffff;
-  background: linear-gradient(180deg, #272421 0%, #1b1917 49%, #141210 51%, #1f1d1b 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 2px 5px rgba(24, 22, 20, 0.2);
-  overflow: hidden;
-}
-
-.split-flap-cell::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 1px;
-  background: rgba(0, 0, 0, 0.55);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
-  z-index: 20;
-  pointer-events: none;
-}
-
-.split-flap-cell--accent {
-  background: linear-gradient(180deg, #23614f 0%, #1b4d3e 49%, #143b2f 51%, #1c5141 100%);
-}
-
-@media (min-width: 640px) {
-  .split-flap-cell {
-    min-width: 2.35rem;
-    height: 3.3rem;
-    font-size: 1.9rem;
-  }
-}
-
-/* Clean Leaflet Map Controls */
+/* Leaflet warm Neo-Brutalist controls */
 .leaflet-container {
   font-family: "Plus Jakarta Sans", system-ui, sans-serif !important;
-  background: #eae6dc !important;
+  background: #e9e1cc !important;
 }
 
 .leaflet-control-zoom a {
-  background-color: #ffffff !important;
-  color: #181614 !important;
-  border-color: #ded9ce !important;
+  background-color: #fffdf7 !important;
+  color: #1e1814 !important;
+  border-color: #1e1814 !important;
 }
 
 .leaflet-control-zoom a:hover {
-  background-color: #f4f1ea !important;
+  background-color: #e0a229 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
+  .editorial-marquee,
+  .editorial-marquee-reverse,
   .animate-float-subtle,
   .animate-fade-in,
   .animate-paper-pull,

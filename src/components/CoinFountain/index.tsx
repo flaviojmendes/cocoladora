@@ -122,15 +122,15 @@ export const CoinFountain = React.forwardRef<CoinFountainHandle>(
             ctx.textBaseline = "middle";
             ctx.fillText("$", 0, 1);
           } else if (p.kind === "bill") {
-            ctx.fillStyle = "#1b4d3e";
-            ctx.strokeStyle = "#d9b978";
-            ctx.lineWidth = 1.2;
+            ctx.fillStyle = "#8a4519";
+            ctx.strokeStyle = "#1e1814";
+            ctx.lineWidth = 1.6;
             ctx.fillRect(-p.size * 1.1, -p.size * 0.65, p.size * 2.2, p.size * 1.3);
             ctx.strokeRect(-p.size * 1.1, -p.size * 0.65, p.size * 2.2, p.size * 1.3);
           } else {
-            ctx.fillStyle = "#d9b978";
+            ctx.fillStyle = "#e0a229";
             ctx.beginPath();
-            ctx.arc(0, 0, p.size * 0.4, 0, Math.PI * 2);
+            ctx.arc(0, 0, p.size * 0.45, 0, Math.PI * 2);
             ctx.fill();
           }
 

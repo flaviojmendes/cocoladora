@@ -92,7 +92,7 @@ export function ThreeBadge() {
         mat4RotateY(st.rotY + st.hoverX * 0.5)
       );
 
-      // Emerald enamel core coin
+      // Burnt sienna core coin
       const coinM = mat4Multiply(base, mat4RotateX(Math.PI / 2));
       gl.bindBuffer(gl.ARRAY_BUFFER, coin.posBuf);
       gl.enableVertexAttribArray(aPos);
@@ -102,23 +102,23 @@ export function ThreeBadge() {
       gl.vertexAttribPointer(aNormal, 3, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, coin.idxBuf);
       gl.uniformMatrix4fv(uModel, false, coinM);
-      gl.uniform3fv(uColor, [0.11, 0.34, 0.27]);
-      gl.uniform3fv(uRimColor, [0.85, 0.72, 0.42]);
-      gl.uniform1f(uMetallic, 0.35);
-      gl.uniform1f(uShininess, 64);
+      gl.uniform3fv(uColor, [0.56, 0.27, 0.11]);
+      gl.uniform3fv(uRimColor, [0.95, 0.78, 0.42]);
+      gl.uniform1f(uMetallic, 0.42);
+      gl.uniform1f(uShininess, 72);
       gl.drawElements(gl.TRIANGLES, coin.count, gl.UNSIGNED_SHORT, 0);
 
-      // Brushed brass outer ring
+      // Mustard gold outer ring
       gl.bindBuffer(gl.ARRAY_BUFFER, rim.posBuf);
       gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, rim.normBuf);
       gl.vertexAttribPointer(aNormal, 3, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, rim.idxBuf);
       gl.uniformMatrix4fv(uModel, false, base);
-      gl.uniform3fv(uColor, [0.86, 0.67, 0.28]);
-      gl.uniform3fv(uRimColor, [1.0, 0.93, 0.64]);
+      gl.uniform3fv(uColor, [0.9, 0.66, 0.18]);
+      gl.uniform3fv(uRimColor, [1.0, 0.94, 0.62]);
       gl.uniform1f(uMetallic, 0.95);
-      gl.uniform1f(uShininess, 110);
+      gl.uniform1f(uShininess, 115);
       gl.drawElements(gl.TRIANGLES, rim.count, gl.UNSIGNED_SHORT, 0);
     };
 

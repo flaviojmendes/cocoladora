@@ -297,7 +297,7 @@ export const CocometerWebGL3D = React.forwardRef<
         96.0
       );
 
-      // 3. Inner Emerald Enamel Gyroscopic Ring
+      // 3. Inner Burnt Sienna Enamel Gyroscopic Ring
       const innerRingModel = mat4Multiply(
         rootRot,
         mat4Multiply(
@@ -308,10 +308,10 @@ export const CocometerWebGL3D = React.forwardRef<
       drawMesh(
         innerRing,
         innerRingModel,
-        [0.11, 0.35, 0.28], // Forest bathroom enamel green
-        [0.45, 0.82, 0.68],
-        0.45,
-        64.0
+        [0.58, 0.28, 0.11], // Warm Neo-Brutalist burnt sienna
+        [0.95, 0.68, 0.36],
+        0.52,
+        72.0
       );
 
       // 4. Accent Brass Orbs on the ring poles
@@ -408,7 +408,7 @@ export const CocometerWebGL3D = React.forwardRef<
 
   return (
     <div
-      className={`relative rounded-xl overflow-hidden bg-[radial-gradient(ellipse_at_center,#252320_0%,#151412_100%)] border border-white/10 select-none ${className}`}
+      className={`relative rounded-xl overflow-hidden bg-[radial-gradient(ellipse_at_center,#2d241d_0%,#1b1511_100%)] border-2 border-ink shadow-[4px_4px_0_#1E1814] select-none ${className}`}
     >
       {/* Subtle ceramic grid lines inside the 3D vault stage */}
       <div

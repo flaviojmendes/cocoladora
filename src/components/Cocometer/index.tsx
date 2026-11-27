@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Location } from "../../entities/Location";
 import { FaCoffee, FaCoins, FaHistory, FaChartBar } from "react-icons/fa";
-import { WallPlaque } from "../RestroomHardware";
 import { Cocometer3DHandle, CocometerWebGL3D } from "./CocometerWebGL3D";
 import { AudioService } from "../../utils/audio";
+import { Tilt3D } from "../MotionPrimitives";
 
 type CocometerProps = {
   locations: Location[];
@@ -62,13 +62,12 @@ function SplitFlapDisplay({
       return;
     }
 
-    const duration = 1100;
+    const duration = 1150;
     const start = performance.now();
     let rafId = 0;
 
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
-      // Cubic-bezier-like spring ease-out
       const eased = 1 - Math.pow(1 - t, 4);
       const next = from + (to - from) * eased;
       currentRef.current = next;
@@ -94,7 +93,7 @@ function SplitFlapDisplay({
 
   return (
     <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1">
-      <span className="font-typewriter text-lg sm:text-2xl font-bold text-brass mr-1.5 select-none">
+      <span className="font-typewriter text-xl sm:text-2xl font-bold text-primary mr-1.5 select-none">
         {symbol}
       </span>
       {chars.map((ch, idx) => {
@@ -103,7 +102,7 @@ function SplitFlapDisplay({
           return (
             <span
               key={`sep-${idx}`}
-              className="font-typewriter text-2xl sm:text-3xl font-bold text-ink/50 px-0.5 self-end pb-1"
+              className="font-typewriter text-2xl sm:text-3xl font-bold text-ink/55 px-0.5 self-end pb-1"
             >
               {ch}
             </span>
@@ -196,7 +195,7 @@ export function Cocometer({ locations, title }: CocometerProps) {
 
   return (
     <section ref={sectionRef} className="w-full max-w-5xl mx-auto px-4 sm:px-6">
-      <WallPlaque className="text-ink p-6 sm:p-8">
+      <div className="print-sheet text-ink p-5 sm:p-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
           {/* Left: Interactive 3D WebGL Vault Sculpture */}
           <div className="lg:col-span-5 flex flex-col gap-3">
@@ -211,9 +210,9 @@ export function Cocometer({ locations, title }: CocometerProps) {
                 sceneRef.current?.burstCoins();
                 setExtraClicks((c) => c + 1);
               }}
-              className="tile-btn h-10 w-full rounded-xl text-xs font-semibold text-ink flex items-center justify-center gap-2"
+              className="press-btn h-11 w-full rounded-xl bg-gold text-ink text-xs sm:text-sm font-bold flex items-center justify-center gap-2"
             >
-              <FaCoins className="text-brass" size={13} />
+              <FaCoins size={14} />
               <span>
                 Jogar moedas no cofre 3D
                 {extraClicks > 0 ? ` (${extraClicks})` : ""}
@@ -221,11 +220,11 @@ export function Cocometer({ locations, title }: CocometerProps) {
             </button>
           </div>
 
-          {/* Right: 3D Mechanical Split-Flap Counter & Live Community Metrics */}
+          {/* Right: 3D Mechanical Split-Flap Counter & Real Stats */}
           <div className="lg:col-span-7 flex flex-col gap-5 min-w-0">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-grout">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b-2 border-ink/10">
               <div>
-                <h2 className="font-display text-2xl sm:text-3xl text-ink font-semibold leading-tight tracking-tight">
+                <h2 className="font-display text-3xl sm:text-4xl text-ink font-bold leading-tight">
                   {title}
                 </h2>
                 <p className="text-sm text-secondary-light mt-1">
@@ -233,8 +232,7 @@ export function Cocometer({ locations, title }: CocometerProps) {
                 </p>
               </div>
 
-              {/* Currency Switcher */}
-              <div className="inline-flex bg-wall p-1 rounded-xl border border-grout gap-1 self-start sm:self-auto shrink-0">
+              <div className="inline-flex bg-paper p-1 rounded-xl border-2 border-ink gap-1 self-start sm:self-auto shrink-0">
                 {(["BRL", "USD", "EUR"] as CurrencyCode[]).map((code) => (
                   <button
                     key={code}
@@ -244,10 +242,10 @@ export function Cocometer({ locations, title }: CocometerProps) {
                       setActiveCur(code);
                       sceneRef.current?.burstCoins();
                     }}
-                    className={`h-8 px-3 rounded-lg font-typewriter text-xs font-semibold transition-all ${
+                    className={`h-8 px-3 rounded-lg font-typewriter text-xs font-bold transition-colors ${
                       activeCur === code
-                        ? "bg-primary text-white shadow-sm"
-                        : "text-secondary-light hover:text-ink"
+                        ? "bg-ink text-paper"
+                        : "text-ink/70 hover:text-ink"
                     }`}
                   >
                     {code}
@@ -256,44 +254,44 @@ export function Cocometer({ locations, title }: CocometerProps) {
               </div>
             </div>
 
-            {/* Hero Split-Flap Mechanical Display */}
-            <div className="bg-wall rounded-2xl border border-grout p-5 sm:p-6 overflow-hidden">
-              <span className="block font-typewriter text-[11px] uppercase tracking-wider text-secondary-light font-semibold mb-3 text-center sm:text-left">
-                Cofre acumulado · {currencyMeta[activeCur].label} ({activeCur})
-              </span>
+            <Tilt3D maxDeg={4}>
+              <div className="bg-paper rounded-2xl border-2 border-ink shadow-[4px_4px_0_#1E1814] p-5 sm:p-6 overflow-hidden">
+                <span className="block font-typewriter text-[11px] uppercase tracking-wider text-secondary-light font-bold mb-3 text-center sm:text-left">
+                  Cofre acumulado · {currencyMeta[activeCur].label} ({activeCur})
+                </span>
 
-              <SplitFlapDisplay
-                value={stats[activeCur]}
-                symbol={currencyMeta[activeCur].symbol}
-                locale={currencyMeta[activeCur].locale}
-                inView={inView}
-              />
+                <SplitFlapDisplay
+                  value={stats[activeCur]}
+                  symbol={currencyMeta[activeCur].symbol}
+                  locale={currencyMeta[activeCur].locale}
+                  inView={inView}
+                />
 
-              {/* Secondary Currencies Inline Summary */}
-              <div className="mt-4 pt-3.5 border-t border-grout flex flex-wrap items-center justify-center sm:justify-start gap-x-5 gap-y-1.5 text-xs font-typewriter text-secondary-light">
-                {(["BRL", "USD", "EUR"] as CurrencyCode[])
-                  .filter((c) => c !== activeCur)
-                  .map((code) => (
-                    <button
-                      key={code}
-                      type="button"
-                      onClick={() => {
-                        AudioService.playPop();
-                        setActiveCur(code);
-                      }}
-                      className="hover:text-ink transition-colors tabular-nums"
-                    >
-                      <span className="font-semibold text-ink">{code}:</span>{" "}
-                      {fmtShort(stats[code], code)}
-                    </button>
-                  ))}
+                <div className="mt-4 pt-3.5 border-t border-dashed border-ink/25 flex flex-wrap items-center justify-center sm:justify-start gap-x-5 gap-y-1.5 text-xs font-typewriter text-secondary-light">
+                  {(["BRL", "USD", "EUR"] as CurrencyCode[])
+                    .filter((c) => c !== activeCur)
+                    .map((code) => (
+                      <button
+                        key={code}
+                        type="button"
+                        onClick={() => {
+                          AudioService.playPop();
+                          setActiveCur(code);
+                        }}
+                        className="hover:text-ink transition-colors tabular-nums"
+                      >
+                        <span className="font-bold text-ink">{code}:</span>{" "}
+                        {fmtShort(stats[code], code)}
+                      </button>
+                    ))}
+                </div>
               </div>
-            </div>
+            </Tilt3D>
 
-            {/* 3 Real Community Metrics */}
+            {/* 3 Real Community Stat Tiles */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="bg-wall rounded-xl border border-grout p-3.5">
-                <div className="flex items-center gap-1.5 text-xs text-secondary-light font-medium mb-1">
+              <div className="bg-paper rounded-xl border-2 border-ink p-3.5 shadow-[2px_2px_0_#1E1814]">
+                <div className="flex items-center gap-1.5 text-xs text-secondary-light font-bold mb-1">
                   <FaHistory className="text-primary" size={11} />
                   <span>Pausas globais</span>
                 </div>
@@ -302,8 +300,8 @@ export function Cocometer({ locations, title }: CocometerProps) {
                 </span>
               </div>
 
-              <div className="bg-wall rounded-xl border border-grout p-3.5">
-                <div className="flex items-center gap-1.5 text-xs text-secondary-light font-medium mb-1">
+              <div className="bg-paper rounded-xl border-2 border-ink p-3.5 shadow-[2px_2px_0_#1E1814]">
+                <div className="flex items-center gap-1.5 text-xs text-secondary-light font-bold mb-1">
                   <FaChartBar className="text-primary" size={11} />
                   <span>Média por pausa</span>
                 </div>
@@ -312,9 +310,9 @@ export function Cocometer({ locations, title }: CocometerProps) {
                 </span>
               </div>
 
-              <div className="bg-wall rounded-xl border border-grout p-3.5">
-                <div className="flex items-center gap-1.5 text-xs text-secondary-light font-medium mb-1">
-                  <FaCoffee className="text-terracotta" size={11} />
+              <div className="bg-gold/30 rounded-xl border-2 border-ink p-3.5 shadow-[2px_2px_0_#1E1814]">
+                <div className="flex items-center gap-1.5 text-xs text-ink font-bold mb-1">
+                  <FaCoffee className="text-primary" size={11} />
                   <span>Cafés pagos</span>
                 </div>
                 <span className="font-typewriter text-lg font-bold text-ink tabular-nums">
@@ -324,7 +322,7 @@ export function Cocometer({ locations, title }: CocometerProps) {
             </div>
           </div>
         </div>
-      </WallPlaque>
+      </div>
     </section>
   );
 }

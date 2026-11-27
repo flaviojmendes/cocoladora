@@ -8,14 +8,14 @@ interface RevealProps {
 }
 
 /**
- * Scroll-triggered entrance animation using IntersectionObserver.
+ * Scroll-triggered spring entrance animation using IntersectionObserver.
  * Animates exclusively transform & opacity with custom agency spring curve.
  */
 export function Reveal({
   children,
   className = "",
   delay = 0,
-  y = 28,
+  y = 32,
 }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
@@ -41,7 +41,7 @@ export function Reveal({
           }
         });
       },
-      { threshold: 0.08, rootMargin: "0px 0px -36px 0px" }
+      { threshold: 0.06, rootMargin: "0px 0px -30px 0px" }
     );
 
     observer.observe(el);
@@ -54,8 +54,10 @@ export function Reveal({
       className={className}
       style={{
         opacity: visible ? 1 : 0,
-        transform: visible ? "translate3d(0, 0, 0)" : `translate3d(0, ${y}px, 0)`,
-        transition: `opacity 760ms cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms, transform 840ms cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms`,
+        transform: visible
+          ? "translate3d(0, 0, 0) scale(1)"
+          : `translate3d(0, ${y}px, 0) scale(0.975)`,
+        transition: `opacity 680ms cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms, transform 760ms cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms`,
         willChange: visible ? "auto" : "transform, opacity",
       }}
     >
@@ -67,16 +69,18 @@ export function Reveal({
 interface ParallaxLayerProps {
   children: React.ReactNode;
   speed?: number;
+  rotateSpeed?: number;
   className?: string;
 }
 
 /**
- * GPU-composited parallax layer driven by requestAnimationFrame + CSS transform.
- * Automatically disabled when prefers-reduced-motion is active and softened on mobile.
+ * GPU-composited scroll parallax layer supporting both vertical translation
+ * and subtle scroll-linked rotation for Neo-Brutalist stickers & depth objects.
  */
 export function ParallaxLayer({
   children,
-  speed = 0.18,
+  speed = 0.2,
+  rotateSpeed = 0,
   className = "",
 }: ParallaxLayerProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -97,10 +101,13 @@ export function ParallaxLayer({
       const rect = el.getBoundingClientRect();
       const viewportHeight = window.innerHeight || 1;
       const isMobile = window.innerWidth < 768;
-      const effectiveSpeed = isMobile ? speed * 0.45 : speed;
+      const effSpeed = isMobile ? speed * 0.45 : speed;
       const centerDelta = rect.top + rect.height / 2 - viewportHeight / 2;
-      const offset = Math.max(-70, Math.min(70, -centerDelta * effectiveSpeed));
-      el.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
+      const offsetY = Math.max(-90, Math.min(90, -centerDelta * effSpeed));
+      const rot = rotateSpeed
+        ? Math.max(-18, Math.min(18, (centerDelta / viewportHeight) * rotateSpeed))
+        : 0;
+      el.style.transform = `translate3d(0, ${offsetY.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
     };
 
     const scheduleUpdate = () => {
@@ -118,7 +125,7 @@ export function ParallaxLayer({
       window.removeEventListener("scroll", scheduleUpdate);
       window.removeEventListener("resize", scheduleUpdate);
     };
-  }, [speed]);
+  }, [speed, rotateSpeed]);
 
   return (
     <div ref={ref} className={className} style={{ willChange: "transform" }}>
@@ -127,8 +134,53 @@ export function ParallaxLayer({
   );
 }
 
+interface Tilt3DProps {
+  children: React.ReactNode;
+  className?: string;
+  maxDeg?: number;
+}
+
 /**
- * Ultra-slim top scroll progress indicator in burnished gold.
+ * Interactive 3D perspective mouse-tilt wrapper with smooth spring settle.
+ */
+export function Tilt3D({ children, className = "", maxDeg = 7 }: Tilt3DProps) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = ref.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    const rx = (-py * maxDeg * 2).toFixed(2);
+    const ry = (px * maxDeg * 2).toFixed(2);
+    el.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateZ(0)`;
+  };
+
+  const handleLeave = () => {
+    if (!ref.current) return;
+    ref.current.style.transform =
+      "perspective(900px) rotateX(0deg) rotateY(0deg) translateZ(0)";
+  };
+
+  return (
+    <div
+      ref={ref}
+      onMouseMove={handleMove}
+      onMouseLeave={handleLeave}
+      className={className}
+      style={{
+        transition: "transform 280ms cubic-bezier(0.22, 1, 0.36, 1)",
+        transformStyle: "preserve-3d",
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+/**
+ * Crisp Neo-Brutalist top scroll progress indicator.
  */
 export function ScrollProgressBar() {
   const barRef = useRef<HTMLDivElement>(null);
@@ -143,7 +195,8 @@ export function ScrollProgressBar() {
       const scrollTop = window.scrollY;
       const docHeight =
         document.documentElement.scrollHeight - window.innerHeight;
-      const progress = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
+      const progress =
+        docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
       bar.style.transform = `scaleX(${progress})`;
     };
 
@@ -165,59 +218,13 @@ export function ScrollProgressBar() {
   return (
     <div
       aria-hidden="true"
-      className="fixed top-0 left-0 right-0 h-[2.5px] z-50 pointer-events-none bg-transparent"
+      className="fixed top-0 left-0 right-0 h-[3px] z-50 pointer-events-none bg-transparent"
     >
       <div
         ref={barRef}
-        className="h-full w-full origin-left bg-gradient-to-r from-[#1B4D3E] via-[#B9924C] to-[#1B4D3E]"
+        className="h-full w-full origin-left bg-gradient-to-r from-[#8A4519] via-[#E0A229] to-[#8A4519]"
         style={{ transform: "scaleX(0)", willChange: "transform" }}
       />
-    </div>
-  );
-}
-
-interface SpotlightSurfaceProps {
-  children: React.ReactNode;
-  className?: string;
-}
-
-/**
- * Subtle warm pointer-following spotlight surface for agency-tier tactile polish.
- */
-export function SpotlightSurface({
-  children,
-  className = "",
-}: SpotlightSurfaceProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const glowRef = useRef<HTMLDivElement>(null);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!containerRef.current || !glowRef.current) return;
-    const rect = containerRef.current.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    glowRef.current.style.opacity = "1";
-    glowRef.current.style.background = `radial-gradient(380px circle at ${x}px ${y}px, rgba(217, 155, 56, 0.14), transparent 68%)`;
-  };
-
-  const handleMouseLeave = () => {
-    if (!glowRef.current) return;
-    glowRef.current.style.opacity = "0";
-  };
-
-  return (
-    <div
-      ref={containerRef}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      className={`relative overflow-hidden ${className}`}
-    >
-      <div
-        ref={glowRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 transition-opacity duration-500 opacity-0"
-      />
-      {children}
     </div>
   );
 }

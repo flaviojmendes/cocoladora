@@ -37,8 +37,8 @@ export function Menu({
 
   return (
     <div className="flex flex-col w-full max-w-5xl mx-auto px-4 sm:px-6">
-      {/* Recessed Porcelain Mode Track — Crisp, Balanced, Pixel-Aligned */}
-      <div className="grid grid-cols-2 sm:inline-grid sm:w-auto sm:self-start bg-background-dark p-1 rounded-xl border border-grout gap-1 mb-4">
+      {/* Manila-Folder Ledger Tabs physically attached to the sheet below */}
+      <div className="flex items-end gap-1.5 sm:gap-2 pl-2 sm:pl-4">
         <button
           type="button"
           onClick={() => {
@@ -51,10 +51,10 @@ export function Menu({
               });
             } catch {}
           }}
-          className={`h-10 px-4 sm:px-6 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-2 ${
+          className={`relative px-4 sm:px-6 py-2.5 sm:py-3 rounded-t-xl border-2 border-b-0 border-ink font-display text-base sm:text-lg font-bold transition-colors flex items-center gap-2 ${
             selectedComponent === ComponentType.Calculator
-              ? "bg-white text-ink shadow-sm"
-              : "text-secondary-light hover:text-ink"
+              ? "bg-background text-ink -mb-[2px] z-10 pb-3 sm:pb-3.5"
+              : "bg-paper-deep text-ink/65 hover:text-ink hover:bg-background-dark"
           }`}
         >
           <span>{translate("calculatePoop")} 💩</span>
@@ -72,18 +72,18 @@ export function Menu({
               });
             } catch {}
           }}
-          className={`h-10 px-4 sm:px-6 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-2 ${
+          className={`relative px-4 sm:px-6 py-2.5 sm:py-3 rounded-t-xl border-2 border-b-0 border-ink font-display text-base sm:text-lg font-bold transition-colors flex items-center gap-2 ${
             selectedComponent === ComponentType.RatePlace
-              ? "bg-white text-ink shadow-sm"
-              : "text-secondary-light hover:text-ink"
+              ? "bg-background text-ink -mb-[2px] z-10 pb-3 sm:pb-3.5"
+              : "bg-paper-deep text-ink/65 hover:text-ink hover:bg-background-dark"
           }`}
         >
           <span>{translate("ratePoop")} 🧻</span>
         </button>
       </div>
 
-      {/* Mounted Porcelain Fixture */}
-      <div className="w-full">
+      {/* Active Print Sheet */}
+      <div className="w-full relative z-0">
         <Calculator
           selectedComponent={selectedComponent}
           setSelectedComponent={setSelectedComponent}
