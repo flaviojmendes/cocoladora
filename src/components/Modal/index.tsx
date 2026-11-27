@@ -9,7 +9,13 @@ interface ModalProps {
   maxWidth?: string;
 }
 
-export function Modal({ isOpen, onClose, children, title, maxWidth = "max-w-xl" }: ModalProps) {
+export function Modal({
+  isOpen,
+  onClose,
+  children,
+  title,
+  maxWidth = "max-w-xl",
+}: ModalProps) {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && isOpen) {
@@ -29,37 +35,40 @@ export function Modal({ isOpen, onClose, children, title, maxWidth = "max-w-xl" 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center z-[9999] p-4 sm:p-6 overflow-y-auto">
-      {/* Backdrop */}
+    <div className="fixed inset-0 flex items-center justify-center z-[9999] p-3 sm:p-6 overflow-y-auto">
+      {/* Warm Espresso Backdrop */}
       <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-[#120e0c]/75 backdrop-blur-md transition-opacity"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      {/* Modal Dialog Content */}
+      {/* Double-Bezel Modal Container */}
       <div
         role="dialog"
         aria-modal="true"
-        className={`relative w-full ${maxWidth} bg-background text-secondary rounded-2xl border-4 border-primary p-6 shadow-2xl transition-all transform scale-100 my-8`}
+        className={`relative w-full ${maxWidth} bezel-outer animate-fade-in my-auto`}
       >
-        <div className="flex items-center justify-between pb-3 border-b-2 border-primary/20 mb-4">
-          {title ? (
-            <h3 className="font-primary text-2xl sm:text-3xl text-primary font-bold">
-              {title}
-            </h3>
-          ) : (
-            <div />
-          )}
-          <button
-            onClick={onClose}
-            aria-label="Close modal"
-            className="p-2 text-secondary hover:text-primary transition-colors rounded-lg hover:bg-background-dark focus:outline-none focus:ring-2 focus:ring-primary"
-          >
-            <FaTimes size={20} />
-          </button>
+        <div className="bezel-inner text-secondary p-5 sm:p-7 max-h-[88dvh] overflow-y-auto">
+          <div className="flex items-start justify-between gap-3 pb-4 border-b border-primary/15 mb-5">
+            {title ? (
+              <h3 className="font-display text-xl sm:text-2xl text-secondary font-bold leading-snug">
+                {title}
+              </h3>
+            ) : (
+              <div />
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close modal"
+              className="w-9 h-9 rounded-full bg-background-dark hover:bg-primary text-primary-dark hover:text-background flex items-center justify-center shrink-0 transition-colors duration-200"
+            >
+              <FaTimes size={15} />
+            </button>
+          </div>
+          {children}
         </div>
-        {children}
       </div>
     </div>
   );

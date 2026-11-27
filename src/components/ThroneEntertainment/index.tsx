@@ -4,10 +4,8 @@ import {
   FaPumpSoap,
   FaCrown,
   FaRedo,
-  FaChevronDown,
   FaDice,
   FaCheck,
-  FaQuestionCircle,
 } from "react-icons/fa";
 import { translate } from "../../languages/translator";
 import { AudioService } from "../../utils/audio";
@@ -21,6 +19,7 @@ export function ThroneEntertainment() {
   // Paper Roll State
   const [paperSheetsPulled, setPaperSheetsPulled] = useState(0);
   const [metersUnrolled, setMetersUnrolled] = useState(0);
+  const [pullPulse, setPullPulse] = useState(false);
 
   // Shampoo Bottle State
   const [currentBottleIdx, setCurrentBottleIdx] = useState(0);
@@ -33,7 +32,9 @@ export function ThroneEntertainment() {
     AudioService.playPaperTear();
     const nextCount = paperSheetsPulled + 1;
     setPaperSheetsPulled(nextCount);
-    setMetersUnrolled(Number((nextCount * 0.12).toFixed(2))); // ~12cm per sheet
+    setMetersUnrolled(Number((nextCount * 0.12).toFixed(2)));
+    setPullPulse(true);
+    setTimeout(() => setPullPulse(false), 220);
 
     if (nextCount === 25) {
       AchievementService.unlock("roll_master");
@@ -46,12 +47,12 @@ export function ThroneEntertainment() {
     setMetersUnrolled(0);
   };
 
-  // Shampoo bottles database with quirky ingredients
   const shampooBottles = [
     {
       name: "Bio-Elixir Ultra Complex 9000",
       type: "Shampoo Revitalizante com Extrato de Lágrimas de Chefe",
-      instructions: "Modo de usar: Aplique nos cabelos molhados, massageie pensando na sua demissão e enxágue com água morna. Repita se o dia foi difícil.",
+      instructions:
+        "Modo de usar: Aplique nos cabelos molhados, massageie pensando na sua demissão e enxágue com água morna. Repita se o dia foi difícil.",
       ingredients: [
         "Aqua (Água)",
         "Sodium Laureth Sulfate",
@@ -64,12 +65,14 @@ export function ThroneEntertainment() {
         "Parfum (Fragrância de Sexta-feira)",
         "Ácido Cítrico",
       ],
-      warning: "Atenção: Não ingerir no expediente. Se os olhos arderem, continue lendo este rótulo.",
+      warning:
+        "Atenção: Não ingerir no expediente. Se os olhos arderem, continue lendo este rótulo.",
     },
     {
       name: "Dermo-Therapy Zero Stress & Glow",
       type: "Condicionador Reconstrutor de Fibras e Prazos Perdidos",
-      instructions: "Modo de usar: Deixe agir por 3 minutos enquanto rola o feed do Instagram sem culpa.",
+      instructions:
+        "Modo de usar: Deixe agir por 3 minutos enquanto rola o feed do Instagram sem culpa.",
       ingredients: [
         "Aqua",
         "Cetearyl Alcohol",
@@ -81,12 +84,14 @@ export function ThroneEntertainment() {
         "Panthenol",
         "Phenoxyethanol",
       ],
-      warning: "Em caso de contato com reuniões de alinhamento, lave imediatamente.",
+      warning:
+        "Em caso de contato com reuniões de alinhamento, lave imediatamente.",
     },
     {
       name: "Sabonete Líquido Lavanda & Paz Mental",
       type: "Gel de Banho Hidratante com Microesferas de Sabedoria",
-      instructions: "Aplique uma pequena quantidade nas mãos e crie uma espuma densa antes de voltar para o computador.",
+      instructions:
+        "Aplique uma pequena quantidade nas mãos e crie uma espuma densa antes de voltar para o computador.",
       ingredients: [
         "Aqua",
         "Sodium Lauroyl Sarcosinate",
@@ -97,7 +102,8 @@ export function ThroneEntertainment() {
         "Esperança de Bônus Anual (Traços)",
         "Linalool",
       ],
-      warning: "Uso externo. Evite falar mal da empresa perto de microfones abertos.",
+      warning:
+        "Uso externo. Evite falar mal da empresa perto de microfones abertos.",
     },
   ];
 
@@ -108,33 +114,53 @@ export function ThroneEntertainment() {
     AchievementService.unlock("shampoo_reader");
   };
 
-  // Persona Quiz
   const quizQuestions = [
     {
       question: "Qual o seu objetivo principal ao entrar no banheiro?",
       options: [
         { text: "Bater meta de faturamento no trono", points: "corporativo" },
         { text: "Paz, sossego e silêncio absoluto", points: "monge" },
-        { text: "Rolar TikTok e esquecer que tenho um emprego", points: "tiktoker" },
-        { text: "Evitar aquela reunião que podia ser um e-mail", points: "ninja" },
+        {
+          text: "Rolar TikTok e esquecer que tenho um emprego",
+          points: "tiktoker",
+        },
+        {
+          text: "Evitar aquela reunião que podia ser um e-mail",
+          points: "ninja",
+        },
       ],
     },
     {
       question: "Quanto tempo dura sua sessão média?",
       options: [
         { text: "5 a 10 min (rápido e cirúrgico)", points: "ninja" },
-        { text: "15 a 20 min (o tempo de terminar um vídeo longo)", points: "tiktoker" },
-        { text: "25 a 40 min (as pernas já perderam a sensibilidade)", points: "monge" },
-        { text: "O tempo suficiente para lucrar pelo menos R$ 15,00", points: "corporativo" },
+        {
+          text: "15 a 20 min (o tempo de terminar um vídeo longo)",
+          points: "tiktoker",
+        },
+        {
+          text: "25 a 40 min (as pernas já perderam a sensibilidade)",
+          points: "monge",
+        },
+        {
+          text: "O tempo suficiente para lucrar pelo menos R$ 15,00",
+          points: "corporativo",
+        },
       ],
     },
     {
       question: "Qual sua postura quando alguém bate na porta?",
       options: [
-        { text: "Tosso imediatamente pra provar que estou vivo", points: "ninja" },
+        {
+          text: "Tosso imediatamente pra provar que estou vivo",
+          points: "ninja",
+        },
         { text: "Ignoro e continuo vendo reels no mudo", points: "tiktoker" },
         { text: "'Ocupado!', com voz confiante de CEO", points: "corporativo" },
-        { text: "Respiro fundo e agradeço pelo momento de paciência", points: "monge" },
+        {
+          text: "Respiro fundo e agradeço pelo momento de paciência",
+          points: "monge",
+        },
       ],
     },
   ];
@@ -157,7 +183,12 @@ export function ThroneEntertainment() {
   };
 
   const getPersonaResult = () => {
-    const scores: Record<string, number> = { corporativo: 0, monge: 0, tiktoker: 0, ninja: 0 };
+    const scores: Record<string, number> = {
+      corporativo: 0,
+      monge: 0,
+      tiktoker: 0,
+      ninja: 0,
+    };
     Object.entries(quizAnswers).forEach(([qIdx, optIdx]) => {
       const q = quizQuestions[Number(qIdx)];
       const opt = q.options[optIdx];
@@ -182,7 +213,7 @@ export function ThroneEntertainment() {
       },
       monge: {
         title: "O Monge da Cabine 🧘‍♂️",
-        desc: "Para você, o banheiro é um templo sagrado de descompressão. O mundo exterior pode desabar, mas dentro deste cubículo reine a paz suprema.",
+        desc: "Para você, o banheiro é um templo sagrado de descompressão. O mundo exterior pode desabar, mas dentro deste cubículo reina a paz suprema.",
       },
       tiktoker: {
         title: "O Curador de Algoritmos 📱",
@@ -197,277 +228,327 @@ export function ThroneEntertainment() {
     return personas[topType as keyof typeof personas] || personas.corporativo;
   };
 
-  const isQuizComplete = Object.keys(quizAnswers).length === quizQuestions.length;
+  const answeredCount = Object.keys(quizAnswers).length;
+  const isQuizComplete = answeredCount === quizQuestions.length;
 
   return (
-    <section className="w-full max-w-5xl mx-auto px-4 my-10">
-      <div className="bg-background text-secondary rounded-2xl border-4 border-primary p-6 sm:p-8 shadow-xl">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b-2 border-primary/20 mb-6 gap-3">
-          <div className="flex items-center gap-3">
-            <span className="text-3xl">🧻</span>
+    <section className="w-full max-w-6xl mx-auto px-4 sm:px-6">
+      <div className="bezel-outer">
+        <div className="bezel-inner text-secondary p-5 sm:p-8 lg:p-10">
+          {/* Header + Mobile-Safe Segmented Tabs */}
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between pb-5 border-b border-primary/15 mb-7 gap-4">
             <div>
-              <h2 className="font-primary text-3xl sm:text-4xl text-primary font-bold">
-                {translate("throneEntertainmentTitle")} 🎮
+              <span className="inline-block text-[10px] font-typewriter uppercase tracking-[0.2em] text-primary font-bold mb-1.5">
+                MODO OFFLINE • PASSATEMPOS
+              </span>
+              <h2 className="font-display text-2xl sm:text-4xl text-secondary font-bold leading-tight tracking-tight">
+                {translate("throneEntertainmentTitle")}
               </h2>
-              <p className="font-secondary text-sm sm:text-base text-secondary-light">
+              <p className="text-sm sm:text-base text-secondary-light mt-1 max-w-xl">
                 {translate("throneEntertainmentSubtitle")}
               </p>
             </div>
-          </div>
 
-          {/* Tab Controls */}
-          <div className="flex bg-background-dark p-1.5 rounded-xl border border-primary/30 gap-1.5 self-start sm:self-auto">
-            <button
-              type="button"
-              onClick={() => {
-                AudioService.playPop();
-                setActiveTab("paper");
-              }}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-secondary font-bold transition-colors ${
-                activeTab === "paper"
-                  ? "bg-primary text-background shadow"
-                  : "text-secondary hover:text-primary"
-              }`}
-            >
-              <FaToiletPaper />
-              <span>{translate("infinitePaperTab")}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                AudioService.playPop();
-                setActiveTab("shampoo");
-              }}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-secondary font-bold transition-colors ${
-                activeTab === "shampoo"
-                  ? "bg-primary text-background shadow"
-                  : "text-secondary hover:text-primary"
-              }`}
-            >
-              <FaPumpSoap />
-              <span>{translate("shampooLabelTab")}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                AudioService.playPop();
-                setActiveTab("quiz");
-              }}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-secondary font-bold transition-colors ${
-                activeTab === "quiz"
-                  ? "bg-primary text-background shadow"
-                  : "text-secondary hover:text-primary"
-              }`}
-            >
-              <FaCrown />
-              <span>{translate("throneQuizTab")}</span>
-            </button>
-          </div>
-        </div>
-
-        {/* TAB 1: Infinite Paper Roll Fidget */}
-        {activeTab === "paper" && (
-          <div className="flex flex-col items-center justify-center py-6 text-center">
-            <div className="relative mb-6 select-none group">
-              {/* Paper Roll Graphic */}
+            {/* 3-way Responsive Tab Bar (zero horizontal overflow on mobile!) */}
+            <div className="grid grid-cols-3 w-full lg:w-auto lg:inline-flex bg-background-dark p-1 rounded-2xl border border-primary/15 gap-1">
               <button
                 type="button"
-                onClick={pullPaper}
-                aria-label="Puxar folha de papel higiênico"
-                className="relative cursor-pointer transition-transform active:scale-95 hover:scale-105 focus:outline-none"
+                onClick={() => {
+                  AudioService.playPop();
+                  setActiveTab("paper");
+                }}
+                className={`min-h-[42px] flex items-center justify-center gap-1.5 px-2.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-300 ease-agency ${
+                  activeTab === "paper"
+                    ? "bg-primary text-background shadow-md"
+                    : "text-secondary-light hover:text-secondary"
+                }`}
               >
-                <div className="w-44 h-44 rounded-full bg-amber-50 border-8 border-primary/80 shadow-2xl flex flex-col items-center justify-center p-4 relative overflow-hidden">
-                  <div className="w-14 h-14 rounded-full bg-background-dark border-4 border-primary/60 shadow-inner flex items-center justify-center">
-                    <span className="text-xl">🧻</span>
-                  </div>
-                  {/* Paper hanging strip */}
-                  <div
-                    className="absolute -bottom-2 w-28 bg-white border-2 border-primary/40 rounded-b shadow-md transition-all flex flex-col items-center justify-center font-typewriter text-[10px] text-primary/70"
-                    style={{ height: `${Math.min(90, 40 + (paperSheetsPulled % 10) * 4)}px` }}
-                  >
-                    <span>CLIQUE PRA PUXAR</span>
-                    <span className="text-xs">▼</span>
-                  </div>
-                </div>
+                <FaToiletPaper className="shrink-0" size={13} />
+                <span className="sm:hidden truncate">
+                  {translate("tabPaperShort")}
+                </span>
+                <span className="hidden sm:inline whitespace-nowrap">
+                  {translate("infinitePaperTab")}
+                </span>
               </button>
-            </div>
 
-            {/* Pull Counter & Meters */}
-            <div className="bg-background-dark/80 px-6 py-3 rounded-2xl border-2 border-primary/20 shadow-inner flex items-center gap-6 my-4">
-              <div>
-                <span className="block font-secondary text-xs text-secondary-light">
-                  {translate("sheetsPulled")}
-                </span>
-                <span className="font-typewriter text-3xl font-bold text-primary">
-                  {paperSheetsPulled}
-                </span>
-              </div>
-              <div className="w-[1px] h-8 bg-primary/20" />
-              <div>
-                <span className="block font-secondary text-xs text-secondary-light">
-                  {translate("metersUnrolled")}
-                </span>
-                <span className="font-typewriter text-3xl font-bold text-primary">
-                  {metersUnrolled} m
-                </span>
-              </div>
-            </div>
-
-            <p className="font-secondary text-sm sm:text-base text-secondary-light max-w-md mt-2">
-              {translate("paperFidgetDesc")}
-            </p>
-
-            {paperSheetsPulled > 0 && (
               <button
                 type="button"
-                onClick={resetPaper}
-                className="mt-4 flex items-center gap-1.5 text-xs font-secondary text-secondary-light hover:text-red-700 transition-colors"
+                onClick={() => {
+                  AudioService.playPop();
+                  setActiveTab("shampoo");
+                }}
+                className={`min-h-[42px] flex items-center justify-center gap-1.5 px-2.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-300 ease-agency ${
+                  activeTab === "shampoo"
+                    ? "bg-primary text-background shadow-md"
+                    : "text-secondary-light hover:text-secondary"
+                }`}
               >
-                <FaRedo />
-                <span>{translate("rewindRoll")}</span>
+                <FaPumpSoap className="shrink-0" size={13} />
+                <span className="sm:hidden truncate">
+                  {translate("tabShampooShort")}
+                </span>
+                <span className="hidden sm:inline whitespace-nowrap">
+                  {translate("shampooLabelTab")}
+                </span>
               </button>
-            )}
-          </div>
-        )}
 
-        {/* TAB 2: Retro Shampoo Bottle Reader */}
-        {activeTab === "shampoo" && (
-          <div className="flex flex-col items-center py-4">
-            <div className="w-full max-w-md bg-white border-4 border-primary rounded-2xl p-6 shadow-xl relative text-left select-none">
-              <div className="w-12 h-4 bg-primary/30 rounded-t-lg mx-auto -mt-10 mb-4 border border-primary/40" />
-
-              <div className="border-b-2 border-primary/20 pb-3 mb-3 text-center">
-                <span className="text-xs uppercase font-typewriter tracking-widest text-primary-dark block font-bold">
-                  Laboratoires de Trône
+              <button
+                type="button"
+                onClick={() => {
+                  AudioService.playPop();
+                  setActiveTab("quiz");
+                }}
+                className={`min-h-[42px] flex items-center justify-center gap-1.5 px-2.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-300 ease-agency ${
+                  activeTab === "quiz"
+                    ? "bg-primary text-background shadow-md"
+                    : "text-secondary-light hover:text-secondary"
+                }`}
+              >
+                <FaCrown className="shrink-0" size={13} />
+                <span className="sm:hidden truncate">
+                  {translate("tabQuizShort")}
                 </span>
-                <h3 className="font-primary text-2xl sm:text-3xl text-primary font-bold mt-1">
-                  {shampooBottles[currentBottleIdx].name}
-                </h3>
-                <span className="text-xs font-secondary text-secondary-light block italic">
-                  {shampooBottles[currentBottleIdx].type}
+                <span className="hidden sm:inline whitespace-nowrap">
+                  {translate("throneQuizTab")}
                 </span>
-              </div>
-
-              {/* Instructions */}
-              <div className="mb-4">
-                <span className="font-secondary font-bold text-sm text-primary-dark block mb-1">
-                  Instruções:
-                </span>
-                <p className="font-secondary text-sm text-secondary bg-background-dark/50 p-2.5 rounded-lg border border-primary/20">
-                  {shampooBottles[currentBottleIdx].instructions}
-                </p>
-              </div>
-
-              {/* Ingredients List */}
-              <div className="mb-4">
-                <span className="font-secondary font-bold text-sm text-primary-dark block mb-1">
-                  Composição Química / Ingredients:
-                </span>
-                <div className="bg-background-dark/30 p-2.5 rounded-lg border border-primary/20 font-typewriter text-[11px] leading-relaxed text-secondary/80 max-h-36 overflow-y-auto">
-                  {shampooBottles[currentBottleIdx].ingredients.join(" • ")}
-                </div>
-              </div>
-
-              {/* Warning */}
-              <div className="text-[11px] font-secondary text-amber-900 bg-amber-50 p-2 rounded border border-amber-200 italic">
-                {shampooBottles[currentBottleIdx].warning}
-              </div>
+              </button>
             </div>
-
-            <button
-              type="button"
-              onClick={nextBottle}
-              className="mt-6 py-2.5 px-6 rounded-xl font-secondary text-lg font-bold bg-primary hover:bg-primary-dark text-background shadow transition-transform active:scale-95 flex items-center gap-2"
-            >
-              <FaDice />
-              <span>{translate("nextBottle")}</span>
-            </button>
           </div>
-        )}
 
-        {/* TAB 3: Throne Persona Quiz */}
-        {activeTab === "quiz" && (
-          <div className="py-4">
-            {!quizSubmitted ? (
-              <div className="flex flex-col gap-6 max-w-2xl mx-auto">
-                {quizQuestions.map((q, qIdx) => (
-                  <div
-                    key={qIdx}
-                    className="bg-white p-5 rounded-xl border-2 border-primary/20 shadow-sm"
-                  >
-                    <span className="font-secondary text-sm text-primary font-bold block mb-1">
-                      Pergunta {qIdx + 1} de {quizQuestions.length}
-                    </span>
-                    <h4 className="font-primary text-xl sm:text-2xl text-primary-dark font-bold mb-3">
-                      {q.question}
-                    </h4>
-
-                    <div className="flex flex-col gap-2">
-                      {q.options.map((opt, optIdx) => (
-                        <button
-                          key={optIdx}
-                          type="button"
-                          onClick={() => handleSelectQuizOption(qIdx, optIdx)}
-                          className={`text-left p-3 rounded-lg border-2 font-secondary text-base transition-all flex items-center justify-between ${
-                            quizAnswers[qIdx] === optIdx
-                              ? "bg-amber-50 border-primary text-primary-dark font-bold shadow-sm"
-                              : "bg-white border-primary/20 text-secondary hover:bg-background-dark"
-                          }`}
-                        >
-                          <span>{opt.text}</span>
-                          {quizAnswers[qIdx] === optIdx && (
-                            <FaCheck className="text-primary shrink-0 ml-2" />
-                          )}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-
+          {/* TAB 1: Infinite Paper Roll */}
+          {activeTab === "paper" && (
+            <div className="flex flex-col items-center justify-center py-4 sm:py-6 text-center animate-fade-in">
+              <div className="relative mb-7 select-none">
                 <button
                   type="button"
-                  disabled={!isQuizComplete}
-                  onClick={calculatePersonaResult}
-                  className={`w-full py-3.5 px-6 rounded-xl font-secondary text-2xl font-bold shadow-lg transition-all flex items-center justify-center gap-2 ${
-                    isQuizComplete
-                      ? "bg-primary hover:bg-primary-dark text-background active:scale-95 cursor-pointer"
-                      : "bg-gray-300 text-gray-500 cursor-not-allowed"
+                  onClick={pullPaper}
+                  aria-label="Puxar folha de papel higiênico"
+                  className={`relative cursor-pointer transition-transform duration-300 ease-agency hover:scale-105 active:scale-95 focus:outline-none ${
+                    pullPulse ? "animate-paper-pull" : ""
                   }`}
                 >
-                  <FaCrown />
-                  <span>{translate("revealPersona")}</span>
+                  <div className="w-44 h-44 sm:w-48 sm:h-48 rounded-full bg-gradient-to-br from-[#fffef8] to-[#f1e7ce] border-[6px] border-primary/80 shadow-[0_20px_40px_-14px_rgba(35,29,25,0.35)] flex flex-col items-center justify-center p-4 relative overflow-hidden">
+                    <div className="w-14 h-14 rounded-full bg-background-dark border-4 border-primary/50 shadow-inner flex items-center justify-center">
+                      <span className="text-xl">🧻</span>
+                    </div>
+
+                    <div
+                      className="absolute -bottom-1 w-28 bg-white border-x border-t border-primary/30 rounded-t-sm shadow-md transition-all duration-200 flex flex-col items-center justify-center font-typewriter text-[10px] font-bold text-primary/80"
+                      style={{
+                        height: `${Math.min(
+                          92,
+                          42 + (paperSheetsPulled % 10) * 5
+                        )}px`,
+                      }}
+                    >
+                      <span>PUXAR</span>
+                      <span className="text-xs leading-none mt-0.5">▼</span>
+                    </div>
+                  </div>
                 </button>
               </div>
-            ) : (
-              <div className="max-w-md mx-auto bg-white border-4 border-primary rounded-2xl p-6 sm:p-8 shadow-xl text-center flex flex-col items-center">
-                <div className="w-16 h-16 rounded-full bg-amber-100 flex items-center justify-center text-3xl mb-3 border-2 border-primary/30">
-                  👑
-                </div>
-                <span className="font-secondary text-xs uppercase tracking-widest text-primary font-bold">
-                  Seu Perfil do Trono
-                </span>
-                <h3 className="font-primary text-3xl sm:text-4xl text-primary font-bold my-2">
-                  {getPersonaResult().title}
-                </h3>
-                <p className="font-secondary text-base sm:text-lg text-secondary my-3 bg-background-dark/60 p-4 rounded-xl border border-primary/20">
-                  {getPersonaResult().desc}
-                </p>
 
+              <div className="bg-espresso-soft text-background px-6 py-4 rounded-2xl border border-primary/25 shadow-lg flex items-center gap-6 sm:gap-8 mb-4">
+                <div>
+                  <span className="block text-[11px] uppercase tracking-wider text-background/60 font-semibold">
+                    {translate("sheetsPulled")}
+                  </span>
+                  <span className="font-typewriter text-2xl sm:text-3xl font-bold text-gold-soft tabular-nums">
+                    {paperSheetsPulled}
+                  </span>
+                </div>
+                <div className="w-[1px] h-9 bg-background/15" />
+                <div>
+                  <span className="block text-[11px] uppercase tracking-wider text-background/60 font-semibold">
+                    {translate("metersUnrolled")}
+                  </span>
+                  <span className="font-typewriter text-2xl sm:text-3xl font-bold text-background tabular-nums">
+                    {metersUnrolled} m
+                  </span>
+                </div>
+              </div>
+
+              <p className="text-sm text-secondary-light max-w-md">
+                {translate("paperFidgetDesc")}
+              </p>
+
+              {paperSheetsPulled > 0 && (
                 <button
                   type="button"
-                  onClick={resetQuiz}
-                  className="mt-4 py-2 px-5 rounded-xl font-secondary text-base font-bold bg-primary hover:bg-primary-dark text-background shadow transition-colors flex items-center gap-2"
+                  onClick={resetPaper}
+                  className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-secondary-light hover:text-red-700 px-3 py-1.5 rounded-full hover:bg-red-50 transition-colors"
                 >
-                  <FaRedo size={12} />
-                  <span>{translate("retakeQuiz")}</span>
+                  <FaRedo size={11} />
+                  <span>{translate("rewindRoll")}</span>
                 </button>
+              )}
+            </div>
+          )}
+
+          {/* TAB 2: Apothecary Shampoo Bottle Reader */}
+          {activeTab === "shampoo" && (
+            <div className="flex flex-col items-center py-2 sm:py-4 animate-fade-in">
+              <div className="w-full max-w-md bg-white border-2 border-primary/30 rounded-[1.5rem] p-5 sm:p-7 shadow-lg relative text-left">
+                <div className="flex items-center justify-between text-[10px] font-typewriter uppercase tracking-[0.2em] text-primary font-bold pb-3 mb-4 border-b border-primary/15">
+                  <span>LABORATOIRES DE TRÔNE</span>
+                  <span>
+                    0{currentBottleIdx + 1}/0{shampooBottles.length}
+                  </span>
+                </div>
+
+                <div className="mb-5">
+                  <h3 className="font-display text-2xl sm:text-3xl text-secondary font-bold leading-tight">
+                    {shampooBottles[currentBottleIdx].name}
+                  </h3>
+                  <span className="text-xs sm:text-sm text-primary font-medium block mt-1 italic">
+                    {shampooBottles[currentBottleIdx].type}
+                  </span>
+                </div>
+
+                <div className="mb-4">
+                  <span className="text-xs font-bold uppercase tracking-wider text-secondary-light block mb-1.5">
+                    Instruções
+                  </span>
+                  <p className="text-sm text-secondary bg-background-dark/60 p-3.5 rounded-xl border border-primary/10 leading-relaxed">
+                    {shampooBottles[currentBottleIdx].instructions}
+                  </p>
+                </div>
+
+                <div className="mb-4">
+                  <span className="text-xs font-bold uppercase tracking-wider text-secondary-light block mb-1.5">
+                    Composição Química / Ingredients
+                  </span>
+                  <div className="bg-background-dark/35 p-3.5 rounded-xl border border-primary/10 font-typewriter text-[11px] leading-relaxed text-secondary/85 max-h-36 overflow-y-auto">
+                    {shampooBottles[currentBottleIdx].ingredients.join(" • ")}
+                  </div>
+                </div>
+
+                <div className="text-xs text-primary-dark bg-amber-50/90 p-3 rounded-xl border border-gold/30 italic">
+                  {shampooBottles[currentBottleIdx].warning}
+                </div>
               </div>
-            )}
-          </div>
-        )}
+
+              <button
+                type="button"
+                onClick={nextBottle}
+                className="mt-6 min-h-[44px] py-2.5 px-6 rounded-full text-sm sm:text-base font-bold bg-primary hover:bg-primary-dark text-background shadow-md transition-all duration-300 ease-agency active:scale-95 flex items-center gap-2"
+              >
+                <FaDice />
+                <span>{translate("nextBottle")}</span>
+              </button>
+            </div>
+          )}
+
+          {/* TAB 3: Throne Persona Quiz */}
+          {activeTab === "quiz" && (
+            <div className="py-2 animate-fade-in">
+              {!quizSubmitted ? (
+                <div className="flex flex-col gap-5 max-w-2xl mx-auto">
+                  {/* Quiz Progress */}
+                  <div className="flex items-center justify-between gap-3 text-xs font-typewriter text-secondary-light">
+                    <span>
+                      Progresso: {answeredCount}/{quizQuestions.length}
+                    </span>
+                    <div className="flex-1 max-w-[180px] h-2 bg-background-dark rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-primary transition-all duration-500 ease-agency rounded-full"
+                        style={{
+                          width: `${
+                            (answeredCount / quizQuestions.length) * 100
+                          }%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  {quizQuestions.map((q, qIdx) => (
+                    <div
+                      key={qIdx}
+                      className="bg-white p-4 sm:p-6 rounded-2xl border border-primary/15 shadow-sm"
+                    >
+                      <span className="font-typewriter text-[11px] uppercase tracking-wider text-primary font-bold block mb-1">
+                        Pergunta 0{qIdx + 1} / 0{quizQuestions.length}
+                      </span>
+                      <h4 className="font-display text-lg sm:text-xl text-secondary font-bold mb-3.5 leading-snug">
+                        {q.question}
+                      </h4>
+
+                      <div className="flex flex-col gap-2">
+                        {q.options.map((opt, optIdx) => {
+                          const selected = quizAnswers[qIdx] === optIdx;
+                          return (
+                            <button
+                              key={optIdx}
+                              type="button"
+                              onClick={() =>
+                                handleSelectQuizOption(qIdx, optIdx)
+                              }
+                              className={`text-left p-3.5 rounded-xl border text-sm transition-all duration-200 flex items-center justify-between gap-3 ${
+                                selected
+                                  ? "bg-primary/10 border-primary text-primary-dark font-bold shadow-sm"
+                                  : "bg-[#fffdf9] border-primary/15 text-secondary hover:bg-background-dark/60"
+                              }`}
+                            >
+                              <span>{opt.text}</span>
+                              <span
+                                className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 border ${
+                                  selected
+                                    ? "bg-primary border-primary text-background"
+                                    : "border-primary/25"
+                                }`}
+                              >
+                                {selected && <FaCheck size={9} />}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+
+                  <button
+                    type="button"
+                    disabled={!isQuizComplete}
+                    onClick={calculatePersonaResult}
+                    className={`w-full min-h-[48px] py-3.5 px-6 rounded-full text-base font-bold shadow-lg transition-all duration-300 ease-agency flex items-center justify-center gap-2 ${
+                      isQuizComplete
+                        ? "bg-primary hover:bg-primary-dark text-background active:scale-[0.98] cursor-pointer"
+                        : "bg-background-dark text-secondary-light/60 cursor-not-allowed shadow-none"
+                    }`}
+                  >
+                    <FaCrown />
+                    <span>{translate("revealPersona")}</span>
+                  </button>
+                </div>
+              ) : (
+                <div className="max-w-md mx-auto bg-espresso-soft text-background border border-gold/30 rounded-2xl p-6 sm:p-8 shadow-xl text-center flex flex-col items-center animate-fade-in">
+                  <div className="w-16 h-16 rounded-2xl bg-gold/15 border border-gold/30 flex items-center justify-center text-3xl mb-4">
+                    👑
+                  </div>
+                  <span className="font-typewriter text-[10px] uppercase tracking-[0.2em] text-gold-soft font-bold">
+                    SEU ARQUÉTIPO DO TRONO
+                  </span>
+                  <h3 className="font-display text-2xl sm:text-3xl text-background font-bold my-2 leading-tight">
+                    {getPersonaResult().title}
+                  </h3>
+                  <p className="text-sm sm:text-base text-background/80 my-3 bg-background/[0.06] p-4 rounded-xl border border-background/10 leading-relaxed">
+                    {getPersonaResult().desc}
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={resetQuiz}
+                    className="mt-4 min-h-[44px] py-2.5 px-6 rounded-full text-sm font-bold bg-gold hover:bg-gold-soft text-espresso shadow transition-colors flex items-center gap-2"
+                  >
+                    <FaRedo size={11} />
+                    <span>{translate("retakeQuiz")}</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );

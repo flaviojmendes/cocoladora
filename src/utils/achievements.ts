@@ -48,13 +48,6 @@ export const INITIAL_ACHIEVEMENTS: Achievement[] = [
     unlocked: false,
   },
   {
-    id: "graffiti_artist",
-    titleKey: "ach_graffiti_artist_title",
-    descKey: "ach_graffiti_artist_desc",
-    icon: "✍️",
-    unlocked: false,
-  },
-  {
     id: "restroom_critic",
     titleKey: "ach_restroom_critic_title",
     descKey: "ach_restroom_critic_desc",

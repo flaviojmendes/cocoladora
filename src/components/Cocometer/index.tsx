@@ -3,6 +3,7 @@ import { Location } from "../../entities/Location";
 import Odometer from "react-odometerjs";
 import "odometer/themes/odometer-theme-car.css";
 import { FaCoins, FaHistory } from "react-icons/fa";
+import { SpotlightSurface } from "../MotionPrimitives";
 
 type CocometerProps = {
   locations: Location[];
@@ -13,7 +14,6 @@ function parseCurrencyString(val: string | number | undefined): number {
   if (typeof val === "number") return val;
   if (!val || typeof val !== "string") return 0;
 
-  // Handle standard pt-BR format where comma is the decimal separator (e.g. "R$ 11,37" or "1.234,56")
   if (val.includes(",") && !val.includes(".")) {
     const cleaned = val.replace(/[^\d,-]/g, "").replace(",", ".");
     const num = parseFloat(cleaned);
@@ -23,12 +23,10 @@ function parseCurrencyString(val: string | number | undefined): number {
     const lastComma = val.lastIndexOf(",");
     const lastDot = val.lastIndexOf(".");
     if (lastComma > lastDot) {
-      // e.g. "1.234,56"
       const cleaned = val.replace(/\./g, "").replace(",", ".");
       const num = parseFloat(cleaned.replace(/[^\d.-]/g, ""));
       return isNaN(num) ? 0 : num;
     } else {
-      // e.g. "1,234.56"
       const cleaned = val.replace(/,/g, "");
       const num = parseFloat(cleaned.replace(/[^\d.-]/g, ""));
       return isNaN(num) ? 0 : num;
@@ -53,7 +51,10 @@ export function Cocometer({ locations, title }: CocometerProps) {
   useEffect(() => {
     const totals = locations.reduce(
       (acc, loc) => {
-        const valStr = typeof loc.totalearned === "string" ? loc.totalearned : String(loc.totalearned || "");
+        const valStr =
+          typeof loc.totalearned === "string"
+            ? loc.totalearned
+            : String(loc.totalearned || "");
         const num = parseCurrencyString(loc.totalearned);
         if (num > 0) {
           if (valStr.includes("€")) {
@@ -72,69 +73,71 @@ export function Cocometer({ locations, title }: CocometerProps) {
     setTotalEarnings(totals);
   }, [locations]);
 
+  const chambers = [
+    {
+      code: "BRL",
+      label: "Real Brasileiro",
+      symbol: "R$",
+      value: Number(totalEarnings.BRL.toFixed(2)),
+    },
+    {
+      code: "USD",
+      label: "US Dollar",
+      symbol: "$",
+      value: Number(totalEarnings.USD.toFixed(2)),
+    },
+    {
+      code: "EUR",
+      label: "Euro",
+      symbol: "€",
+      value: Number(totalEarnings.EUR.toFixed(2)),
+    },
+  ];
+
   return (
-    <section className="w-full max-w-5xl mx-auto px-4 my-8">
-      <div className="bg-background text-secondary rounded-2xl border-4 border-primary p-6 sm:p-8 shadow-xl">
-        <div className="flex items-center justify-center gap-3 mb-2">
-          <FaCoins className="text-primary text-3xl" />
-          <h2 className="font-primary text-3xl sm:text-5xl text-primary font-bold text-center">
-            {title}
-          </h2>
-        </div>
-        <p className="font-secondary text-center text-lg sm:text-xl text-secondary mb-6">
-          Total acumulado meditando no trono pela comunidade mundial
-        </p>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
-          {/* BRL */}
-          <div className="bg-background-dark/80 rounded-xl p-4 border-2 border-primary/20 flex flex-col items-center justify-center shadow-inner">
-            <span className="font-secondary text-primary-dark font-semibold text-lg">
-              Real Brasileiro (BRL)
+    <section className="w-full max-w-6xl mx-auto px-4 sm:px-6">
+      <div className="bezel-outer">
+        <SpotlightSurface className="bezel-dark-inner text-background p-6 sm:p-8 lg:p-10">
+          <div className="flex flex-col items-center text-center mb-8">
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold/15 border border-gold/30 text-[10px] font-typewriter uppercase tracking-[0.2em] text-gold-soft font-bold mb-3">
+              <FaCoins size={11} />
+              <span>CONTADOR GLOBAL AO VIVO</span>
             </span>
-            <div className="font-primary text-3xl sm:text-4xl text-primary font-bold mt-1 flex items-center justify-center gap-1">
-              <span>R$</span>
-              <Odometer
-                value={Number(totalEarnings.BRL.toFixed(2))}
-                format="(.ddd),dd"
-              />
-            </div>
+            <h2 className="font-display text-3xl sm:text-5xl text-background font-bold tracking-tight">
+              {title}
+            </h2>
+            <p className="text-sm sm:text-base text-background/65 mt-2 max-w-lg">
+              Total acumulado meditando no trono pela comunidade mundial
+            </p>
           </div>
 
-          {/* USD */}
-          <div className="bg-background-dark/80 rounded-xl p-4 border-2 border-primary/20 flex flex-col items-center justify-center shadow-inner">
-            <span className="font-secondary text-primary-dark font-semibold text-lg">
-              US Dollar (USD)
-            </span>
-            <div className="font-primary text-3xl sm:text-4xl text-primary font-bold mt-1 flex items-center justify-center gap-1">
-              <span>$</span>
-              <Odometer
-                value={Number(totalEarnings.USD.toFixed(2))}
-                format="(.ddd),dd"
-              />
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {chambers.map((item) => (
+              <div
+                key={item.code}
+                className="rounded-2xl bg-background/[0.04] border border-background/10 p-5 flex flex-col items-center justify-center text-center min-w-0 overflow-hidden"
+              >
+                <span className="text-[11px] font-typewriter uppercase tracking-[0.18em] text-background/55 font-semibold">
+                  {item.label} • {item.code}
+                </span>
+                <div className="cocometer-odometer font-typewriter text-2xl sm:text-3xl font-bold text-gold-soft mt-2.5 flex items-center justify-center gap-1.5 max-w-full overflow-hidden">
+                  <span className="text-gold-soft/80 text-xl shrink-0">
+                    {item.symbol}
+                  </span>
+                  <Odometer value={item.value} format="(.ddd),dd" />
+                </div>
+              </div>
+            ))}
           </div>
 
-          {/* EUR */}
-          <div className="bg-background-dark/80 rounded-xl p-4 border-2 border-primary/20 flex flex-col items-center justify-center shadow-inner">
-            <span className="font-secondary text-primary-dark font-semibold text-lg">
-              Euro (EUR)
+          <div className="mt-7 pt-5 border-t border-background/10 flex items-center justify-center gap-2.5 text-background/70 text-xs sm:text-sm font-medium">
+            <FaHistory className="text-gold-soft shrink-0" />
+            <span className="tabular-nums">
+              {locations.length.toLocaleString("pt-BR")} pausas remuneradas
+              contabilizadas globalmente
             </span>
-            <div className="font-primary text-3xl sm:text-4xl text-primary font-bold mt-1 flex items-center justify-center gap-1">
-              <span>€</span>
-              <Odometer
-                value={Number(totalEarnings.EUR.toFixed(2))}
-                format="(.ddd),dd"
-              />
-            </div>
           </div>
-        </div>
-
-        <div className="mt-4 pt-4 border-t border-primary/20 flex items-center justify-center gap-2 text-secondary font-secondary text-base">
-          <FaHistory className="text-primary" />
-          <span>
-            {locations.length} pausas remuneradas contabilizadas globalmente
-          </span>
-        </div>
+        </SpotlightSurface>
       </div>
     </section>
   );

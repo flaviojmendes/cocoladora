@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { FaTrophy, FaLock, FaCheckCircle, FaTimes } from "react-icons/fa";
+import { FaTrophy, FaLock, FaCheckCircle } from "react-icons/fa";
 import { Achievement, AchievementService } from "../../utils/achievements";
 import { translate } from "../../languages/translator";
 import { Modal } from "../Modal";
@@ -8,7 +8,9 @@ import { AudioService } from "../../utils/audio";
 export function TrophyCase() {
   const [isOpen, setIsOpen] = useState(false);
   const [achievements, setAchievements] = useState<Achievement[]>([]);
-  const [toastAchievement, setToastAchievement] = useState<Achievement | null>(null);
+  const [toastAchievement, setToastAchievement] = useState<Achievement | null>(
+    null
+  );
 
   useEffect(() => {
     setAchievements(AchievementService.getAchievements());
@@ -25,11 +27,13 @@ export function TrophyCase() {
   }, []);
 
   const unlockedCount = achievements.filter((a) => a.unlocked).length;
-  const progressPercent = Math.round((unlockedCount / (achievements.length || 1)) * 100);
+  const progressPercent = Math.round(
+    (unlockedCount / (achievements.length || 1)) * 100
+  );
 
   return (
     <>
-      {/* Floating / Header Trophy Button */}
+      {/* Compact Floating Island Trophy Pill */}
       <button
         type="button"
         onClick={() => {
@@ -37,31 +41,35 @@ export function TrophyCase() {
           setIsOpen(true);
         }}
         aria-label="Conquistas do Trono"
-        className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-background/10 hover:bg-background/20 border border-background/20 text-background font-secondary text-sm transition-transform hover:scale-105 active:scale-95"
+        className="inline-flex items-center gap-1.5 h-8 sm:h-9 px-2.5 sm:px-3 rounded-full bg-background/[0.07] hover:bg-background/[0.14] border border-background/[0.12] text-background text-xs font-semibold transition-all duration-300 ease-agency active:scale-95"
       >
-        <FaTrophy className="text-amber-400" />
-        <span className="hidden sm:inline">{translate("trophyCase")}</span>
-        <span className="bg-amber-400 text-amber-950 font-bold font-typewriter text-xs px-1.5 py-0.2 rounded-full">
+        <FaTrophy className="text-gold-soft shrink-0" size={12} />
+        <span className="hidden md:inline">{translate("trophyCase")}</span>
+        <span className="bg-gold/25 text-gold-soft font-bold font-typewriter text-[11px] px-1.5 py-0.5 rounded-full tabular-nums">
           {unlockedCount}/{achievements.length}
         </span>
       </button>
 
-      {/* Real-time Achievement Toast Notification */}
+      {/* Mobile-Safe Achievement Toast */}
       {toastAchievement && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#292420] text-background border-4 border-amber-500 p-4 rounded-2xl shadow-2xl flex items-center gap-4 max-w-sm transition-all duration-300 animate-pulse">
-          <div className="w-12 h-12 rounded-full bg-amber-500/20 flex items-center justify-center text-3xl">
-            {toastAchievement.icon}
-          </div>
-          <div>
-            <span className="text-xs uppercase font-typewriter text-amber-400 font-bold block">
-              {translate("achievementUnlocked")}
-            </span>
-            <h4 className="font-primary text-xl text-background font-bold">
-              {translate(toastAchievement.titleKey)}
-            </h4>
-            <p className="font-secondary text-xs text-background/80">
-              {translate(toastAchievement.descKey)}
-            </p>
+        <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 z-50 sm:max-w-sm animate-fade-in">
+          <div className="bezel-outer">
+            <div className="bezel-dark-inner p-4 flex items-center gap-3.5 text-background">
+              <div className="w-11 h-11 rounded-2xl bg-gold/20 border border-gold/30 flex items-center justify-center text-2xl shrink-0">
+                {toastAchievement.icon}
+              </div>
+              <div className="min-w-0">
+                <span className="text-[10px] uppercase font-typewriter tracking-widest text-gold-soft font-bold block">
+                  {translate("achievementUnlocked")}
+                </span>
+                <h4 className="font-display text-lg text-background font-bold leading-tight truncate">
+                  {translate(toastAchievement.titleKey)}
+                </h4>
+                <p className="text-xs text-background/75 leading-snug mt-0.5">
+                  {translate(toastAchievement.descKey)}
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       )}
@@ -77,54 +85,61 @@ export function TrophyCase() {
       >
         <div className="flex flex-col gap-5">
           {/* Progress Bar */}
-          <div className="bg-background-dark/70 p-4 rounded-xl border border-primary/20">
-            <div className="flex justify-between items-center mb-2 font-secondary text-sm">
-              <span className="text-primary-dark font-bold">
-                {translate("conquestsUnlocked")}: {unlockedCount} de {achievements.length}
+          <div className="bg-background-dark/80 p-4 rounded-2xl border border-primary/15">
+            <div className="flex justify-between items-center mb-2 text-xs sm:text-sm">
+              <span className="text-secondary font-bold">
+                {translate("conquestsUnlocked")}: {unlockedCount} /{" "}
+                {achievements.length}
               </span>
-              <span className="font-typewriter font-bold text-primary">
+              <span className="font-typewriter font-bold text-primary tabular-nums">
                 {progressPercent}%
               </span>
             </div>
-            <div className="w-full h-3 bg-white rounded-full overflow-hidden border border-primary/20">
+            <div className="w-full h-2.5 bg-white rounded-full overflow-hidden border border-primary/15">
               <div
-                className="h-full bg-gradient-to-r from-amber-500 to-primary transition-all duration-500"
+                className="h-full bg-gradient-to-r from-primary via-gold to-gold-soft transition-all duration-700 ease-agency rounded-full"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
           </div>
 
           {/* Grid of Trophies */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-96 overflow-y-auto pr-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[55dvh] overflow-y-auto pr-0.5">
             {achievements.map((ach) => (
               <div
                 key={ach.id}
-                className={`p-3.5 rounded-xl border-2 flex items-start gap-3 transition-all ${
+                className={`p-3.5 rounded-2xl border flex items-start gap-3 transition-all ${
                   ach.unlocked
-                    ? "bg-amber-50/80 border-amber-400/80 text-secondary shadow-sm"
-                    : "bg-gray-100/60 border-gray-300 text-gray-400 opacity-70"
+                    ? "bg-white border-gold/50 text-secondary shadow-sm"
+                    : "bg-background-dark/45 border-primary/10 text-secondary-light opacity-75"
                 }`}
               >
                 <div
-                  className={`w-11 h-11 rounded-xl flex items-center justify-center text-2xl shrink-0 ${
-                    ach.unlocked ? "bg-amber-200/60" : "bg-gray-200"
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0 ${
+                    ach.unlocked ? "bg-amber-100/80" : "bg-background-dark"
                   }`}
                 >
-                  {ach.unlocked ? ach.icon : <FaLock className="text-gray-400 text-base" />}
+                  {ach.unlocked ? (
+                    ach.icon
+                  ) : (
+                    <FaLock className="text-secondary-light/50 text-sm" />
+                  )}
                 </div>
 
-                <div className="flex-1">
-                  <div className="flex items-center justify-between">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-1">
                     <h5
-                      className={`font-primary text-lg font-bold leading-tight ${
-                        ach.unlocked ? "text-primary-dark" : "text-gray-600"
+                      className={`font-display text-base font-bold leading-tight ${
+                        ach.unlocked ? "text-secondary" : "text-secondary-light"
                       }`}
                     >
                       {translate(ach.titleKey)}
                     </h5>
-                    {ach.unlocked && <FaCheckCircle className="text-green-600 text-xs ml-1" />}
+                    {ach.unlocked && (
+                      <FaCheckCircle className="text-emerald-600 text-xs shrink-0" />
+                    )}
                   </div>
-                  <p className="font-secondary text-xs mt-1 leading-snug">
+                  <p className="text-xs mt-1 leading-snug text-secondary-light">
                     {translate(ach.descKey)}
                   </p>
                 </div>

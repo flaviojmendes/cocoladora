@@ -2,23 +2,269 @@
 @tailwind components;
 @tailwind utilities;
 
-html,
-body,
-#root {
-  height: 100%;
-  background-color: #413831;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #1c1714;
+    color: #fcf9ea;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    background-color: #1c1714;
+  }
+
+  body {
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: #d99b38;
+    color: #1c1714;
+  }
 }
 
+/* Tactile fixed film grain overlay (GPU-safe, pointer-events-none) */
+.agency-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+}
+
+/* Architectural warm subtle grid */
+.agency-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(252, 249, 234, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(252, 249, 234, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Double-Bezel (Doppelrand) Machined Surfaces */
+.bezel-outer {
+  background: linear-gradient(180deg, rgba(252, 249, 234, 0.09) 0%, rgba(252, 249, 234, 0.03) 100%);
+  border: 1px solid rgba(252, 249, 234, 0.11);
+  border-radius: 1.75rem;
+  padding: 6px;
+  box-shadow:
+    0 24px 60px -18px rgba(8, 5, 3, 0.65),
+    0 2px 6px rgba(8, 5, 3, 0.3);
+}
+
+@media (min-width: 640px) {
+  .bezel-outer {
+    border-radius: 2.25rem;
+    padding: 8px;
+  }
+}
+
+.bezel-inner {
+  background-color: #fcf9ea;
+  border-radius: calc(1.75rem - 6px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(105, 58, 32, 0.08);
+}
+
+@media (min-width: 640px) {
+  .bezel-inner {
+    border-radius: calc(2.25rem - 8px);
+  }
+}
+
+.bezel-dark-inner {
+  background: linear-gradient(160deg, #2b231d 0%, #201a16 100%);
+  border-radius: calc(1.75rem - 6px);
+  border: 1px solid rgba(252, 249, 234, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(252, 249, 234, 0.09),
+    inset 0 -12px 30px rgba(0, 0, 0, 0.25);
+}
+
+@media (min-width: 640px) {
+  .bezel-dark-inner {
+    border-radius: calc(2.25rem - 8px);
+  }
+}
+
+/* Tabular numbers utility */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Text balance utility for Tailwind v3.2 */
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Custom Range Slider */
+.throne-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 9999px;
+  background: #e6dcc3;
+  outline: none;
+}
+
+.throne-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #8c5429;
+  border: 3px solid #fcf9ea;
+  box-shadow: 0 2px 8px rgba(35, 29, 25, 0.35);
+  cursor: pointer;
+  transition: transform 200ms cubic-bezier(0.32, 0.72, 0, 1), background-color 200ms ease;
+}
+
+.throne-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.14);
+  background: #693a20;
+}
+
+.throne-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #8c5429;
+  border: 3px solid #fcf9ea;
+  box-shadow: 0 2px 8px rgba(35, 29, 25, 0.35);
+  cursor: pointer;
+}
+
+/* Motion Keyframes (GPU-safe transform & opacity only) */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) rotate(1.5deg);
+  }
+}
+
+@keyframes floatSubtle {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes paperPullBounce {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  40% {
+    transform: translate3d(0, 6px, 0) scale(0.97);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.animate-float-subtle {
+  animation: floatSubtle 4.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.animate-fade-in {
+  animation: fadeInScale 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-paper-pull {
+  animation: paperPullBounce 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Odometer theme polish for Cocometer */
+.cocometer-odometer .odometer.odometer-auto-theme,
+.cocometer-odometer .odometer.odometer-theme-car {
+  font-family: "JetBrains Mono", ui-monospace, monospace !important;
+  background: transparent !important;
+  padding: 0 !important;
+  color: inherit !important;
+  line-height: 1.15 !important;
+}
+
+.cocometer-odometer .odometer.odometer-theme-car .odometer-digit {
+  background: rgba(252, 249, 234, 0.08) !important;
+  color: #fcf9ea !important;
+  border-radius: 6px !important;
+  margin: 0 1px !important;
+  padding: 0.06em 0.16em !important;
+  box-shadow: inset 0 1px 0 rgba(252, 249, 234, 0.12) !important;
+}
+
+.cocometer-odometer .odometer.odometer-theme-car .odometer-digit:last-child {
+  background: rgba(217, 155, 56, 0.22) !important;
+  color: #f0c475 !important;
+}
+
+/* Leaflet map warm integration */
+.leaflet-container {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif !important;
+  background: #e9e1cc !important;
+}
+
+.leaflet-control-zoom a {
+  background-color: #fcf9ea !important;
+  color: #231d19 !important;
+  border-color: rgba(140, 84, 41, 0.25) !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background-color: #f2ebd6 !important;
+}
+
+/* Reduced motion guardrails */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-float-slow,
+  .animate-float-subtle,
+  .animate-fade-in,
+  .animate-paper-pull {
+    animation: none !important;
+  }
+}
 
 /* App.css */
 .slide-in {
   transform: translateX(0);
-  transition: transform 0.5s ease-in-out;
+  transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .slide-out {
   transform: translateX(-100%);
-  transition: transform 0.5s ease-in-out;
+  transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .cocoladora-cluster {
@@ -31,12 +277,12 @@ body,
   align-items: center;
   justify-content: center;
   border-radius: 9999px;
-  font-family: Boogaloo, sans-serif;
+  font-family: "Plus Jakarta Sans", sans-serif;
   font-weight: 700;
-  font-size: 14px;
+  font-size: 13px;
   color: #fcf9ea;
-  border: 3px solid #fcf9ea;
-  box-shadow: 0 2px 8px rgba(41, 36, 32, 0.4);
+  border: 2.5px solid #fcf9ea;
+  box-shadow: 0 4px 12px rgba(28, 23, 20, 0.45);
   line-height: 1;
 }
 

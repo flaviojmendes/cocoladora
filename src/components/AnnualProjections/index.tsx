@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import {
   FaChartLine,
-  FaCalendarAlt,
   FaUmbrellaBeach,
   FaCoins,
   FaHourglassHalf,
@@ -10,6 +9,7 @@ import {
 import { translate } from "../../languages/translator";
 import { AudioService } from "../../utils/audio";
 import { AchievementService } from "../../utils/achievements";
+import { SpotlightSurface } from "../MotionPrimitives";
 
 export function AnnualProjections() {
   const [dailyMinutes, setDailyMinutes] = useState<number>(20);
@@ -17,17 +17,13 @@ export function AnnualProjections() {
   const [monthlySalary, setMonthlySalary] = useState<number>(5000);
   const [currency, setCurrency] = useState<string>("BRL");
 
-  // Calculations
-  const workingWeeksPerYear = 48; // Taking holidays & standard vacation into account
+  const workingWeeksPerYear = 48;
   const totalAnnualDays = daysPerWeek * workingWeeksPerYear;
   const totalAnnualMinutes = dailyMinutes * totalAnnualDays;
   const totalAnnualHours = totalAnnualMinutes / 60;
 
-  // Assuming standard 40h/week (160h/month)
   const hourlyRate = monthlySalary / 160;
   const annualEarnings = totalAnnualHours * hourlyRate;
-
-  // Days equivalent of 8-hour workdays spent in the throne
   const equivalentWorkDays = (totalAnnualHours / 8).toFixed(1);
 
   const formatCurrency = (val: number) => {
@@ -46,177 +42,197 @@ export function AnnualProjections() {
   };
 
   return (
-    <section className="w-full max-w-5xl mx-auto px-4 my-10">
-      <div className="bg-background text-secondary rounded-2xl border-4 border-primary p-6 sm:p-8 shadow-xl">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b-2 border-primary/20 mb-6 gap-3">
-          <div className="flex items-center gap-3">
-            <FaChartLine className="text-primary text-3xl" />
+    <section className="w-full max-w-6xl mx-auto px-4 sm:px-6">
+      <div className="bezel-outer">
+        <div className="bezel-inner text-secondary p-5 sm:p-8 lg:p-10">
+          {/* Header */}
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between pb-5 border-b border-primary/15 mb-6 sm:mb-8 gap-3">
             <div>
-              <h2 className="font-primary text-3xl sm:text-4xl text-primary font-bold">
-                {translate("annualProjectionsTitle")} 📈
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-typewriter uppercase tracking-[0.2em] text-primary font-bold mb-1.5">
+                <FaChartLine />
+                <span>THRONE ROI REPORT</span>
+              </span>
+              <h2 className="font-display text-2xl sm:text-4xl text-secondary font-bold leading-tight tracking-tight">
+                {translate("annualProjectionsTitle")}
               </h2>
-              <p className="font-secondary text-sm sm:text-base text-secondary-light">
+              <p className="text-sm sm:text-base text-secondary-light mt-1 max-w-2xl">
                 {translate("annualProjectionsSubtitle")}
               </p>
             </div>
           </div>
-          <span className="font-typewriter text-xs text-primary-dark bg-background-dark py-1 px-3 rounded-full border border-primary/20 self-start sm:self-auto font-bold">
-            Throne ROI Report
-          </span>
-        </div>
 
-        {/* Inputs */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          {/* Daily Minutes Slider */}
-          <div className="bg-white p-4 rounded-xl border-2 border-primary/20 flex flex-col justify-between shadow-sm">
-            <div className="flex justify-between items-center mb-2">
-              <label className="font-secondary text-primary-dark font-bold text-base">
-                {translate("dailyThroneTime")}
+          {/* Controls */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 mb-7">
+            {/* Daily Minutes Slider */}
+            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-primary/15 flex flex-col justify-between shadow-sm">
+              <div className="flex justify-between items-baseline gap-2 mb-3">
+                <label className="text-xs sm:text-sm font-bold text-secondary">
+                  {translate("dailyThroneTime")}
+                </label>
+                <span className="font-typewriter text-lg font-bold text-primary tabular-nums shrink-0">
+                  {dailyMinutes} min
+                </span>
+              </div>
+              <input
+                type="range"
+                min="5"
+                max="90"
+                step="5"
+                value={dailyMinutes}
+                onChange={(e) =>
+                  handleSliderChange(parseInt(e.target.value, 10))
+                }
+                className="throne-slider"
+              />
+              <div className="flex justify-between text-[11px] font-medium text-secondary-light mt-2.5">
+                <span>5 min</span>
+                <span>45 min</span>
+                <span>90 min</span>
+              </div>
+            </div>
+
+            {/* Days Per Week */}
+            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-primary/15 flex flex-col justify-between shadow-sm">
+              <label className="text-xs sm:text-sm font-bold text-secondary mb-3">
+                {translate("daysWorkedPerWeek")}
               </label>
-              <span className="font-typewriter text-xl font-bold text-primary">
-                {dailyMinutes} min/dia
+              <div className="grid grid-cols-4 rounded-xl overflow-hidden border border-primary/20 bg-background-dark/50 p-1 gap-1">
+                {[3, 4, 5, 6].map((days) => (
+                  <button
+                    key={days}
+                    type="button"
+                    onClick={() => {
+                      setDaysPerWeek(days);
+                      AudioService.playPop();
+                    }}
+                    className={`min-h-[38px] text-xs sm:text-sm font-typewriter font-bold rounded-lg transition-all duration-200 ${
+                      daysPerWeek === days
+                        ? "bg-primary text-background shadow-sm"
+                        : "text-secondary hover:bg-white"
+                    }`}
+                  >
+                    {days}d
+                  </button>
+                ))}
+              </div>
+              <span className="text-[11px] font-typewriter text-secondary-light mt-2.5 tabular-nums">
+                {totalAnnualDays} dias úteis / ano
               </span>
             </div>
-            <input
-              type="range"
-              min="5"
-              max="90"
-              step="5"
-              value={dailyMinutes}
-              onChange={(e) => handleSliderChange(parseInt(e.target.value, 10))}
-              className="w-full accent-primary h-2 bg-background-dark rounded-lg cursor-pointer"
-            />
-            <div className="flex justify-between text-[11px] font-secondary text-secondary-light mt-1">
-              <span>5 min (rápido)</span>
-              <span>45 min (meditativo)</span>
-              <span>90 min (fuga)</span>
-            </div>
-          </div>
 
-          {/* Days Per Week */}
-          <div className="bg-white p-4 rounded-xl border-2 border-primary/20 flex flex-col justify-between shadow-sm">
-            <label className="font-secondary text-primary-dark font-bold text-base mb-2">
-              {translate("daysWorkedPerWeek")}
-            </label>
-            <div className="flex rounded-lg overflow-hidden border border-primary/30">
-              {[3, 4, 5, 6].map((days) => (
-                <button
-                  key={days}
-                  type="button"
-                  onClick={() => {
-                    setDaysPerWeek(days);
+            {/* Monthly Salary Input */}
+            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-primary/15 flex flex-col justify-between shadow-sm">
+              <label className="text-xs sm:text-sm font-bold text-secondary mb-3">
+                {translate("approxSalaryMonth")}
+              </label>
+              <div className="flex rounded-xl border-2 border-primary/20 focus-within:border-primary overflow-hidden bg-[#fffdf8] transition-colors">
+                <select
+                  value={currency}
+                  onChange={(e) => {
+                    setCurrency(e.target.value);
                     AudioService.playPop();
                   }}
-                  className={`flex-1 py-2 text-sm font-secondary font-bold transition-colors ${
-                    daysPerWeek === days
-                      ? "bg-primary text-background"
-                      : "bg-white text-secondary hover:bg-amber-50"
-                  }`}
+                  aria-label="Currency"
+                  className="bg-background-dark/80 font-typewriter font-bold text-primary-dark px-2.5 text-sm border-r border-primary/20 focus:outline-none cursor-pointer shrink-0"
                 >
-                  {days}d
-                </button>
-              ))}
+                  <option value="BRL">R$</option>
+                  <option value="USD">$</option>
+                  <option value="EUR">€</option>
+                </select>
+                <input
+                  type="number"
+                  min="500"
+                  step="500"
+                  value={monthlySalary}
+                  onChange={(e) =>
+                    setMonthlySalary(
+                      Math.max(1, parseInt(e.target.value, 10) || 0)
+                    )
+                  }
+                  className="min-w-0 w-full py-2 px-3 text-base font-typewriter font-semibold text-secondary bg-transparent focus:outline-none tabular-nums"
+                />
+              </div>
+              <span className="text-[11px] font-typewriter text-secondary-light mt-2.5">
+                Base 160h / mês
+              </span>
             </div>
-            <span className="text-[11px] font-secondary text-secondary-light mt-2">
-              {totalAnnualDays} dias de trabalho/ano
-            </span>
           </div>
 
-          {/* Monthly Salary Input */}
-          <div className="bg-white p-4 rounded-xl border-2 border-primary/20 flex flex-col justify-between shadow-sm">
-            <label className="font-secondary text-primary-dark font-bold text-base mb-2">
-              {translate("approxSalaryMonth")}
-            </label>
-            <div className="flex rounded-lg border border-primary/30 overflow-hidden">
-              <select
-                value={currency}
-                onChange={(e) => {
-                  setCurrency(e.target.value);
-                  AudioService.playPop();
-                }}
-                className="bg-background-dark font-secondary font-bold text-primary-dark px-2 text-sm border-r border-primary/30 focus:outline-none"
-              >
-                <option value="BRL">R$</option>
-                <option value="USD">$</option>
-                <option value="EUR">€</option>
-              </select>
-              <input
-                type="number"
-                min="500"
-                step="500"
-                value={monthlySalary}
-                onChange={(e) => setMonthlySalary(Math.max(1, parseInt(e.target.value, 10) || 0))}
-                className="w-full py-1.5 px-3 text-base font-typewriter text-secondary focus:outline-none"
-              />
-            </div>
-            <span className="text-[11px] font-secondary text-secondary-light mt-2">
-              Base de cálculo 160h/mês
-            </span>
-          </div>
-        </div>
+          {/* Asymmetrical Bento Metric Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            {/* Hero Featured Metric: Annual Cash (Espresso Dark Contrast) */}
+            <SpotlightSurface className="lg:col-span-6 rounded-2xl bg-espresso-soft text-background p-6 sm:p-7 border border-primary/30 shadow-lg flex flex-col justify-between min-w-0">
+              <div className="flex items-center justify-between gap-2 mb-4">
+                <span className="text-xs font-typewriter uppercase tracking-[0.16em] text-gold-soft font-semibold">
+                  {translate("annualTotalCash")}
+                </span>
+                <span className="w-10 h-10 rounded-2xl bg-gold/15 border border-gold/30 flex items-center justify-center text-gold-soft shrink-0">
+                  <FaCoins size={18} />
+                </span>
+              </div>
 
-        {/* 3 Major Metric Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
-          {/* Card 1: Annual Cash */}
-          <div className="bg-background-dark/90 rounded-xl p-5 border-2 border-primary/30 shadow-inner flex flex-col items-center">
-            <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary text-2xl mb-2">
-              <FaCoins />
-            </div>
-            <span className="font-secondary text-primary-dark font-semibold text-base sm:text-lg">
-              {translate("annualTotalCash")}
-            </span>
-            <div className="font-primary text-3xl sm:text-4xl text-primary font-bold my-1">
-              {formatCurrency(annualEarnings)}
-            </div>
-            <span className="text-xs font-secondary text-secondary-light">
-              Faturamento anual 100% patrocinado pelo empregador
-            </span>
-          </div>
+              <div className="font-display text-4xl sm:text-5xl text-background font-bold tracking-tight tabular-nums break-words">
+                {formatCurrency(annualEarnings)}
+              </div>
 
-          {/* Card 2: Annual Hours */}
-          <div className="bg-background-dark/90 rounded-xl p-5 border-2 border-primary/30 shadow-inner flex flex-col items-center">
-            <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary text-2xl mb-2">
-              <FaHourglassHalf />
+              <p className="text-xs sm:text-sm text-background/65 mt-3 leading-relaxed">
+                Faturamento anual 100% patrocinado pelo expediente corporativo.
+              </p>
+            </SpotlightSurface>
+
+            {/* Metric 2: Annual Hours */}
+            <div className="lg:col-span-3 rounded-2xl bg-background-dark/80 p-5 sm:p-6 border border-primary/15 flex flex-col justify-between min-w-0">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <span className="text-xs font-bold text-primary-dark">
+                  {translate("annualTotalHours")}
+                </span>
+                <span className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                  <FaHourglassHalf size={15} />
+                </span>
+              </div>
+              <div className="font-display text-3xl sm:text-4xl text-secondary font-bold tabular-nums">
+                {Math.round(totalAnnualHours)}h
+              </div>
+              <span className="text-xs text-secondary-light mt-2 leading-snug">
+                Investidas em reflexão profunda
+              </span>
             </div>
-            <span className="font-secondary text-primary-dark font-semibold text-base sm:text-lg">
-              {translate("annualTotalHours")}
-            </span>
-            <div className="font-primary text-3xl sm:text-4xl text-primary font-bold my-1">
-              {Math.round(totalAnnualHours)} horas
+
+            {/* Metric 3: Vacation Days Equivalent */}
+            <div className="lg:col-span-3 rounded-2xl bg-background-dark/80 p-5 sm:p-6 border border-primary/15 flex flex-col justify-between min-w-0">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <span className="text-xs font-bold text-primary-dark">
+                  {translate("annualVacationEquiv")}
+                </span>
+                <span className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                  <FaUmbrellaBeach size={15} />
+                </span>
+              </div>
+              <div className="font-display text-3xl sm:text-4xl text-secondary font-bold tabular-nums">
+                {equivalentWorkDays}{" "}
+                <span className="text-xl font-semibold text-primary">
+                  {translate("days")}
+                </span>
+              </div>
+              <span className="text-xs text-secondary-light mt-2 leading-snug">
+                Em dias úteis de “férias no trono”
+              </span>
             </div>
-            <span className="text-xs font-secondary text-secondary-light">
-              Tempo total investido em reflexão no trono
-            </span>
           </div>
 
-          {/* Card 3: Free Vacation Days Equivalent */}
-          <div className="bg-background-dark/90 rounded-xl p-5 border-2 border-primary/30 shadow-inner flex flex-col items-center">
-            <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary text-2xl mb-2">
-              <FaUmbrellaBeach />
+          {/* Insight Callout */}
+          <div className="mt-6 p-4 sm:p-5 rounded-2xl bg-white border border-primary/15 flex items-start gap-3.5 text-secondary">
+            <span className="w-8 h-8 rounded-full bg-gold/15 text-primary flex items-center justify-center shrink-0 mt-0.5">
+              <FaInfoCircle size={15} />
+            </span>
+            <div className="text-xs sm:text-sm leading-relaxed">
+              <strong className="text-secondary font-bold block mb-0.5">
+                {translate("didYouKnowTitle")}
+              </strong>
+              <span className="text-secondary-light">
+                {translate("didYouKnowText")}
+              </span>
             </div>
-            <span className="font-secondary text-primary-dark font-semibold text-base sm:text-lg">
-              {translate("annualVacationEquiv")}
-            </span>
-            <div className="font-primary text-3xl sm:text-4xl text-primary font-bold my-1">
-              {equivalentWorkDays} {translate("days")}
-            </div>
-            <span className="text-xs font-secondary text-secondary-light">
-              Equivale a dias úteis inteiros de "férias remuneradas"
-            </span>
-          </div>
-        </div>
-
-        {/* Fun Insight Callout */}
-        <div className="mt-6 p-4 rounded-xl bg-amber-50 border-2 border-primary/20 flex items-start gap-3 text-secondary">
-          <FaInfoCircle className="text-primary text-xl shrink-0 mt-0.5" />
-          <div className="text-sm font-secondary">
-            <strong className="text-primary-dark font-bold text-base block mb-0.5">
-              {translate("didYouKnowTitle")}
-            </strong>
-            <span>
-              {translate("didYouKnowText")}
-            </span>
           </div>
         </div>
       </div>
