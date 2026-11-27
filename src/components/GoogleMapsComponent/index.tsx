@@ -350,11 +350,11 @@ export function GoogleMapComponent({
       {[1, 2, 3, 4, 5].map((i) => (
         <FaToiletPaper
           key={i}
-          size={16}
-          className={i <= score ? "text-tile-teal" : "text-ink/20"}
+          size={15}
+          className={i <= score ? "text-primary" : "text-grout"}
         />
       ))}
-      <span className="font-typewriter text-sm text-ink font-bold ml-1 tabular-nums">
+      <span className="font-typewriter text-sm text-ink font-semibold ml-1 tabular-nums">
         {score}/5
       </span>
     </div>
@@ -364,10 +364,10 @@ export function GoogleMapComponent({
 
   return (
     <section className="w-full max-w-5xl mx-auto px-4 sm:px-6">
-      <WallPlaque className="text-ink p-5 sm:p-8">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between pb-4 border-b border-ink/15 mb-5 gap-4">
+      <WallPlaque className="text-ink p-6 sm:p-8">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between pb-5 border-b border-grout mb-5 gap-4">
           <div>
-            <h2 className="font-display text-2xl sm:text-3xl text-ink font-bold leading-tight">
+            <h2 className="font-display text-2xl sm:text-3xl text-ink font-semibold leading-tight tracking-tight">
               {translate("exploreMapTitle")}
             </h2>
             <p className="text-sm text-secondary-light mt-1">
@@ -385,24 +385,24 @@ export function GoogleMapComponent({
                   calculated: !prev.calculated,
                 }));
               }}
-              className={`flex-1 sm:flex-initial min-h-[40px] inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-colors ${
+              className={`flex-1 sm:flex-initial h-10 inline-flex items-center justify-center gap-2 px-3.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
                 displayMarkers.calculated
-                  ? "bg-tile-teal text-background border-2 border-tile-teal-dark"
-                  : "chrome-btn text-ink/75"
+                  ? "bg-primary text-white border border-primary-dark shadow-sm"
+                  : "tile-btn text-secondary-light"
               }`}
             >
               {displayMarkers.calculated ? (
-                <FaCheckSquare size={13} className="shrink-0" />
+                <FaCheckSquare size={12} className="shrink-0" />
               ) : (
-                <FaRegSquare size={13} className="shrink-0" />
+                <FaRegSquare size={12} className="shrink-0" />
               )}
               <img
                 src="/caco.webp"
                 alt="Pausas"
-                className="w-5 h-5 object-contain shrink-0"
+                className="w-4 h-4 object-contain shrink-0"
               />
               <span className="truncate">{translate("calculatedSessions")}</span>
-              <span className="font-typewriter text-[11px] opacity-85 tabular-nums shrink-0">
+              <span className="font-typewriter text-[11px] opacity-80 tabular-nums shrink-0">
                 {locations.length}
               </span>
             </button>
@@ -416,24 +416,24 @@ export function GoogleMapComponent({
                   rated: !prev.rated,
                 }));
               }}
-              className={`flex-1 sm:flex-initial min-h-[40px] inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-colors ${
+              className={`flex-1 sm:flex-initial h-10 inline-flex items-center justify-center gap-2 px-3.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
                 displayMarkers.rated
-                  ? "bg-tile-teal text-background border-2 border-tile-teal-dark"
-                  : "chrome-btn text-ink/75"
+                  ? "bg-primary text-white border border-primary-dark shadow-sm"
+                  : "tile-btn text-secondary-light"
               }`}
             >
               {displayMarkers.rated ? (
-                <FaCheckSquare size={13} className="shrink-0" />
+                <FaCheckSquare size={12} className="shrink-0" />
               ) : (
-                <FaRegSquare size={13} className="shrink-0" />
+                <FaRegSquare size={12} className="shrink-0" />
               )}
               <img
                 src="/sam.webp"
                 alt="Avaliados"
-                className="w-5 h-5 object-contain shrink-0"
+                className="w-4 h-4 object-contain shrink-0"
               />
               <span className="truncate">{translate("ratedBathrooms")}</span>
-              <span className="font-typewriter text-[11px] opacity-85 tabular-nums shrink-0">
+              <span className="font-typewriter text-[11px] opacity-80 tabular-nums shrink-0">
                 {placesList.length}
               </span>
             </button>
@@ -454,9 +454,9 @@ export function GoogleMapComponent({
           />
 
           {searchedPlace && (
-            <div className="mt-2 py-2 px-3 bg-paper rounded-lg border border-ink/25 flex items-center justify-between gap-2 text-xs sm:text-sm text-ink">
+            <div className="mt-2 py-2 px-3.5 bg-wall rounded-xl border border-grout flex items-center justify-between gap-2 text-xs sm:text-sm text-ink">
               <span className="flex items-center gap-1.5 min-w-0">
-                <FaMapMarkerAlt className="text-tile-teal shrink-0" />
+                <FaMapMarkerAlt className="text-primary shrink-0" />
                 <strong className="truncate">{searchedPlace.name}</strong>
                 <span className="hidden sm:inline text-secondary-light truncate">
                   — {searchedPlace.fullAddress}
@@ -469,7 +469,7 @@ export function GoogleMapComponent({
                   setSearchedPlace(null);
                   setSearchQuery("");
                 }}
-                className="text-tile-teal font-bold underline text-xs shrink-0"
+                className="text-primary font-semibold underline text-xs shrink-0"
               >
                 Limpar
               </button>
@@ -477,7 +477,7 @@ export function GoogleMapComponent({
           )}
         </div>
 
-        <div className="h-[360px] sm:h-[460px] lg:h-[500px] w-full rounded-lg overflow-hidden border-2 border-[#353735] relative shadow-inner">
+        <div className="h-[360px] sm:h-[460px] lg:h-[500px] w-full rounded-xl overflow-hidden border border-grout relative">
           <MapContainer
             style={mapFillStyle}
             center={center}
@@ -501,7 +501,7 @@ export function GoogleMapComponent({
               >
                 <Popup>
                   <div className="p-1">
-                    <strong className="text-ink block text-sm font-bold">
+                    <strong className="text-ink block text-sm font-semibold">
                       {searchedPlace.name}
                     </strong>
                     <span className="text-xs text-secondary-light block mt-0.5">
@@ -524,8 +524,8 @@ export function GoogleMapComponent({
         </div>
 
         {(placesList.length > 0 || locations.length > 0) && (
-          <p className="mt-3 flex items-center justify-center gap-2 text-center text-xs sm:text-sm text-secondary-light">
-            <FaSearchPlus className="text-tile-teal shrink-0" />
+          <p className="mt-3.5 flex items-center justify-center gap-2 text-center text-xs sm:text-sm text-secondary-light">
+            <FaSearchPlus className="text-primary shrink-0" />
             <span>{translate("mapZoomHint")}</span>
           </p>
         )}
@@ -559,18 +559,18 @@ export function GoogleMapComponent({
                   setClickedLocation(item);
                   setClusterSiblings(null);
                 }}
-                className="text-left bg-paper p-3 rounded-lg border border-ink/20 hover:border-tile-teal text-ink transition-colors flex items-center justify-between gap-2"
+                className="text-left bg-wall p-3 rounded-xl border border-grout hover:border-primary text-ink transition-colors flex items-center justify-between gap-2"
               >
                 {isPlace(item) ? (
-                  <span className="font-bold truncate">
+                  <span className="font-semibold truncate">
                     {item.name || "Banheiro"}
                   </span>
                 ) : (
                   <>
-                    <span className="font-bold truncate">
+                    <span className="font-semibold truncate">
                       {item.city || "Sessão"}
                     </span>
-                    <span className="font-typewriter text-sm font-bold text-tile-teal shrink-0 tabular-nums">
+                    <span className="font-typewriter text-sm font-semibold text-primary shrink-0 tabular-nums">
                       {item.totalearned}
                     </span>
                   </>
@@ -582,21 +582,21 @@ export function GoogleMapComponent({
 
         {!clusterSiblings && clickedLocation && isPlace(clickedLocation) && (
           <div className="flex flex-col gap-5">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-paper p-4 rounded-lg border border-ink/20">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-wall p-4 rounded-xl border border-grout">
               <div className="flex flex-col items-center text-center p-2">
-                <span className="text-xs font-bold uppercase text-secondary-light">
+                <span className="text-xs font-semibold uppercase text-secondary-light">
                   {translate("cleaness")}
                 </span>
                 {renderRatingBar(clickedLocation.cleanRating)}
               </div>
-              <div className="flex flex-col items-center text-center p-2 border-y sm:border-y-0 sm:border-x border-ink/15">
-                <span className="text-xs font-bold uppercase text-secondary-light">
+              <div className="flex flex-col items-center text-center p-2 border-y sm:border-y-0 sm:border-x border-grout">
+                <span className="text-xs font-semibold uppercase text-secondary-light">
                   {translate("facilities")}
                 </span>
                 {renderRatingBar(clickedLocation.facilitiesRating)}
               </div>
               <div className="flex flex-col items-center text-center p-2">
-                <span className="text-xs font-bold uppercase text-secondary-light">
+                <span className="text-xs font-semibold uppercase text-secondary-light">
                   {translate("privacy")}
                 </span>
                 {renderRatingBar(clickedLocation.privacyRating)}
@@ -604,7 +604,7 @@ export function GoogleMapComponent({
             </div>
 
             <div>
-              <h4 className="font-display text-lg text-ink font-bold mb-2">
+              <h4 className="font-display text-lg text-ink font-semibold mb-2">
                 {translate("commentsLabel")}
               </h4>
               <div className="flex flex-col gap-2 max-h-48 overflow-y-auto">
@@ -613,16 +613,16 @@ export function GoogleMapComponent({
                   clickedLocation.notes.map((note, i) => (
                     <div
                       key={i}
-                      className="bg-paper p-3 rounded-lg border border-ink/20 text-sm text-ink"
+                      className="bg-wall p-3.5 rounded-xl border border-grout text-sm text-ink"
                     >
-                      <span className="text-tile-teal font-bold mr-2">
+                      <span className="text-primary font-semibold mr-2">
                         {translate("anonymous")}
                       </span>
                       “{note}”
                     </div>
                   ))
                 ) : typeof clickedLocation.notes === "string" ? (
-                  <div className="bg-paper p-3 rounded-lg border border-ink/20 text-sm text-ink">
+                  <div className="bg-wall p-3.5 rounded-xl border border-grout text-sm text-ink">
                     “{clickedLocation.notes}”
                   </div>
                 ) : (
@@ -642,29 +642,29 @@ export function GoogleMapComponent({
               alt="Pausa"
               className="w-14 h-14 mx-auto object-contain"
             />
-            <div className="bg-paper p-4 rounded-lg border border-ink/20">
-              <span className="text-xs font-bold uppercase text-secondary-light block">
+            <div className="bg-wall p-4 rounded-xl border border-grout">
+              <span className="text-xs font-semibold uppercase text-secondary-light block">
                 {translate("totalEarned")}
               </span>
-              <span className="font-display text-3xl sm:text-4xl text-tile-teal font-bold tabular-nums">
+              <span className="font-display text-3xl sm:text-4xl text-terracotta font-semibold tabular-nums">
                 {clickedLocation.totalearned}
               </span>
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-ink font-typewriter text-sm">
-              <div className="bg-paper p-3 rounded-lg border border-ink/20">
+              <div className="bg-wall p-3 rounded-xl border border-grout">
                 <span className="text-[11px] text-secondary-light block">
                   {translate("start")}
                 </span>
-                <span className="font-bold text-ink tabular-nums">
+                <span className="font-semibold text-ink tabular-nums">
                   {clickedLocation.timestarted || "-"}
                 </span>
               </div>
-              <div className="bg-paper p-3 rounded-lg border border-ink/20">
+              <div className="bg-wall p-3 rounded-xl border border-grout">
                 <span className="text-[11px] text-secondary-light block">
                   {translate("end")}
                 </span>
-                <span className="font-bold text-ink tabular-nums">
+                <span className="font-semibold text-ink tabular-nums">
                   {clickedLocation.timeended || "-"}
                 </span>
               </div>

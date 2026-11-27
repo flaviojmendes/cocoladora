@@ -87,10 +87,9 @@ export function Cocometer({ locations, title }: CocometerProps) {
 
   return (
     <section className="w-full max-w-5xl mx-auto px-4 sm:px-6">
-      {/* Bolted Stainless Steel Counter Plaque */}
-      <WallPlaque className="bg-gradient-to-b from-[#ebe8df] to-[#dad6cb] text-ink p-5 sm:p-8">
+      <WallPlaque className="text-ink p-6 sm:p-8">
         <div className="text-center mb-6">
-          <h2 className="font-display text-3xl sm:text-4xl text-ink font-bold">
+          <h2 className="font-display text-2xl sm:text-3xl text-ink font-semibold tracking-tight">
             {title}
           </h2>
           <p className="text-sm text-secondary-light mt-1">
@@ -102,13 +101,13 @@ export function Cocometer({ locations, title }: CocometerProps) {
           {chambers.map((item) => (
             <div
               key={item.code}
-              className="rounded-lg bg-background border-2 border-[#494945] shadow-inner p-4 sm:p-5 flex flex-col items-center justify-center text-center min-w-0 overflow-hidden"
+              className="rounded-xl bg-wall border border-grout p-5 flex flex-col items-center justify-center text-center min-w-0 overflow-hidden"
             >
-              <span className="text-[11px] font-typewriter uppercase tracking-wider text-secondary-light font-bold">
+              <span className="text-[11px] font-typewriter uppercase tracking-wider text-secondary-light font-semibold">
                 {item.label} ({item.code})
               </span>
-              <div className="cocometer-odometer font-typewriter text-2xl sm:text-3xl font-bold text-ink mt-2.5 flex items-center justify-center gap-1.5 max-w-full overflow-hidden">
-                <span className="text-tile-teal text-xl shrink-0">
+              <div className="cocometer-odometer font-typewriter text-2xl sm:text-3xl font-semibold text-ink mt-2.5 flex items-center justify-center gap-1.5 max-w-full overflow-hidden">
+                <span className="text-primary text-xl shrink-0">
                   {item.symbol}
                 </span>
                 <Odometer value={item.value} format="(.ddd),dd" />
@@ -117,8 +116,8 @@ export function Cocometer({ locations, title }: CocometerProps) {
           ))}
         </div>
 
-        <div className="mt-5 pt-4 border-t border-ink/15 flex items-center justify-center gap-2 text-secondary-light text-xs sm:text-sm font-semibold">
-          <FaHistory className="text-tile-teal shrink-0" />
+        <div className="mt-6 pt-4 border-t border-grout flex items-center justify-center gap-2 text-secondary-light text-xs sm:text-sm font-medium">
+          <FaHistory className="text-primary shrink-0" />
           <span className="tabular-nums">
             {locations.length.toLocaleString("pt-BR")} pausas remuneradas
             contabilizadas globalmente

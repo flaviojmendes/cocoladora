@@ -36,7 +36,7 @@ export function Modal({
   return (
     <div className="fixed inset-0 flex items-center justify-center z-[9999] p-3 sm:p-6 overflow-y-auto">
       <div
-        className="fixed inset-0 bg-ink/60 backdrop-blur-[2px]"
+        className="fixed inset-0 bg-ink/50 backdrop-blur-[2px]"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -46,10 +46,10 @@ export function Modal({
         aria-modal="true"
         className={`relative w-full ${maxWidth} animate-fade-in my-auto`}
       >
-        <WallPlaque className="text-ink p-5 sm:p-7 max-h-[88dvh] overflow-y-auto">
-          <div className="flex items-start justify-between gap-3 pb-3.5 border-b border-ink/15 mb-5">
+        <WallPlaque className="text-ink p-6 sm:p-7 max-h-[88dvh] overflow-y-auto">
+          <div className="flex items-start justify-between gap-3 pb-4 border-b border-grout mb-5">
             {title ? (
-              <h3 className="font-display text-xl sm:text-2xl text-ink font-bold leading-snug">
+              <h3 className="font-display text-xl sm:text-2xl text-ink font-semibold leading-snug tracking-tight">
                 {title}
               </h3>
             ) : (
@@ -59,9 +59,9 @@ export function Modal({
               type="button"
               onClick={onClose}
               aria-label="Close modal"
-              className="chrome-btn w-9 h-9 rounded-lg text-ink flex items-center justify-center shrink-0"
+              className="tile-btn w-9 h-9 rounded-lg text-ink flex items-center justify-center shrink-0"
             >
-              <FaTimes size={14} />
+              <FaTimes size={13} />
             </button>
           </div>
           {children}

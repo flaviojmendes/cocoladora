@@ -167,7 +167,7 @@ export function PlaceAutocomplete({
           placeholder={placeholder || translate("searchPlace")}
           className={
             inputClassName ||
-            "w-full py-2.5 pl-9 pr-8 rounded-xl border-2 border-ink focus:ring-2 focus:ring-gold text-sm sm:text-base text-ink bg-white focus:outline-none transition-all placeholder:text-secondary-light/60"
+            "w-full h-12 pl-9 pr-8 rounded-xl border border-[#CFC8B9] focus:border-primary focus:ring-2 focus:ring-primary/15 text-sm text-ink bg-white focus:outline-none transition-all placeholder:text-secondary-light/60"
           }
         />
 
@@ -196,7 +196,7 @@ export function PlaceAutocomplete({
 
       {/* Autocomplete Suggestions Dropdown */}
       {isOpen && (
-        <div className="absolute left-0 right-0 top-full mt-1.5 bg-background border-2 border-primary rounded-xl shadow-2xl z-50 overflow-hidden divide-y divide-primary/20 animate-fade-in">
+        <div className="absolute left-0 right-0 top-full mt-1.5 bg-white border border-grout rounded-xl shadow-xl z-50 overflow-hidden divide-y divide-grout animate-fade-in">
           {suggestions.length > 0 ? (
             <ul className="max-h-72 overflow-y-auto" role="listbox">
               {suggestions.map((item, idx) => (

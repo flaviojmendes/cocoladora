@@ -153,12 +153,10 @@ export function RatePlace({
   ) => {
     const activeScore = hover || current;
     return (
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3.5 bg-paper rounded-lg border border-ink/25">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3 bg-wall rounded-xl border border-grout">
         <div>
-          <span className="text-sm sm:text-base font-bold text-ink block">
-            {label}
-          </span>
-          <span className="text-xs font-semibold text-tile-teal">
+          <span className="text-sm font-semibold text-ink block">{label}</span>
+          <span className="text-xs font-medium text-primary">
             {getRatingLabel(activeScore)}
           </span>
         </div>
@@ -179,15 +177,15 @@ export function RatePlace({
                 className="w-10 h-10 rounded-lg flex items-center justify-center transition-transform hover:scale-110 active:scale-95"
               >
                 <FaToiletPaper
-                  size={20}
+                  size={19}
                   className={
-                    activeScore >= star ? "text-tile-teal" : "text-ink/20"
+                    activeScore >= star ? "text-primary" : "text-grout"
                   }
                 />
               </button>
             ))}
           </div>
-          <span className="font-typewriter text-sm font-bold text-ink ml-2 w-8 text-right tabular-nums">
+          <span className="font-typewriter text-sm font-semibold text-ink ml-2 w-8 text-right tabular-nums">
             {activeScore}/5
           </span>
         </div>
@@ -197,21 +195,21 @@ export function RatePlace({
 
   return (
     <div className="w-full animate-fade-in">
-      <WallPlaque className="text-ink p-5 sm:p-8">
+      <WallPlaque className="text-ink p-6 sm:p-8">
         {isSuccess ? (
           <div className="py-12 flex flex-col items-center justify-center text-center animate-fade-in">
-            <FaCheckCircle className="text-vacant text-5xl mb-3" />
-            <h3 className="font-display text-2xl sm:text-3xl text-ink font-bold mb-1.5">
+            <FaCheckCircle className="text-primary text-5xl mb-3" />
+            <h3 className="font-display text-2xl sm:text-3xl text-ink font-semibold mb-1.5">
               {translate("ratingSuccess")}
             </h3>
-            <p className="text-sm sm:text-base text-secondary-light max-w-md">
+            <p className="text-sm text-secondary-light max-w-md">
               Seu banheiro já está visível no mapa da comunidade.
             </p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             <p className="text-sm text-secondary-light">
-              Ficha de vistoria pública: avalie limpeza, instalações e privacidade para o guia comunitário.
+              Avalie limpeza, instalações e privacidade para ajudar a comunidade no mapa abaixo.
             </p>
 
             <div className="flex flex-wrap gap-1.5">
@@ -230,7 +228,7 @@ export function RatePlace({
                     AudioService.playPop();
                     setPlaceName(item);
                   }}
-                  className="chrome-btn text-xs font-bold text-ink px-3 py-1.5 rounded-md"
+                  className="tile-btn text-xs font-semibold text-ink px-3 py-1.5 rounded-lg"
                 >
                   + {item}
                 </button>
@@ -239,7 +237,7 @@ export function RatePlace({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-bold text-ink mb-1.5">
+                <label className="block text-sm font-semibold text-ink mb-1.5">
                   Nome do Local *
                 </label>
                 <PlaceAutocomplete
@@ -257,7 +255,7 @@ export function RatePlace({
               </div>
 
               <div>
-                <label className="block text-sm font-bold text-ink mb-1.5">
+                <label className="block text-sm font-semibold text-ink mb-1.5">
                   Cidade ou Bairro
                 </label>
                 <div className="flex gap-2">
@@ -266,7 +264,7 @@ export function RatePlace({
                     value={placeCity}
                     onChange={(e) => setPlaceCity(e.target.value)}
                     placeholder={translate("cityPlaceholder")}
-                    className="min-w-0 w-full py-2.5 px-3.5 rounded-lg border-2 border-[#353735] text-sm sm:text-base text-ink bg-white focus:outline-none focus:ring-2 focus:ring-tile-teal"
+                    className="min-w-0 w-full h-12 px-3.5 rounded-xl border border-[#CFC8B9] text-sm text-ink bg-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all"
                   />
                   <button
                     type="button"
@@ -274,7 +272,7 @@ export function RatePlace({
                     disabled={isLocating}
                     title="Usar minha localização atual (GPS)"
                     aria-label="Usar minha localização atual"
-                    className="chrome-btn w-12 rounded-lg text-ink flex items-center justify-center shrink-0"
+                    className="tile-btn w-12 h-12 rounded-xl text-ink flex items-center justify-center shrink-0"
                   >
                     <FaMapMarkerAlt
                       className={isLocating ? "animate-bounce" : ""}
@@ -285,9 +283,9 @@ export function RatePlace({
             </div>
 
             {selectedPlaceInfo && (
-              <div className="bg-emerald-50 border border-vacant/40 rounded-lg py-2 px-3 text-xs sm:text-sm text-ink flex items-center gap-2 min-w-0">
-                <FaCheck className="text-vacant shrink-0" />
-                <span className="font-bold shrink-0">
+              <div className="bg-emerald-50/70 border border-primary/25 rounded-xl py-2.5 px-3.5 text-xs sm:text-sm text-ink flex items-center gap-2 min-w-0">
+                <FaCheck className="text-primary shrink-0" />
+                <span className="font-semibold shrink-0">
                   {translate("selectedLocationBadge")}:
                 </span>
                 <span className="truncate">{selectedPlaceInfo}</span>
@@ -319,7 +317,7 @@ export function RatePlace({
             </div>
 
             <div>
-              <label className="block text-sm font-bold text-ink mb-1.5">
+              <label className="block text-sm font-semibold text-ink mb-1.5">
                 {translate("commentsLabel")}
               </label>
               <textarea
@@ -328,21 +326,21 @@ export function RatePlace({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder={translate("comments")}
-                className="w-full p-3.5 rounded-lg border-2 border-[#353735] text-sm sm:text-base text-ink bg-white focus:outline-none focus:ring-2 focus:ring-tile-teal resize-none"
+                className="w-full p-3.5 rounded-xl border border-[#CFC8B9] text-sm text-ink bg-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all resize-none"
               />
             </div>
 
             {errorMessage && (
-              <div className="bg-red-50 text-occupied px-4 py-2.5 rounded-lg border border-occupied text-sm font-semibold">
+              <div className="bg-red-50 text-occupied px-4 py-2.5 rounded-xl border border-occupied/30 text-sm font-medium">
                 {errorMessage}
               </div>
             )}
 
             <button
               type="submit"
-              className="hydra-btn w-full py-3.5 px-6 rounded-xl font-display text-xl font-bold text-background flex items-center justify-center gap-2.5"
+              className="enamel-btn w-full h-12 px-6 rounded-xl text-sm sm:text-base font-semibold flex items-center justify-center gap-2.5"
             >
-              <FaPoop className="text-gold-soft" />
+              <FaPoop className="text-brass-light" />
               <span>{translate("rate")}</span>
             </button>
           </form>
