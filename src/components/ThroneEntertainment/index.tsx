@@ -398,7 +398,9 @@ export function ThroneEntertainment() {
               </span>
             </span>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-paper border-2 border-ink text-ink tabular-nums">
-              <span>30s {bests.reflex}</span>
+              <span>
+                {translate("arcadeReflexShort")} {bests.reflex}
+              </span>
             </span>
           </div>
         </div>
