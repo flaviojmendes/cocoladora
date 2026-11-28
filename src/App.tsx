@@ -29,7 +29,11 @@ import {
   ScrollProgressBar,
 } from "./components/MotionPrimitives";
 import { LiveTimerHudState } from "./components/Calculator";
-import { ThreeBadge } from "./components/ThreeBadge";
+import {
+  JourneyChapter,
+  ScrollJourneyRail,
+  ScrollJourneyScene,
+} from "./components/ScrollJourney";
 
 function App() {
   const [locations, setLocations] = useState<Location[]>([]);
@@ -132,6 +136,14 @@ function App() {
     { href: "#cocometer", label: translate("navCocometer") },
   ];
 
+  const journeyChapters: JourneyChapter[] = [
+    { id: "workspace", num: "01", label: translate("navCalculator") },
+    { id: "arcade", num: "02", label: translate("navArcade") },
+    { id: "projections", num: "03", label: translate("navProjections") },
+    { id: "map", num: "04", label: translate("navMap") },
+    { id: "cocometer", num: "05", label: translate("navCocometer") },
+  ];
+
   const placesCount = Object.keys(places || {}).length;
   const isOccupied = Boolean(liveHud?.running || manualLock);
 
@@ -139,6 +151,7 @@ function App() {
     <div className="relative bg-paper riso-dots min-h-[100dvh] w-full flex flex-col text-ink font-body overflow-x-clip">
       <div className="paper-grain" aria-hidden="true" />
       <ScrollProgressBar />
+      <ScrollJourneyRail chapters={journeyChapters} />
 
       {/* Crisp Neo-Brutalist Editorial Top Utility Bar */}
       <header className="sticky top-0 z-40 w-full bg-paper/95 backdrop-blur-sm border-b-2 border-ink">
@@ -337,18 +350,15 @@ function App() {
         </div>
       </div>
 
-      {/* Editorial Headline Strip + Interactive WebGL 3D Coin Medallion */}
+      {/* Compact Editorial Headline Strip */}
       <section
         id="top"
         className="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-4 sm:pt-7 sm:pb-5"
       >
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 sm:gap-6">
-          <div className="flex items-center gap-3 min-w-0">
-            <ThreeBadge />
-            <h1 className="font-display text-3xl sm:text-[2.6rem] font-bold text-ink leading-[1.05] tracking-[-0.025em] text-balance">
-              {translate("subtitle")}
-            </h1>
-          </div>
+          <h1 className="font-display text-3xl sm:text-[2.6rem] font-bold text-ink leading-[1.05] tracking-[-0.025em] text-balance">
+            {translate("subtitle")}
+          </h1>
 
           <div className="flex items-center gap-3 text-xs font-typewriter text-secondary-light shrink-0 pb-0.5">
             <span>
@@ -384,53 +394,19 @@ function App() {
           />
         </section>
 
-        {/* Dual Counter-Scrolling Kinetic Neo-Brutalist Marquee Band */}
-        <div
-          aria-hidden="true"
-          className="w-full border-y-2 border-ink overflow-hidden select-none"
-        >
-          <div className="bg-ink text-paper py-2.5 border-b border-paper/15">
-            <div className="editorial-marquee font-typewriter text-xs font-bold uppercase tracking-[0.18em]">
-              {Array.from({ length: 2 }).map((_, loopIdx) => (
-                <div key={loopIdx} className="flex items-center gap-8 pr-8">
-                  <span>
-                    ★ {locations.length.toLocaleString("pt-BR")} PAUSAS REMUNERADAS
-                  </span>
-                  <span className="text-gold">★ FLAPPY CACO</span>
-                  <span>★ FUGA DO CHEFE</span>
-                  <span className="text-gold">★ CAÇA-LUCRO 30S</span>
-                  <span>★ {placesCount} BANHEIROS AVALIADOS</span>
-                  <span className="text-gold">★ COFRE 3D WEBGL</span>
-                </div>
-              ))}
-            </div>
-          </div>
+        {/* NASA-Prospect-Style Scrubbed Illustrated Bridge #1: Calculator -> Arcade */}
+        <ScrollJourneyScene
+          variant="flight"
+          sessionsCount={locations.length}
+          placesCount={placesCount}
+        />
 
-          <div className="bg-gold text-ink py-1.5">
-            <div className="editorial-marquee-reverse font-typewriter text-[11px] font-bold uppercase tracking-[0.2em]">
-              {Array.from({ length: 2 }).map((_, loopIdx) => (
-                <div key={loopIdx} className="flex items-center gap-10 pr-10">
-                  <span>JOGUE ENQUANTO O SALÁRIO PINGA</span>
-                  <span>✦</span>
-                  <span>GIRE O COCÔMETRO EM 3D</span>
-                  <span>✦</span>
-                  <span>EMITA SEU RECIBO OFICIAL</span>
-                  <span>✦</span>
-                  <span>PRODUTIVIDADE EM PRIMEIRO LUGAR</span>
-                  <span>✦</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Dynamic Multi-Layer Parallax Sections */}
+        {/* Chapter 2 & 3 with Left-Margin Parallax Stamps (Right margin reserved for ScrollJourneyRail) */}
         <div className="relative space-y-14 sm:space-y-20 py-12 sm:py-16">
-          {/* Desktop Scroll-Rotating Neo-Brutalist Parallax Stamps */}
           <ParallaxLayer
-            speed={0.22}
-            rotateSpeed={14}
-            className="hidden 2xl:block pointer-events-none absolute top-20 right-7"
+            speed={-0.18}
+            rotateSpeed={-12}
+            className="hidden 2xl:block pointer-events-none absolute top-28 left-6"
           >
             <div className="w-24 h-24 rounded-full border-2 border-ink bg-gold flex flex-col items-center justify-center shadow-[4px_4px_0_#1E1814] text-center">
               <img src="/caco.webp" alt="" className="w-11 h-11 object-contain" />
@@ -441,32 +417,12 @@ function App() {
           </ParallaxLayer>
 
           <ParallaxLayer
-            speed={-0.18}
-            rotateSpeed={-12}
-            className="hidden 2xl:block pointer-events-none absolute top-[34%] left-7"
+            speed={0.16}
+            rotateSpeed={10}
+            className="hidden 2xl:block pointer-events-none absolute bottom-20 left-6"
           >
             <div className="px-3.5 py-2.5 rounded-xl border-2 border-ink bg-background shadow-[4px_4px_0_#1E1814] font-typewriter text-xs font-bold text-ink">
               💸 ROI ANUAL
-            </div>
-          </ParallaxLayer>
-
-          <ParallaxLayer
-            speed={0.16}
-            rotateSpeed={10}
-            className="hidden 2xl:block pointer-events-none absolute top-[62%] right-8"
-          >
-            <div className="w-20 h-20 rounded-2xl border-2 border-ink bg-background flex items-center justify-center shadow-[4px_4px_0_#1E1814]">
-              <img src="/sam.webp" alt="" className="w-12 h-12 object-contain" />
-            </div>
-          </ParallaxLayer>
-
-          <ParallaxLayer
-            speed={-0.2}
-            rotateSpeed={-15}
-            className="hidden 2xl:block pointer-events-none absolute bottom-24 left-8"
-          >
-            <div className="px-3.5 py-2 rounded-full border-2 border-ink bg-primary text-background shadow-[4px_4px_0_#1E1814] font-typewriter text-xs font-bold">
-              ★ 3D WEBGL ★
             </div>
           </ParallaxLayer>
 
@@ -483,6 +439,36 @@ function App() {
               <AnnualProjections />
             </Reveal>
           </div>
+        </div>
+
+        {/* NASA-Prospect-Style Scrubbed Illustrated Bridge #2: Almanac -> Map & Treasure */}
+        <ScrollJourneyScene
+          variant="expedition"
+          sessionsCount={locations.length}
+          placesCount={placesCount}
+        />
+
+        {/* Chapter 4 & 5 */}
+        <div className="relative space-y-14 sm:space-y-20 py-12 sm:py-16">
+          <ParallaxLayer
+            speed={-0.16}
+            rotateSpeed={-10}
+            className="hidden 2xl:block pointer-events-none absolute top-24 left-6"
+          >
+            <div className="w-20 h-20 rounded-2xl border-2 border-ink bg-background flex items-center justify-center shadow-[4px_4px_0_#1E1814]">
+              <img src="/sam.webp" alt="" className="w-12 h-12 object-contain" />
+            </div>
+          </ParallaxLayer>
+
+          <ParallaxLayer
+            speed={0.18}
+            rotateSpeed={12}
+            className="hidden 2xl:block pointer-events-none absolute bottom-24 left-6"
+          >
+            <div className="px-3.5 py-2 rounded-full border-2 border-ink bg-primary text-background shadow-[4px_4px_0_#1E1814] font-typewriter text-xs font-bold">
+              ★ TESOURO GLOBAL ★
+            </div>
+          </ParallaxLayer>
 
           {/* 4. Interactive Restroom Map */}
           <div id="map" className="scroll-mt-20">
@@ -491,7 +477,7 @@ function App() {
             </Reveal>
           </div>
 
-          {/* 5. Global 3D WebGL Cocometer */}
+          {/* 5. Global Cocometer with Illustrated Parallax Diorama */}
           <div id="cocometer" className="scroll-mt-20">
             <Reveal>
               <Cocometer title={translate("cocometer")} locations={locations} />
