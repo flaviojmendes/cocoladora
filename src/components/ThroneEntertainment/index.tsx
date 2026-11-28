@@ -10,7 +10,7 @@ import {
   FaUserSecret,
   FaTrophy,
 } from "react-icons/fa";
-import { translate } from "../../languages/translator";
+import { getCurrentLanguage, translate } from "../../languages/translator";
 import { AudioService } from "../../utils/audio";
 import { AchievementService } from "../../utils/achievements";
 import { FlappyCacoGame } from "../ThroneArcade/FlappyCacoGame";
@@ -61,65 +61,127 @@ export function ThroneEntertainment() {
     setMetersUnrolled(0);
   };
 
-  const shampooBottles = [
-    {
-      name: "Bio-Elixir Ultra Complex 9000",
-      type: "Shampoo Revitalizante com Extrato de Lágrimas de Chefe",
-      instructions:
-        "Modo de usar: Aplique nos cabelos molhados, massageie pensando na sua demissão e enxágue com água morna. Repita se o dia foi difícil.",
-      ingredients: [
-        "Aqua (Água)",
-        "Sodium Laureth Sulfate",
-        "Cocamidopropyl Betaine",
-        "Glycerin",
-        "Extrato de Café Forte",
-        "Disodium EDTA",
-        "Metilcloroisotiazolinona",
-        "Pura Ansiedade Corporativa (0.05%)",
-        "Parfum (Fragrância de Sexta-feira)",
-        "Ácido Cítrico",
-      ],
-      warning:
-        "Atenção: Não ingerir no expediente. Se os olhos arderem, continue lendo este rótulo.",
-    },
-    {
-      name: "Dermo-Therapy Zero Stress & Glow",
-      type: "Condicionador Reconstrutor de Fibras e Prazos Perdidos",
-      instructions:
-        "Modo de usar: Deixe agir por 3 minutos enquanto rola o feed do Instagram sem culpa.",
-      ingredients: [
-        "Aqua",
-        "Cetearyl Alcohol",
-        "Dimethicone",
-        "Behentrimonium Chloride",
-        "Extrato de Silêncio Absoluto",
-        "Óleo de Argan e Boletos Pagos",
-        "Polyquaternium-10",
-        "Panthenol",
-        "Phenoxyethanol",
-      ],
-      warning:
-        "Em caso de contato com reuniões de alinhamento, lave imediatamente.",
-    },
-    {
-      name: "Sabonete Líquido Lavanda & Paz Mental",
-      type: "Gel de Banho Hidratante com Microesferas de Sabedoria",
-      instructions:
-        "Aplique uma pequena quantidade nas mãos e crie uma espuma densa antes de voltar para o computador.",
-      ingredients: [
-        "Aqua",
-        "Sodium Lauroyl Sarcosinate",
-        "Aloe Barbadensis Leaf Juice",
-        "Extrato de Lavanda Silvestre",
-        "Tocopheryl Acetate (Vitamina E)",
-        "Zinco Piritiona",
-        "Esperança de Bônus Anual (Traços)",
-        "Linalool",
-      ],
-      warning:
-        "Uso externo. Evite falar mal da empresa perto de microfones abertos.",
-    },
-  ];
+  const isEn = getCurrentLanguage() === "en";
+
+  const shampooBottles = isEn
+    ? [
+        {
+          name: "Bio-Elixir Ultra Complex 9000",
+          type: "Revitalizing Shampoo with Boss Tears Extract",
+          instructions:
+            "Directions: Apply to wet hair, massage while daydreaming about quitting, and rinse with warm water. Repeat if it was a rough sprint.",
+          ingredients: [
+            "Aqua (Water)",
+            "Sodium Laureth Sulfate",
+            "Cocamidopropyl Betaine",
+            "Glycerin",
+            "Strong Office Coffee Extract",
+            "Disodium EDTA",
+            "Methylchloroisothiazolinone",
+            "Pure Corporate Anxiety (0.05%)",
+            "Parfum (Friday Afternoon Scent)",
+            "Citric Acid",
+          ],
+          warning:
+            "Caution: Do not ingest during work hours. If eyes sting, keep reading this label.",
+        },
+        {
+          name: "Dermo-Therapy Zero Stress & Glow",
+          type: "Rebuilding Conditioner for Hair & Missed Deadlines",
+          instructions:
+            "Directions: Leave on for 3 minutes while scrolling Instagram guilt-free.",
+          ingredients: [
+            "Aqua",
+            "Cetearyl Alcohol",
+            "Dimethicone",
+            "Behentrimonium Chloride",
+            "Absolute Silence Extract",
+            "Argan Oil & Paid Bills",
+            "Polyquaternium-10",
+            "Panthenol",
+            "Phenoxyethanol",
+          ],
+          warning:
+            "In case of contact with alignment meetings, rinse immediately.",
+        },
+        {
+          name: "Lavender & Peace of Mind Hand Wash",
+          type: "Moisturizing Gel with Micro-Beads of Wisdom",
+          instructions:
+            "Apply a small amount to hands and work into a rich lather before heading back to Slack.",
+          ingredients: [
+            "Aqua",
+            "Sodium Lauroyl Sarcosinate",
+            "Aloe Barbadensis Leaf Juice",
+            "Wild Lavender Extract",
+            "Tocopheryl Acetate (Vitamin E)",
+            "Zinc Pyrithione",
+            "Hope of an Annual Bonus (Traces)",
+            "Linalool",
+          ],
+          warning:
+            "External use only. Avoid venting about management near open microphones.",
+        },
+      ]
+    : [
+        {
+          name: "Bio-Elixir Ultra Complex 9000",
+          type: "Shampoo Revitalizante com Extrato de Lágrimas de Chefe",
+          instructions:
+            "Modo de usar: Aplique nos cabelos molhados, massageie pensando na sua demissão e enxágue com água morna. Repita se o dia foi difícil.",
+          ingredients: [
+            "Aqua (Água)",
+            "Sodium Laureth Sulfate",
+            "Cocamidopropyl Betaine",
+            "Glycerin",
+            "Extrato de Café Forte",
+            "Disodium EDTA",
+            "Metilcloroisotiazolinona",
+            "Pura Ansiedade Corporativa (0.05%)",
+            "Parfum (Fragrância de Sexta-feira)",
+            "Ácido Cítrico",
+          ],
+          warning:
+            "Atenção: Não ingerir no expediente. Se os olhos arderem, continue lendo este rótulo.",
+        },
+        {
+          name: "Dermo-Therapy Zero Stress & Glow",
+          type: "Condicionador Reconstrutor de Fibras e Prazos Perdidos",
+          instructions:
+            "Modo de usar: Deixe agir por 3 minutos enquanto rola o feed do Instagram sem culpa.",
+          ingredients: [
+            "Aqua",
+            "Cetearyl Alcohol",
+            "Dimethicone",
+            "Behentrimonium Chloride",
+            "Extrato de Silêncio Absoluto",
+            "Óleo de Argan e Boletos Pagos",
+            "Polyquaternium-10",
+            "Panthenol",
+            "Phenoxyethanol",
+          ],
+          warning:
+            "Em caso de contato com reuniões de alinhamento, lave imediatamente.",
+        },
+        {
+          name: "Sabonete Líquido Lavanda & Paz Mental",
+          type: "Gel de Banho Hidratante com Microesferas de Sabedoria",
+          instructions:
+            "Aplique uma pequena quantidade nas mãos e crie uma espuma densa antes de voltar para o computador.",
+          ingredients: [
+            "Aqua",
+            "Sodium Lauroyl Sarcosinate",
+            "Aloe Barbadensis Leaf Juice",
+            "Extrato de Lavanda Silvestre",
+            "Tocopheryl Acetate (Vitamina E)",
+            "Zinco Piritiona",
+            "Esperança de Bônus Anual (Traços)",
+            "Linalool",
+          ],
+          warning:
+            "Uso externo. Evite falar mal da empresa perto de microfones abertos.",
+        },
+      ];
 
   const nextBottle = () => {
     AudioService.playPop();
@@ -127,56 +189,107 @@ export function ThroneEntertainment() {
     AchievementService.unlock("shampoo_reader");
   };
 
-  const quizQuestions = [
-    {
-      question: "Qual o seu objetivo principal ao entrar no banheiro?",
-      options: [
-        { text: "Bater meta de faturamento no trono", points: "corporativo" },
-        { text: "Paz, sossego e silêncio absoluto", points: "monge" },
+  const quizQuestions = isEn
+    ? [
         {
-          text: "Rolar TikTok e esquecer que tenho um emprego",
-          points: "tiktoker",
+          question: "What is your main goal when heading to the restroom?",
+          options: [
+            { text: "Hit my daily paid-throne earnings target", points: "corporativo" },
+            { text: "Peace, quiet, and absolute silence", points: "monge" },
+            {
+              text: "Scroll TikTok and forget I have a job",
+              points: "tiktoker",
+            },
+            {
+              text: "Dodge that meeting that could have been an email",
+              points: "ninja",
+            },
+          ],
         },
         {
-          text: "Evitar aquela reunião que podia ser um e-mail",
-          points: "ninja",
+          question: "How long does your average session last?",
+          options: [
+            { text: "5 to 10 min (quick and surgical)", points: "ninja" },
+            {
+              text: "15 to 20 min (enough to finish a long YouTube video)",
+              points: "tiktoker",
+            },
+            {
+              text: "25 to 40 min (my legs have lost all feeling)",
+              points: "monge",
+            },
+            {
+              text: "Just long enough to earn at least $5 on the clock",
+              points: "corporativo",
+            },
+          ],
         },
-      ],
-    },
-    {
-      question: "Quanto tempo dura sua sessão média?",
-      options: [
-        { text: "5 a 10 min (rápido e cirúrgico)", points: "ninja" },
         {
-          text: "15 a 20 min (o tempo de terminar um vídeo longo)",
-          points: "tiktoker",
+          question: "How do you react when someone knocks on the door?",
+          options: [
+            {
+              text: "Cough immediately to prove I am alive",
+              points: "ninja",
+            },
+            { text: "Ignore it and keep watching reels on mute", points: "tiktoker" },
+            { text: "'Occupied!' with confident CEO energy", points: "corporativo" },
+            {
+              text: "Take a deep breath and practice inner patience",
+              points: "monge",
+            },
+          ],
+        },
+      ]
+    : [
+        {
+          question: "Qual o seu objetivo principal ao entrar no banheiro?",
+          options: [
+            { text: "Bater meta de faturamento no trono", points: "corporativo" },
+            { text: "Paz, sossego e silêncio absoluto", points: "monge" },
+            {
+              text: "Rolar TikTok e esquecer que tenho um emprego",
+              points: "tiktoker",
+            },
+            {
+              text: "Evitar aquela reunião que podia ser um e-mail",
+              points: "ninja",
+            },
+          ],
         },
         {
-          text: "25 a 40 min (as pernas já perderam a sensibilidade)",
-          points: "monge",
+          question: "Quanto tempo dura sua sessão média?",
+          options: [
+            { text: "5 a 10 min (rápido e cirúrgico)", points: "ninja" },
+            {
+              text: "15 a 20 min (o tempo de terminar um vídeo longo)",
+              points: "tiktoker",
+            },
+            {
+              text: "25 a 40 min (as pernas já perderam a sensibilidade)",
+              points: "monge",
+            },
+            {
+              text: "O tempo suficiente para lucrar pelo menos R$ 15,00",
+              points: "corporativo",
+            },
+          ],
         },
         {
-          text: "O tempo suficiente para lucrar pelo menos R$ 15,00",
-          points: "corporativo",
+          question: "Qual sua postura quando alguém bate na porta?",
+          options: [
+            {
+              text: "Tosso imediatamente pra provar que estou vivo",
+              points: "ninja",
+            },
+            { text: "Ignoro e continuo vendo reels no mudo", points: "tiktoker" },
+            { text: "'Ocupado!', com voz confiante de CEO", points: "corporativo" },
+            {
+              text: "Respiro fundo e agradeço pelo momento de paciência",
+              points: "monge",
+            },
+          ],
         },
-      ],
-    },
-    {
-      question: "Qual sua postura quando alguém bate na porta?",
-      options: [
-        {
-          text: "Tosso imediatamente pra provar que estou vivo",
-          points: "ninja",
-        },
-        { text: "Ignoro e continuo vendo reels no mudo", points: "tiktoker" },
-        { text: "'Ocupado!', com voz confiante de CEO", points: "corporativo" },
-        {
-          text: "Respiro fundo e agradeço pelo momento de paciência",
-          points: "monge",
-        },
-      ],
-    },
-  ];
+      ];
 
   const handleSelectQuizOption = (qIdx: number, optIdx: number) => {
     AudioService.playPop();
@@ -216,24 +329,43 @@ export function ThroneEntertainment() {
       }
     });
 
-    const personas = {
-      corporativo: {
-        title: "O Investidor do Trono 📈",
-        desc: "Você não vai ao banheiro, você realiza uma alocação estratégica de capital corporativo em tempo ocioso. Cada minuto é faturado com juros e correção monetária.",
-      },
-      monge: {
-        title: "O Monge da Cabine 🧘‍♂️",
-        desc: "Para você, o banheiro é um templo sagrado de descompressão. O mundo exterior pode desabar, mas dentro deste cubículo reina a paz suprema.",
-      },
-      tiktoker: {
-        title: "O Curador de Algoritmos 📱",
-        desc: "Você entrou pra uma pausa de 2 minutos e agora já assistiu a 4 tutorias de marcenaria e uma receita de bolo na frigideira. Suas pernas estão dormentes, mas a dopamina está alta.",
-      },
-      ninja: {
-        title: "O Fantasma da Firma 🥷",
-        desc: "Ninguém nunca te vê entrando ou saindo. Você entra nas sombras para escapar de reuniões inúteis e reaparece como se nada tivesse acontecido.",
-      },
-    };
+    const personas = isEn
+      ? {
+          corporativo: {
+            title: "The Throne Investor 📈",
+            desc: "You don't just take a restroom break — you execute a strategic capital reallocation on company time. Every minute compounds with interest.",
+          },
+          monge: {
+            title: "The Stall Monk 🧘‍♂️",
+            desc: "To you, the restroom is a sacred decompression temple. The outside world can burn, yet supreme peace reigns inside this cubicle.",
+          },
+          tiktoker: {
+            title: "The Algorithm Curator 📱",
+            desc: "You stepped in for a 2-minute break and somehow watched 4 woodworking tutorials and a skillet cake recipe. Your legs are numb, but dopamine is thriving.",
+          },
+          ninja: {
+            title: "The Office Phantom 🥷",
+            desc: "Nobody ever sees you enter or leave. You slip into the shadows to dodge pointless meetings and reappear as if nothing happened.",
+          },
+        }
+      : {
+          corporativo: {
+            title: "O Investidor do Trono 📈",
+            desc: "Você não vai ao banheiro, você realiza uma alocação estratégica de capital corporativo em tempo ocioso. Cada minuto é faturado com juros e correção monetária.",
+          },
+          monge: {
+            title: "O Monge da Cabine 🧘‍♂️",
+            desc: "Para você, o banheiro é um templo sagrado de descompressão. O mundo exterior pode desabar, mas dentro deste cubículo reina a paz suprema.",
+          },
+          tiktoker: {
+            title: "O Curador de Algoritmos 📱",
+            desc: "Você entrou pra uma pausa de 2 minutos e agora já assistiu a 4 tutorias de marcenaria e uma receita de bolo na frigideira. Suas pernas estão dormentes, mas a dopamina está alta.",
+          },
+          ninja: {
+            title: "O Fantasma da Firma 🥷",
+            desc: "Ninguém nunca te vê entrando ou saindo. Você entra nas sombras para escapar de reuniões inúteis e reaparece como se nada tivesse acontecido.",
+          },
+        };
 
     return personas[topType as keyof typeof personas] || personas.corporativo;
   };
@@ -261,7 +393,9 @@ export function ThroneEntertainment() {
               <span>Flappy {bests.flappy}</span>
             </span>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-paper border-2 border-ink text-ink tabular-nums">
-              <span>Chefe {bests.dodge}</span>
+              <span>
+                {translate("arcadeDodgeShort")} {bests.dodge}
+              </span>
             </span>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-paper border-2 border-ink text-ink tabular-nums">
               <span>30s {bests.reflex}</span>
@@ -424,7 +558,7 @@ export function ThroneEntertainment() {
                   <button
                     type="button"
                     onClick={pullPaper}
-                    aria-label="Puxar folha de papel higiênico"
+                    aria-label={translate("pullPaperAria")}
                     className={`relative cursor-pointer transition-transform hover:scale-105 active:scale-95 focus:outline-none ${
                       pullPulse ? "animate-paper-pull" : ""
                     }`}
@@ -442,7 +576,7 @@ export function ThroneEntertainment() {
                           )}px`,
                         }}
                       >
-                        <span>PUXAR</span>
+                        <span>{translate("pullPaperBtn")}</span>
                         <span className="text-xs leading-none mt-0.5">▼</span>
                       </div>
                     </div>
@@ -507,7 +641,7 @@ export function ThroneEntertainment() {
 
                   <div className="mb-4">
                     <span className="text-xs font-bold uppercase text-secondary-light block mb-1">
-                      Instruções
+                      {translate("shampooInstructionsLabel")}
                     </span>
                     <p className="text-sm text-ink bg-white p-3 rounded-xl border border-ink/20 leading-relaxed">
                       {shampooBottles[currentBottleIdx].instructions}
@@ -516,7 +650,7 @@ export function ThroneEntertainment() {
 
                   <div className="mb-4">
                     <span className="text-xs font-bold uppercase text-secondary-light block mb-1">
-                      Composição Química
+                      {translate("shampooIngredientsLabel")}
                     </span>
                     <div className="bg-white p-3 rounded-xl border border-ink/20 font-typewriter text-[11px] leading-relaxed text-ink/85 max-h-36 overflow-y-auto">
                       {shampooBottles[currentBottleIdx].ingredients.join(" • ")}
@@ -545,7 +679,7 @@ export function ThroneEntertainment() {
                   <div className="flex flex-col gap-4 max-w-2xl mx-auto">
                     <div className="flex items-center justify-between gap-3 text-xs font-typewriter text-secondary-light">
                       <span>
-                        Progresso: {answeredCount}/{quizQuestions.length}
+                        {translate("quizProgress")}: {answeredCount}/{quizQuestions.length}
                       </span>
                       <div className="flex-1 max-w-[160px] h-2 bg-paper rounded-full overflow-hidden border border-ink">
                         <div

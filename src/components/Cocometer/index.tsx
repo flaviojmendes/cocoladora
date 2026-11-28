@@ -5,6 +5,7 @@ import { AudioService } from "../../utils/audio";
 import { Tilt3D } from "../MotionPrimitives";
 import { useScrollScrub } from "../ScrollJourney";
 import { CoinFountain, CoinFountainHandle } from "../CoinFountain";
+import { getLocale, translate } from "../../languages/translator";
 
 type CocometerProps = {
   locations: Location[];
@@ -250,7 +251,7 @@ function GoldMountainDiorama({
           onTriggerRain();
         }
       }}
-      aria-label="Ilustração interativa da montanha de ouro do trono. Clique para chover moedas."
+      aria-label={translate("cocometerDioramaAria")}
       className="relative w-full h-56 sm:h-64 md:h-72 border-b-2 border-ink bg-gradient-to-b from-[#f3e5c3] via-[#f6f0df] to-[#e7d4a8] overflow-hidden select-none cursor-pointer group"
     >
       {/* Layer 1: Editorial Sunburst Rays */}
@@ -477,13 +478,15 @@ function GoldMountainDiorama({
       <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-20 pointer-events-none">
         <span className="inline-flex items-center gap-1.5 bg-ink text-paper border-2 border-ink rounded-lg px-2.5 py-1 font-typewriter text-[10px] font-bold uppercase tracking-[0.14em] shadow-[2px_2px_0_#E0A229]">
           <span className="w-1.5 h-1.5 rounded-full bg-gold" />
-          05 · MONTANHA DE OURO
+          {translate("cocometerDioramaTag")}
         </span>
       </div>
 
       <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 pointer-events-none">
         <span className="inline-flex items-center gap-1.5 bg-background/95 text-ink border-2 border-ink rounded-lg px-2.5 py-1 font-typewriter text-[10px] font-bold uppercase tracking-wider shadow-[2px_2px_0_#1E1814]">
-          <span className="text-secondary-light hidden sm:inline">ÓRBITA</span>
+          <span className="text-secondary-light hidden sm:inline">
+            {translate("cocometerOrbit")}
+          </span>
           <span ref={meterRef} className="tabular-nums text-primary">
             50%
           </span>
@@ -492,7 +495,7 @@ function GoldMountainDiorama({
 
       <div className="absolute bottom-2.5 right-3 sm:right-4 z-20 pointer-events-none">
         <span className="inline-block bg-background/95 text-ink border-2 border-ink rounded-md px-2 py-0.5 font-typewriter text-[10px] font-bold">
-          Clique para chover moedas ✦
+          {translate("cocometerClickRain")}
         </span>
       </div>
     </div>
@@ -556,9 +559,9 @@ export function Cocometer({ locations, title }: CocometerProps) {
     CurrencyCode,
     { symbol: string; label: string; locale: string }
   > = {
-    BRL: { symbol: "R$", label: "Real", locale: "pt-BR" },
-    USD: { symbol: "$", label: "USD", locale: "en-US" },
-    EUR: { symbol: "€", label: "Euro", locale: "de-DE" },
+    BRL: { symbol: "R$", label: translate("currencyReal"), locale: "pt-BR" },
+    USD: { symbol: "$", label: translate("currencyUsd"), locale: "en-US" },
+    EUR: { symbol: "€", label: translate("currencyEuro"), locale: "de-DE" },
   };
 
   const fmtShort = (amount: number, code: CurrencyCode) =>
@@ -594,7 +597,7 @@ export function Cocometer({ locations, title }: CocometerProps) {
                 {title}
               </h2>
               <p className="text-sm text-secondary-light mt-1">
-                Total acumulado no trono pela comunidade mundial
+                {translate("cocometerSubtitle")}
               </p>
             </div>
 
@@ -626,7 +629,8 @@ export function Cocometer({ locations, title }: CocometerProps) {
               >
                 <FaCoins size={13} />
                 <span>
-                  Chover moedas{rainClicks > 0 ? ` (${rainClicks})` : ""}
+                  {translate("cocometerRainBtn")}
+                  {rainClicks > 0 ? ` (${rainClicks})` : ""}
                 </span>
               </button>
             </div>
@@ -639,7 +643,7 @@ export function Cocometer({ locations, title }: CocometerProps) {
                 <div className="h-full bg-paper rounded-2xl border-2 border-ink shadow-[4px_4px_0_#1E1814] p-5 sm:p-6 flex flex-col justify-between overflow-hidden">
                   <div>
                     <span className="block font-typewriter text-[11px] uppercase tracking-wider text-secondary-light font-bold mb-3 text-center sm:text-left">
-                      Tesouro acumulado · {currencyMeta[activeCur].label} ({activeCur})
+                      {translate("cocometerVaultLabel")} · {currencyMeta[activeCur].label} ({activeCur})
                     </span>
 
                     <SplitFlapDisplay
@@ -677,17 +681,17 @@ export function Cocometer({ locations, title }: CocometerProps) {
               <div className="bg-paper rounded-xl border-2 border-ink p-3.5 shadow-[2px_2px_0_#1E1814] flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-xs text-secondary-light font-bold">
                   <FaHistory className="text-primary shrink-0" size={12} />
-                  <span>Pausas globais</span>
+                  <span>{translate("cocometerGlobalSessions")}</span>
                 </div>
                 <span className="font-typewriter text-lg font-bold text-ink tabular-nums">
-                  {locations.length.toLocaleString("pt-BR")}
+                  {locations.length.toLocaleString(getLocale())}
                 </span>
               </div>
 
               <div className="bg-paper rounded-xl border-2 border-ink p-3.5 shadow-[2px_2px_0_#1E1814] flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-xs text-secondary-light font-bold">
                   <FaChartBar className="text-primary shrink-0" size={12} />
-                  <span>Média por pausa</span>
+                  <span>{translate("cocometerAvgSession")}</span>
                 </div>
                 <span className="font-typewriter text-lg font-bold text-ink tabular-nums">
                   {fmtShort(stats.avgBrl, "BRL")}
@@ -697,10 +701,10 @@ export function Cocometer({ locations, title }: CocometerProps) {
               <div className="bg-gold/30 rounded-xl border-2 border-ink p-3.5 shadow-[2px_2px_0_#1E1814] flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-xs text-ink font-bold">
                   <FaCoffee className="text-primary shrink-0" size={12} />
-                  <span>Cafés pagos</span>
+                  <span>{translate("cocometerCoffeesPaid")}</span>
                 </div>
                 <span className="font-typewriter text-lg font-bold text-ink tabular-nums">
-                  {stats.totalCoffees.toLocaleString("pt-BR")}
+                  {stats.totalCoffees.toLocaleString(getLocale())}
                 </span>
               </div>
             </div>

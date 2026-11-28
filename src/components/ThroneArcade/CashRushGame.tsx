@@ -322,7 +322,7 @@ export function CashRushGame({ onBestChange }: CashRushGameProps) {
         {phase === "gameover" && (
           <div className="absolute inset-0 rounded-[1.4rem] flex flex-col items-center justify-center bg-espresso/85 backdrop-blur-sm p-6 text-center text-background animate-fade-in">
             <span className="text-xs font-typewriter uppercase tracking-widest text-gold-soft font-bold">
-              TEMPO ESGOTADO! ⏱️
+              {translate("reflexTimeUp")}
             </span>
             <div className="font-display text-5xl font-bold text-background my-2 tabular-nums">
               {score}
@@ -343,7 +343,10 @@ export function CashRushGame({ onBestChange }: CashRushGameProps) {
       </div>
 
       <p className="text-xs text-secondary-light mt-3 text-center max-w-xs">
-        Acerte em sequência para ativar combo <strong className="text-primary">x2 / x3</strong>. Toque em 🧻 para ganhar <strong className="text-primary">+3s</strong>!
+        {translate("reflexTipPart1")}{" "}
+        <strong className="text-primary">x2 / x3</strong>.{" "}
+        {translate("reflexTipPart2")}{" "}
+        <strong className="text-primary">+3s</strong>!
       </p>
     </div>
   );

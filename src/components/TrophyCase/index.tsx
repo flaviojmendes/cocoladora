@@ -40,7 +40,7 @@ export function TrophyCase() {
           AudioService.playPop();
           setIsOpen(true);
         }}
-        aria-label="Conquistas do Trono"
+        aria-label={translate("trophyCase")}
         className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-background hover:bg-gold border-2 border-ink text-ink text-xs font-typewriter font-bold transition-colors"
       >
         <FaTrophy className="text-primary shrink-0" size={12} />

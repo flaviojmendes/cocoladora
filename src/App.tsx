@@ -17,7 +17,11 @@ import {
   FaVolumeMute,
   FaVolumeUp,
 } from "react-icons/fa";
-import { translate } from "./languages/translator";
+import {
+  getCurrentLanguage,
+  getLocale,
+  translate,
+} from "./languages/translator";
 import { ApiService } from "./services/api";
 import { AnnualProjections } from "./components/AnnualProjections";
 import { ThroneEntertainment } from "./components/ThroneEntertainment";
@@ -49,16 +53,13 @@ function App() {
   const [liveHud, setLiveHud] = useState<LiveTimerHudState | null>(null);
   const stopLiveTimerRef = useRef<(() => void) | null>(null);
 
-  const [currentLang, setCurrentLang] = useState<string>(() => {
-    try {
-      const saved = localStorage.getItem("userLanguage");
-      if (saved) return saved.replace(/"/g, "");
-      const nav = navigator.language.toLowerCase();
-      return nav.includes("pt") ? "pt" : "en";
-    } catch {
-      return "pt";
-    }
-  });
+  const [currentLang, setCurrentLang] = useState<string>(() =>
+    getCurrentLanguage()
+  );
+
+  useEffect(() => {
+    document.documentElement.lang = currentLang.includes("en") ? "en" : "pt-BR";
+  }, [currentLang]);
 
   useEffect(() => {
     let isMounted = true;
@@ -174,7 +175,7 @@ function App() {
 
           {/* Clean Text Links (Desktop) */}
           <nav
-            aria-label="Navegação principal"
+            aria-label={translate("ariaMainNav")}
             className="hidden md:flex items-center gap-5"
           >
             {navItems.map((item) => (
@@ -189,7 +190,7 @@ function App() {
             ))}
           </nav>
 
-          {/* Compact Neo-Brutalist Controls + Interactive LIVRE/OCUPADO Stamp */}
+          {/* Compact Neo-Brutalist Controls + Interactive OCCUPIED/VACANT Stamp */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
@@ -197,7 +198,11 @@ function App() {
                 AudioService.playPop();
                 setManualLock((prev) => !prev);
               }}
-              title={isOccupied ? "Cabine ocupada" : "Cabine livre"}
+              title={
+                isOccupied
+                  ? translate("stallOccupiedTitle")
+                  : translate("stallFreeTitle")
+              }
               className={`hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border-2 border-ink font-typewriter text-[10px] font-bold tracking-wider uppercase transition-all active:translate-y-[1px] ${
                 isOccupied
                   ? "bg-red-600 text-white shadow-[2px_2px_0_#1E1814]"
@@ -205,7 +210,11 @@ function App() {
               }`}
             >
               <span className="w-2 h-2 rounded-full bg-white" />
-              <span>{isOccupied ? "OCUPADO" : "LIVRE"}</span>
+              <span>
+                {isOccupied
+                  ? translate("doorOccupied")
+                  : translate("doorFree")}
+              </span>
             </button>
 
             <div className="inline-flex items-center border-2 border-ink rounded-lg overflow-hidden bg-background text-[11px] font-typewriter font-bold">
@@ -236,8 +245,16 @@ function App() {
             <button
               type="button"
               onClick={toggleMasterSound}
-              aria-label={soundEnabled ? "Desativar sons" : "Ativar sons"}
-              title={soundEnabled ? "Sons ativados" : "Sons mutados"}
+              aria-label={
+                soundEnabled
+                  ? translate("soundDisable")
+                  : translate("soundEnable")
+              }
+              title={
+                soundEnabled
+                  ? translate("soundOnTitle")
+                  : translate("soundMutedTitle")
+              }
               className={`w-8 h-8 rounded-lg border-2 border-ink flex items-center justify-center transition-colors ${
                 soundEnabled
                   ? "bg-gold text-ink"
@@ -256,7 +273,9 @@ function App() {
                 AudioService.playPop();
                 setMobileNavOpen((prev) => !prev);
               }}
-              aria-label={mobileNavOpen ? "Fechar menu" : "Abrir menu"}
+              aria-label={
+                mobileNavOpen ? translate("menuClose") : translate("menuOpen")
+              }
               aria-expanded={mobileNavOpen}
               className="md:hidden relative w-8 h-8 rounded-lg border-2 border-ink bg-background flex items-center justify-center"
             >
@@ -363,14 +382,14 @@ function App() {
           <div className="flex items-center gap-3 text-xs font-typewriter text-secondary-light shrink-0 pb-0.5">
             <span>
               <strong className="text-ink tabular-nums">
-                {isLoading ? "—" : locations.length.toLocaleString("pt-BR")}
+                {isLoading ? "—" : locations.length.toLocaleString(getLocale())}
               </strong>{" "}
               {translate("heroStatSessions")}
             </span>
             <span aria-hidden="true">·</span>
             <span>
               <strong className="text-primary tabular-nums">
-                {isLoading ? "—" : placesCount.toLocaleString("pt-BR")}
+                {isLoading ? "—" : placesCount.toLocaleString(getLocale())}
               </strong>{" "}
               {translate("heroStatPlaces")}
             </span>
@@ -422,7 +441,7 @@ function App() {
             className="hidden 2xl:block pointer-events-none absolute bottom-20 left-6"
           >
             <div className="px-3.5 py-2.5 rounded-xl border-2 border-ink bg-background shadow-[4px_4px_0_#1E1814] font-typewriter text-xs font-bold text-ink">
-              💸 ROI ANUAL
+              {translate("stampAnnualRoi")}
             </div>
           </ParallaxLayer>
 
@@ -466,7 +485,7 @@ function App() {
             className="hidden 2xl:block pointer-events-none absolute bottom-24 left-6"
           >
             <div className="px-3.5 py-2 rounded-full border-2 border-ink bg-primary text-background shadow-[4px_4px_0_#1E1814] font-typewriter text-xs font-bold">
-              ★ TESOURO GLOBAL ★
+              {translate("stampGlobalVault")}
             </div>
           </ParallaxLayer>
 
@@ -492,7 +511,7 @@ function App() {
           <div className="bg-ink text-paper border-2 border-ink rounded-full px-4 py-2 shadow-[4px_4px_0_#E0A229] flex items-center justify-between sm:justify-center gap-4">
             <a href="#workspace" className="flex items-center gap-2.5 min-w-0">
               <span className="px-2 py-0.5 rounded bg-red-600 text-white font-typewriter text-[10px] font-bold shrink-0">
-                OCUPADO
+                {translate("doorOccupied")}
               </span>
               <div className="flex items-baseline gap-2.5 font-typewriter">
                 <span className="text-sm sm:text-base font-bold tabular-nums">
@@ -529,7 +548,7 @@ function App() {
                 {translate("mvpQuestion")}
               </h3>
               <p className="text-sm text-secondary-light mt-1">
-                Aprenda o processo real do zero até publicar seu próprio produto na web.
+                {translate("mvpSubtitle")}
               </p>
             </div>
 

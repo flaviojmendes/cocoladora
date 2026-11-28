@@ -100,7 +100,7 @@ export function AnnualProjections() {
               ))}
             </div>
             <span className="text-[11px] font-typewriter text-secondary-light mt-2 tabular-nums">
-              {totalAnnualDays} dias úteis / ano
+              {totalAnnualDays} {translate("workDaysPerYear")}
             </span>
           </div>
 
@@ -136,7 +136,7 @@ export function AnnualProjections() {
               />
             </div>
             <span className="text-[11px] font-typewriter text-secondary-light mt-2">
-              Base 160h / mês
+              {translate("baseHoursMonth")}
             </span>
           </div>
         </div>
@@ -156,7 +156,7 @@ export function AnnualProjections() {
             </div>
 
             <p className="text-xs sm:text-sm text-paper/75 mt-2.5">
-              Faturamento anual 100% patrocinado pelo expediente corporativo.
+              {translate("annualCashDesc")}
             </p>
           </div>
 
@@ -171,7 +171,7 @@ export function AnnualProjections() {
               {Math.round(totalAnnualHours)}h
             </div>
             <span className="text-xs text-secondary-light mt-2">
-              Em reflexão profunda no ano
+              {translate("annualHoursDesc")}
             </span>
           </div>
 
@@ -189,7 +189,7 @@ export function AnnualProjections() {
               </span>
             </div>
             <span className="text-xs text-ink/80 mt-2">
-              Dias úteis de “férias no trono”
+              {translate("annualVacationDesc")}
             </span>
           </div>
         </div>

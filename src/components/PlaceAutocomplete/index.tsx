@@ -186,8 +186,8 @@ export function PlaceAutocomplete({
             type="button"
             onClick={handleClear}
             className="absolute right-2.5 text-secondary-light hover:text-primary transition-colors p-1 rounded-md"
-            title="Limpar busca"
-            aria-label="Limpar busca"
+            title={translate("clearSearch")}
+            aria-label={translate("clearSearch")}
           >
             <FaTimes size={13} />
           </button>
@@ -245,7 +245,7 @@ export function PlaceAutocomplete({
               <FaGlobeAmericas className="text-primary text-xs" />
               <span>{translate("freeAutocomplete") || "Busca gratuita via OpenStreetMap"}</span>
             </span>
-            <span className="opacity-70">100% livre</span>
+            <span className="opacity-70">{translate("free100")}</span>
           </div>
         </div>
       )}

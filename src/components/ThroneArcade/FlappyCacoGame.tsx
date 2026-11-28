@@ -377,11 +377,11 @@ export function FlappyCacoGame({ onBestChange }: FlappyCacoGameProps) {
   }, [onBestChange]);
 
   const getMedal = (pts: number) => {
-    if (pts >= 35) return "🏆 Platina do Trono";
-    if (pts >= 20) return "🥇 Ouro";
-    if (pts >= 10) return "🥈 Prata";
-    if (pts >= 5) return "🥉 Bronze";
-    return "🧻 Aquecendo";
+    if (pts >= 35) return translate("flappyMedalPlatinum");
+    if (pts >= 20) return translate("flappyMedalGold");
+    if (pts >= 10) return translate("flappyMedalSilver");
+    if (pts >= 5) return translate("flappyMedalBronze");
+    return translate("flappyMedalWarmup");
   };
 
   return (
@@ -459,7 +459,9 @@ export function FlappyCacoGame({ onBestChange }: FlappyCacoGameProps) {
       </div>
 
       <p className="text-xs text-secondary-light mt-3 text-center max-w-xs">
-        Pegue as moedas douradas (<strong className="text-primary">+2</strong>) entre as torres para subir o placar mais rápido.
+        {translate("flappyTipBefore")}
+        <strong className="text-primary">+2</strong>
+        {translate("flappyTipAfter")}
       </p>
     </div>
   );

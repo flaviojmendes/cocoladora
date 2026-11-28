@@ -66,7 +66,7 @@ export function RatePlace({
   const handleGetCurrentLocation = () => {
     AudioService.playPop();
     if (!navigator.geolocation) {
-      setErrorMessage("Geolocalização não suportada no seu navegador.");
+      setErrorMessage(translate("geoNotSupported"));
       return;
     }
     setIsLocating(true);
@@ -74,7 +74,7 @@ export function RatePlace({
       (pos) => {
         setLatitude(pos.coords.latitude);
         setLongitude(pos.coords.longitude);
-        if (!placeCity) setPlaceCity("Local Atual");
+        if (!placeCity) setPlaceCity(translate("currentLocation"));
         setSelectedPlaceInfo(
           `GPS: ${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`
         );
@@ -82,7 +82,7 @@ export function RatePlace({
       },
       () => {
         setIsLocating(false);
-        setErrorMessage("Não foi possível obter sua localização atual.");
+        setErrorMessage(translate("geoError"));
       }
     );
   };
@@ -104,7 +104,7 @@ export function RatePlace({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!placeName.trim()) {
-      setErrorMessage("Por favor, preencha o nome do local.");
+      setErrorMessage(translate("placeNameRequired"));
       return;
     }
 
@@ -120,7 +120,7 @@ export function RatePlace({
       privacyRating,
       notes: notes.trim()
         ? [notes.trim()]
-        : ["Banheiro avaliado pela comunidade."],
+        : [translate("defaultCommunityNote")],
     };
 
     const updatedPlaces = await StorageService.addPlace(newPlace);
@@ -204,43 +204,46 @@ export function RatePlace({
               {translate("ratingSuccess")}
             </h3>
             <p className="text-sm sm:text-base text-secondary-light max-w-md">
-              Seu banheiro já está visível no mapa da comunidade.
+              {translate("ratingSuccessDesc")}
             </p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             <p className="text-sm text-secondary-light">
-              Catalogar os melhores e piores banheiros ajuda a comunidade no mapa abaixo.
+              {translate("rateIntro")}
             </p>
 
             {/* Quick Presets */}
             <div className="flex flex-wrap gap-1.5">
               {[
-                "Shopping",
-                "Aeroporto",
-                "Café / Coworking",
-                "Restaurante",
-                "Posto de Estrada",
-                "Metrô / Trem",
-              ].map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => {
-                    AudioService.playPop();
-                    setPlaceName(item);
-                  }}
-                  className="text-xs font-bold bg-paper hover:bg-gold text-ink border-2 border-ink px-3 py-1 rounded-lg transition-colors"
-                >
-                  + {item}
-                </button>
-              ))}
+                "presetMall",
+                "presetAirport",
+                "presetCafe",
+                "presetRestaurant",
+                "presetGasStation",
+                "presetSubway",
+              ].map((key) => {
+                const item = translate(key);
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => {
+                      AudioService.playPop();
+                      setPlaceName(item);
+                    }}
+                    className="text-xs font-bold bg-paper hover:bg-gold text-ink border-2 border-ink px-3 py-1 rounded-lg transition-colors"
+                  >
+                    + {item}
+                  </button>
+                );
+              })}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-bold text-ink mb-1.5">
-                  Nome do Local *
+                  {translate("placeNameLabel")}
                 </label>
                 <PlaceAutocomplete
                   value={placeName}
@@ -258,7 +261,7 @@ export function RatePlace({
 
               <div>
                 <label className="block text-sm font-bold text-ink mb-1.5">
-                  Cidade ou Bairro
+                  {translate("cityAreaLabel")}
                 </label>
                 <div className="flex gap-2">
                   <input
@@ -272,8 +275,8 @@ export function RatePlace({
                     type="button"
                     onClick={handleGetCurrentLocation}
                     disabled={isLocating}
-                    title="Usar minha localização atual (GPS)"
-                    aria-label="Usar minha localização atual"
+                    title={translate("useCurrentLocation")}
+                    aria-label={translate("useCurrentLocation")}
                     className="press-btn w-12 rounded-xl bg-paper text-ink flex items-center justify-center shrink-0"
                   >
                     <FaMapMarkerAlt

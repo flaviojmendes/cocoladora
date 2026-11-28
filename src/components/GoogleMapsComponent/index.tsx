@@ -470,7 +470,7 @@ export function GoogleMapComponent({
                 }}
                 className="text-primary font-bold underline text-xs shrink-0"
               >
-                Limpar
+                {translate("doorClear")}
               </button>
             </div>
           )}
@@ -541,10 +541,10 @@ export function GoogleMapComponent({
           clusterSiblings
             ? `${clusterSiblings.length} ${translate("mapClusterTitle")}`
             : clickedLocation && isPlace(clickedLocation)
-            ? clickedLocation.name || "Banheiro Avaliado"
+            ? clickedLocation.name || translate("mapRatedDefault")
             : clickedLocation && isLocation(clickedLocation)
-            ? clickedLocation.city || "Sessão no Trono"
-            : "Detalhes do Local"
+            ? clickedLocation.city || translate("mapSessionDefault")
+            : translate("mapDetailsDefault")
         }
       >
         {clusterSiblings && (
@@ -562,12 +562,12 @@ export function GoogleMapComponent({
               >
                 {isPlace(item) ? (
                   <span className="font-bold truncate">
-                    {item.name || "Banheiro"}
+                    {item.name || translate("mapBathroomShort")}
                   </span>
                 ) : (
                   <>
                     <span className="font-bold truncate">
-                      {item.city || "Sessão"}
+                      {item.city || translate("mapSessionShort")}
                     </span>
                     <span className="font-typewriter text-sm font-bold text-primary shrink-0 tabular-nums">
                       {item.totalearned}
@@ -626,7 +626,7 @@ export function GoogleMapComponent({
                   </div>
                 ) : (
                   <p className="text-sm text-secondary-light italic">
-                    Nenhum comentário adicionado ainda.
+                    {translate("noCommentsYet")}
                   </p>
                 )}
               </div>
@@ -671,7 +671,7 @@ export function GoogleMapComponent({
 
             {clickedLocation.day && (
               <span className="text-xs font-typewriter text-secondary-light tabular-nums">
-                Data: {clickedLocation.day}
+                {translate("colDate")}: {clickedLocation.day}
               </span>
             )}
           </div>

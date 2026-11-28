@@ -239,7 +239,7 @@ export function BossDodgeGame({ onBestChange }: BossDodgeGameProps) {
                 s.pops.push({
                   x: itemX,
                   y: playerY - 18,
-                  text: "BLOQUEOU!",
+                  text: translate("dodgeBlocked"),
                   color: "#60a5fa",
                   life: 1,
                 });
@@ -255,7 +255,7 @@ export function BossDodgeGame({ onBestChange }: BossDodgeGameProps) {
                 s.pops.push({
                   x: itemX,
                   y: playerY - 18,
-                  text: "FLAGRADO!",
+                  text: translate("dodgeBusted"),
                   color: "#f87171",
                   life: 1,
                 });
@@ -291,7 +291,7 @@ export function BossDodgeGame({ onBestChange }: BossDodgeGameProps) {
               s.pops.push({
                 x: itemX,
                 y: playerY - 22,
-                text: item.kind === "shield" ? "ESCUDO 🧻" : `+${gained}`,
+                text: item.kind === "shield" ? translate("dodgeShield") : `+${gained}`,
                 color: "#f0c475",
                 life: 1,
               });
@@ -429,7 +429,7 @@ export function BossDodgeGame({ onBestChange }: BossDodgeGameProps) {
             </span>
           )}
           {hasShield && (
-            <span className="text-blue-600" title="Escudo de Papel ativo">
+            <span className="text-blue-600" title={translate("dodgeShieldActive")}>
               <FaShieldAlt size={13} />
             </span>
           )}
@@ -488,7 +488,7 @@ export function BossDodgeGame({ onBestChange }: BossDodgeGameProps) {
         {phase === "gameover" && (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-espresso/85 backdrop-blur-sm p-6 text-center text-background animate-fade-in">
             <span className="text-xs font-typewriter uppercase tracking-widest text-red-300 font-bold">
-              O RH TE ENCONTROU 👔
+              {translate("dodgeGameOverTitle")}
             </span>
             <div className="font-display text-5xl font-bold text-background my-2 tabular-nums">
               {score}
@@ -509,7 +509,7 @@ export function BossDodgeGame({ onBestChange }: BossDodgeGameProps) {
       </div>
 
       <p className="text-xs text-secondary-light mt-3 text-center max-w-xs">
-        Arraste o dedo na tela (ou use ← →). Pegue 🧻 para ganhar escudo contra o chefe!
+        {translate("dodgeTip")}
       </p>
     </div>
   );

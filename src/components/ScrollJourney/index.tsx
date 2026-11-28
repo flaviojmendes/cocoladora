@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AudioService } from "../../utils/audio";
+import { getLocale, translate } from "../../languages/translator";
 
 /**
  * Shared scroll-scrub helper hook: maps an element's viewport travel
@@ -133,7 +134,7 @@ export function ScrollJourneyRail({
 
   return (
     <aside
-      aria-label="Capítulos da página"
+      aria-label={translate("ariaChapters")}
       className="hidden xl:flex fixed right-5 top-1/2 -translate-y-1/2 z-30 flex-col items-end gap-3 pointer-events-auto"
     >
       <div className="relative bg-background/95 border-2 border-ink rounded-2xl px-2.5 py-3 shadow-[3px_3px_0_#1E1814] flex flex-col gap-3">
@@ -361,12 +362,14 @@ export function ScrollJourneyScene({
             className="bg-ink text-paper border-2 border-ink rounded-xl px-3.5 py-2 shadow-[4px_4px_0_#E0A229]"
           >
             <span className="font-typewriter text-[10px] uppercase tracking-[0.16em] text-gold-soft block font-bold">
-              {isFlight ? "FASE 02 · ARCADE DO TRONO" : "FASE 04 · EXPEDIÇÃO GLOBAL"}
+              {isFlight
+                ? translate("sceneFlightEyebrow")
+                : translate("sceneExpeditionEyebrow")}
             </span>
             <span className="font-display text-sm sm:text-base font-bold block leading-tight mt-0.5">
               {isFlight
-                ? `${sessionsCount.toLocaleString("pt-BR")} pausas · Hora de quebrar recordes`
-                : `${placesCount.toLocaleString("pt-BR")} tronos mapeados pela comunidade`}
+                ? `${sessionsCount.toLocaleString(getLocale())} ${translate("sceneFlightText")}`
+                : `${placesCount.toLocaleString(getLocale())} ${translate("sceneExpeditionText")}`}
             </span>
           </div>
         </div>

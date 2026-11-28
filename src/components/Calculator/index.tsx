@@ -25,7 +25,7 @@ import {
 
 import { Location } from "../../entities/Location";
 import { ComponentType } from "../../entities/ComponentType";
-import { translate } from "../../languages/translator";
+import { getLocale, translate } from "../../languages/translator";
 import { SalaryConfig } from "../../entities/SalaryConfig";
 import { StorageService } from "../../services/storage";
 import { AudioService } from "../../utils/audio";
@@ -58,11 +58,11 @@ interface BurstPiece {
 }
 
 function getThroneRank(minutes: number): { badge: string; title: string } {
-  if (minutes >= 35) return { badge: "🦵", title: "Lenda da Dormência" };
-  if (minutes >= 25) return { badge: "👑", title: "Magnata do Trono" };
-  if (minutes >= 15) return { badge: "🧘", title: "Filósofo da Porcelana" };
-  if (minutes >= 8) return { badge: "💼", title: "Executivo do Azulejo" };
-  return { badge: "⚡", title: "Sniper Express" };
+  if (minutes >= 35) return { badge: "🦵", title: translate("rankLegend") };
+  if (minutes >= 25) return { badge: "👑", title: translate("rankTycoon") };
+  if (minutes >= 15) return { badge: "🧘", title: translate("rankPhilosopher") };
+  if (minutes >= 8) return { badge: "💼", title: translate("rankExecutive") };
+  return { badge: "⚡", title: translate("rankSniper") };
 }
 
 export function Calculator({
@@ -226,11 +226,11 @@ export function Calculator({
         const newRecord: Location = {
           latitude: lat,
           longitude: lng,
-          city: "Meu Trono",
+          city: translate("myThroneDefault"),
           totalearned: formattedEarnings,
           timestarted: start,
           timeended: end,
-          day: new Date().toLocaleDateString("pt-BR", {
+          day: new Date().toLocaleDateString(getLocale(), {
             day: "2-digit",
             month: "2-digit",
             year: "numeric",
@@ -388,8 +388,8 @@ export function Calculator({
               type: "image/png",
             });
             await navigator.share({
-              title: "Cocoladora - Meu Faturamento no Trono",
-              text: `Faturei ${totalEarned} meditando no trono da empresa! Calcule o seu no Cocoladora.`,
+              title: translate("shareTitle"),
+              text: `${translate("shareTextPrefix")} ${totalEarned} ${translate("shareTextSuffix")}`,
               files: [file],
             });
           }
@@ -510,7 +510,7 @@ export function Calculator({
                           {loc.totalearned}
                         </span>
                         <span className="text-xs font-semibold text-ink block truncate">
-                          {loc.city || "Meu Trono"}
+                          {loc.city || translate("myThroneDefault")}
                         </span>
                         <span className="font-typewriter text-[11px] text-secondary-light block mt-0.5 tabular-nums">
                           {loc.day || "-"} ·{" "}
@@ -522,7 +522,7 @@ export function Calculator({
                       <button
                         type="button"
                         onClick={() => handleDeleteLocation(loc)}
-                        aria-label="Delete entry"
+                        aria-label={translate("deleteEntryAria")}
                         className="w-9 h-9 rounded-lg border border-ink/20 text-secondary-light hover:text-red-600 flex items-center justify-center shrink-0"
                       >
                         <FaTrash size={12} />
@@ -535,11 +535,11 @@ export function Calculator({
                   <table className="w-full text-left border-collapse font-typewriter">
                     <thead>
                       <tr className="border-b-2 border-ink text-ink text-xs uppercase bg-paper">
-                        <th className="py-3 px-4">Data</th>
-                        <th className="py-3 px-4">Horário</th>
-                        <th className="py-3 px-4">Local</th>
-                        <th className="py-3 px-4 text-right">Faturamento</th>
-                        <th className="py-3 px-4 text-center">Ações</th>
+                        <th className="py-3 px-4">{translate("colDate")}</th>
+                        <th className="py-3 px-4">{translate("colTime")}</th>
+                        <th className="py-3 px-4">{translate("colPlace")}</th>
+                        <th className="py-3 px-4 text-right">{translate("colEarnings")}</th>
+                        <th className="py-3 px-4 text-center">{translate("colActions")}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-ink/10 text-ink text-sm">
@@ -555,7 +555,7 @@ export function Calculator({
                           </td>
                           <td className="py-2.5 px-4 font-secondary">
                             <span className="truncate block max-w-xs">
-                              {loc.city || "Meu Trono"}
+                              {loc.city || translate("myThroneDefault")}
                             </span>
                           </td>
                           <td className="py-2.5 px-4 text-right font-bold text-primary whitespace-nowrap tabular-nums">
@@ -565,7 +565,7 @@ export function Calculator({
                             <button
                               type="button"
                               onClick={() => handleDeleteLocation(loc)}
-                              aria-label="Delete entry"
+                              aria-label={translate("deleteEntryAria")}
                               className="p-1.5 text-secondary-light hover:text-red-600"
                             >
                               <FaTrash size={13} />
@@ -605,7 +605,9 @@ export function Calculator({
                     className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline shrink-0"
                   >
                     <FaCog size={12} />
-                    <span>Jornada ({salaryConfig.hoursPerWeek}h)</span>
+                    <span>
+                      {translate("scheduleLabel")} ({salaryConfig.hoursPerWeek}h)
+                    </span>
                   </button>
                 </div>
 
@@ -975,7 +977,7 @@ export function Calculator({
                       </div>
 
                       <div className="w-full flex items-center justify-between text-[11px] font-typewriter text-secondary-light pt-2 border-t border-dashed border-ink/25">
-                        <span>{new Date().toLocaleDateString()}</span>
+                        <span>{new Date().toLocaleDateString(getLocale())}</span>
                         <span className="font-bold text-ink">cocoladora.com</span>
                       </div>
                     </div>
