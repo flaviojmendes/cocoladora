@@ -89,6 +89,20 @@ export const INITIAL_ACHIEVEMENTS: Achievement[] = [
     icon: "⚡",
     unlocked: false,
   },
+  {
+    id: "td_commander",
+    titleKey: "ach_td_commander_title",
+    descKey: "ach_td_commander_desc",
+    icon: "🛡️",
+    unlocked: false,
+  },
+  {
+    id: "throne_2048",
+    titleKey: "ach_throne_2048_title",
+    descKey: "ach_throne_2048_desc",
+    icon: "👑",
+    unlocked: false,
+  },
 ];
 
 type AchievementListener = (achievement: Achievement) => void;

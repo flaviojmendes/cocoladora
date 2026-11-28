@@ -169,11 +169,24 @@ export function BossDodgeGame({ onBestChange }: BossDodgeGameProps) {
   });
 
   const keysRef = useRef<Record<string, boolean>>({});
-  const pointerTargetRef = useRef<{ x: number; y: number; active: boolean }>({
-    x: LOGIC_W / 2,
-    y: LOGIC_H - 42,
+  const joyRef = useRef<{
+    active: boolean;
+    pointerId: number | null;
+    originX: number;
+    originY: number;
+    dx: number;
+    dy: number;
+    onCanvas: boolean;
+  }>({
     active: false,
+    pointerId: null,
+    originX: 0,
+    originY: 0,
+    dx: 0,
+    dy: 0,
+    onCanvas: false,
   });
+  const [padKnob, setPadKnob] = useState({ x: 0, y: 0 });
 
   const stateRef = useRef({
     phase: "idle" as "idle" | "playing" | "gameover",
@@ -329,7 +342,10 @@ export function BossDodgeGame({ onBestChange }: BossDodgeGameProps) {
     s.invulnTimer = 1.0;
     s.shakeFrames = 0;
     s.pops = [];
-    pointerTargetRef.current.active = false;
+    joyRef.current.active = false;
+    joyRef.current.dx = 0;
+    joyRef.current.dy = 0;
+    setPadKnob({ x: 0, y: 0 });
     buildFloor(1);
     setScore(0);
     setLives(3);
@@ -367,15 +383,111 @@ export function BossDodgeGame({ onBestChange }: BossDodgeGameProps) {
     };
   }, [triggerStealthSmoke]);
 
-  const updatePointerTarget = (e: React.PointerEvent<HTMLCanvasElement>) => {
+  const handleCanvasPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
     if (!canvas || stateRef.current.phase !== "playing") return;
+    e.currentTarget.setPointerCapture(e.pointerId);
     const rect = canvas.getBoundingClientRect();
-    pointerTargetRef.current = {
-      x: ((e.clientX - rect.left) / rect.width) * LOGIC_W,
-      y: ((e.clientY - rect.top) / rect.height) * LOGIC_H,
+    const cx = ((e.clientX - rect.left) / rect.width) * LOGIC_W;
+    const cy = ((e.clientY - rect.top) / rect.height) * LOGIC_H;
+    joyRef.current = {
       active: true,
+      pointerId: e.pointerId,
+      originX: cx,
+      originY: cy,
+      dx: 0,
+      dy: 0,
+      onCanvas: true,
     };
+  };
+
+  const handleCanvasPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current;
+    if (
+      !canvas ||
+      !joyRef.current.active ||
+      joyRef.current.pointerId !== e.pointerId
+    ) {
+      return;
+    }
+    const rect = canvas.getBoundingClientRect();
+    const cx = ((e.clientX - rect.left) / rect.width) * LOGIC_W;
+    const cy = ((e.clientY - rect.top) / rect.height) * LOGIC_H;
+    const rawX = cx - joyRef.current.originX;
+    const rawY = cy - joyRef.current.originY;
+    const maxR = 40;
+    const dist = Math.hypot(rawX, rawY);
+    const clamped = Math.min(maxR, dist);
+    if (dist > 4) {
+      joyRef.current.dx = (rawX / dist) * (clamped / maxR);
+      joyRef.current.dy = (rawY / dist) * (clamped / maxR);
+    } else {
+      joyRef.current.dx = 0;
+      joyRef.current.dy = 0;
+    }
+  };
+
+  const handleCanvasPointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (joyRef.current.pointerId === e.pointerId) {
+      joyRef.current.active = false;
+      joyRef.current.pointerId = null;
+      joyRef.current.dx = 0;
+      joyRef.current.dy = 0;
+    }
+  };
+
+  // Dedicated mobile analog thumbpad below the canvas (zero finger occlusion!)
+  const handlePadPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (stateRef.current.phase !== "playing") return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const rect = e.currentTarget.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const maxR = rect.width * 0.36;
+    const rawX = e.clientX - cx;
+    const rawY = e.clientY - cy;
+    const dist = Math.hypot(rawX, rawY);
+    const clamped = Math.min(maxR, dist);
+    const nx = dist > 4 ? (rawX / dist) * (clamped / maxR) : 0;
+    const ny = dist > 4 ? (rawY / dist) * (clamped / maxR) : 0;
+    joyRef.current = {
+      active: true,
+      pointerId: e.pointerId,
+      originX: cx,
+      originY: cy,
+      dx: nx,
+      dy: ny,
+      onCanvas: false,
+    };
+    setPadKnob({ x: nx * 28, y: ny * 28 });
+  };
+
+  const handlePadPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!joyRef.current.active || joyRef.current.pointerId !== e.pointerId) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const maxR = rect.width * 0.36;
+    const rawX = e.clientX - cx;
+    const rawY = e.clientY - cy;
+    const dist = Math.hypot(rawX, rawY);
+    const clamped = Math.min(maxR, dist);
+    const nx = dist > 4 ? (rawX / dist) * (clamped / maxR) : 0;
+    const ny = dist > 4 ? (rawY / dist) * (clamped / maxR) : 0;
+    joyRef.current.dx = nx;
+    joyRef.current.dy = ny;
+    setPadKnob({ x: nx * 28, y: ny * 28 });
+  };
+
+  const handlePadPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (joyRef.current.pointerId === e.pointerId) {
+      joyRef.current.active = false;
+      joyRef.current.pointerId = null;
+      joyRef.current.dx = 0;
+      joyRef.current.dy = 0;
+      setPadKnob({ x: 0, y: 0 });
+    }
   };
 
   useEffect(() => {
@@ -445,7 +557,7 @@ export function BossDodgeGame({ onBestChange }: BossDodgeGameProps) {
           );
         }
 
-        // Player Movement (Keyboard OR Pointer Follow)
+        // Player Movement (Keyboard OR Virtual Analog Joystick)
         let vx = 0;
         let vy = 0;
         const k = keysRef.current;
@@ -454,21 +566,14 @@ export function BossDodgeGame({ onBestChange }: BossDodgeGameProps) {
         if (k.ArrowUp || k.KeyW) vy -= 1;
         if (k.ArrowDown || k.KeyS) vy += 1;
 
-        const moveSpd = s.stealthTimer > 0 ? 4.3 : 3.05;
+        const moveSpd = s.stealthTimer > 0 ? 4.35 : 3.15;
         if (vx !== 0 || vy !== 0) {
-          pointerTargetRef.current.active = false;
           const len = Math.hypot(vx, vy);
           s.player.x += (vx / len) * moveSpd * dt;
           s.player.y += (vy / len) * moveSpd * dt;
-        } else if (pointerTargetRef.current.active) {
-          const dx = pointerTargetRef.current.x - s.player.x;
-          const dy = pointerTargetRef.current.y - s.player.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist > 4) {
-            const step = Math.min(dist, moveSpd * dt);
-            s.player.x += (dx / dist) * step;
-            s.player.y += (dy / dist) * step;
-          }
+        } else if (joyRef.current.active) {
+          s.player.x += joyRef.current.dx * moveSpd * dt;
+          s.player.y += joyRef.current.dy * moveSpd * dt;
         }
 
         // Keep inside blueprint bounds + resolve cubicle collisions
@@ -830,20 +935,28 @@ export function BossDodgeGame({ onBestChange }: BossDodgeGameProps) {
         ctx.restore();
       });
 
-      // 7. Pointer Reticle
-      if (pointerTargetRef.current.active && s.phase === "playing") {
+      // 7. On-Canvas Virtual Joystick Visual (when dragging directly on stage)
+      if (joyRef.current.active && joyRef.current.onCanvas && s.phase === "playing") {
         ctx.save();
-        ctx.strokeStyle = "rgba(138, 69, 25, 0.5)";
-        ctx.lineWidth = 1.6;
-        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = "rgba(30, 24, 20, 0.35)";
+        ctx.fillStyle = "rgba(255, 253, 247, 0.35)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(joyRef.current.originX, joyRef.current.originY, 34, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#E0A229";
+        ctx.strokeStyle = "#1E1814";
         ctx.beginPath();
         ctx.arc(
-          pointerTargetRef.current.x,
-          pointerTargetRef.current.y,
-          10,
+          joyRef.current.originX + joyRef.current.dx * 26,
+          joyRef.current.originY + joyRef.current.dy * 26,
+          12,
           0,
           Math.PI * 2
         );
+        ctx.fill();
         ctx.stroke();
         ctx.restore();
       }
@@ -990,13 +1103,11 @@ export function BossDodgeGame({ onBestChange }: BossDodgeGameProps) {
       <div className="relative w-full max-w-[520px] rounded-2xl overflow-hidden border-2 border-ink shadow-[5px_5px_0_#1E1814] bg-paper select-none touch-none">
         <canvas
           ref={canvasRef}
-          onPointerDown={updatePointerTarget}
-          onPointerMove={(e) => {
-            if (e.buttons > 0 || e.pointerType === "touch") {
-              updatePointerTarget(e);
-            }
-          }}
-          className="block w-full h-auto cursor-crosshair"
+          onPointerDown={handleCanvasPointerDown}
+          onPointerMove={handleCanvasPointerMove}
+          onPointerUp={handleCanvasPointerUp}
+          onPointerCancel={handleCanvasPointerUp}
+          className="block w-full h-auto cursor-grab active:cursor-grabbing"
           style={{ aspectRatio: `${LOGIC_W} / ${LOGIC_H}` }}
         />
 
@@ -1049,31 +1160,59 @@ export function BossDodgeGame({ onBestChange }: BossDodgeGameProps) {
         )}
       </div>
 
-      {/* Tactile Stealth Smoke Action Button (Mobile + Desktop) */}
-      <div className="w-full max-w-[520px] mt-3 flex flex-col sm:flex-row items-center justify-between gap-2.5">
-        <button
-          type="button"
-          disabled={phase !== "playing" || stealthReady < 100}
-          onClick={triggerStealthSmoke}
-          className={`w-full sm:w-auto px-4 py-2 rounded-xl border-2 border-ink font-typewriter text-xs font-bold inline-flex items-center justify-center gap-2 transition-all ${
-            phase === "playing" && stealthReady >= 100
-              ? "press-btn bg-[#2E6699] text-white cursor-pointer"
-              : "bg-paper text-secondary-light opacity-75 cursor-not-allowed"
-          }`}
+      {/* Mobile-First Ergonomic Controller Deck (Analog Thumbpad + Big Smoke Button) */}
+      <div className="w-full max-w-[520px] mt-3 flex items-center justify-between gap-3">
+        {/* Analog Thumbstick Pad (Mobile & Tablet) */}
+        <div
+          onPointerDown={handlePadPointerDown}
+          onPointerMove={handlePadPointerMove}
+          onPointerUp={handlePadPointerUp}
+          onPointerCancel={handlePadPointerUp}
+          aria-label="Joystick"
+          className="md:hidden relative w-24 h-24 rounded-full bg-paper border-2 border-ink shadow-[3px_3px_0_#1E1814] flex items-center justify-center shrink-0 touch-none select-none"
         >
-          <FaUserSecret size={13} />
-          <span>
-            {isStealthed
-              ? translate("stealthSmokeActive")
-              : stealthReady >= 100
-              ? translate("stealthSmokeBtn")
-              : `${translate("stealthCooldown")} ${stealthReady}%`}
-          </span>
-        </button>
+          <span className="absolute top-1.5 text-[9px] font-typewriter font-bold text-ink/35">▲</span>
+          <span className="absolute bottom-1.5 text-[9px] font-typewriter font-bold text-ink/35">▼</span>
+          <span className="absolute left-2 text-[9px] font-typewriter font-bold text-ink/35">◀</span>
+          <span className="absolute right-2 text-[9px] font-typewriter font-bold text-ink/35">▶</span>
+          <div
+            className="w-10 h-10 rounded-full bg-gold border-2 border-ink shadow-[2px_2px_0_#1E1814] transition-transform duration-75"
+            style={{
+              transform: `translate3d(${padKnob.x}px, ${padKnob.y}px, 0)`,
+            }}
+          />
+        </div>
 
-        <p className="text-xs text-secondary-light text-center sm:text-right">
-          {translate("stealthControlTip")}
-        </p>
+        <div className="flex-1 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+          <button
+            type="button"
+            disabled={phase !== "playing" || stealthReady < 100}
+            onPointerDown={(e) => {
+              if (phase === "playing" && stealthReady >= 100) {
+                e.preventDefault();
+                triggerStealthSmoke();
+              }
+            }}
+            className={`w-full sm:w-auto min-h-[52px] sm:min-h-[40px] px-4 py-2 rounded-xl border-2 border-ink font-typewriter text-xs font-bold inline-flex items-center justify-center gap-2 transition-all touch-manipulation ${
+              phase === "playing" && stealthReady >= 100
+                ? "press-btn bg-[#2E6699] text-white cursor-pointer"
+                : "bg-paper text-secondary-light opacity-75 cursor-not-allowed"
+            }`}
+          >
+            <FaUserSecret size={14} />
+            <span>
+              {isStealthed
+                ? translate("stealthSmokeActive")
+                : stealthReady >= 100
+                ? translate("stealthSmokeBtn")
+                : `${translate("stealthCooldown")} ${stealthReady}%`}
+            </span>
+          </button>
+
+          <p className="text-xs text-secondary-light text-center sm:text-right">
+            {translate("stealthControlTip")}
+          </p>
+        </div>
       </div>
     </div>
   );

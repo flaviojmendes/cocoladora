@@ -253,10 +253,9 @@ export function CashRushGame({ onBestChange }: CashRushGameProps) {
     };
   }, []);
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const canvas = canvasRef.current;
-    if (!canvas || stateRef.current.phase !== "playing") return;
-    const rect = canvas.getBoundingClientRect();
+  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (stateRef.current.phase !== "playing") return;
+    const rect = e.currentTarget.getBoundingClientRect();
     const relX = ((e.clientX - rect.left) / rect.width) * LOGIC_W;
     stateRef.current.targetPaddleX = relX;
   };
@@ -929,6 +928,27 @@ export function CashRushGame({ onBestChange }: CashRushGameProps) {
             </div>
           </div>
         )}
+      </div>
+
+      {/* Dedicated Zero-Occlusion Mobile Touch Slide Rail */}
+      <div
+        onPointerDown={(e) => {
+          e.preventDefault();
+          e.currentTarget.setPointerCapture(e.pointerId);
+          handlePointerMove(e);
+        }}
+        onPointerMove={(e) => {
+          if (e.buttons > 0 || e.pointerType === "touch") {
+            handlePointerMove(e);
+          }
+        }}
+        className="md:hidden mt-3 w-full max-w-[520px] h-14 rounded-2xl bg-paper border-2 border-ink shadow-[3px_3px_0_#1E1814] px-4 flex items-center justify-between touch-none select-none cursor-ew-resize"
+      >
+        <span className="font-typewriter text-xs font-bold text-ink/50">◀</span>
+        <span className="font-typewriter text-xs font-bold uppercase tracking-wider text-ink">
+          {translate("breakerTouchRail")}
+        </span>
+        <span className="font-typewriter text-xs font-bold text-ink/50">▶</span>
       </div>
 
       <p className="text-xs text-secondary-light mt-3 text-center max-w-md">

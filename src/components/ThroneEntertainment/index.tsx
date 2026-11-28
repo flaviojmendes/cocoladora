@@ -9,6 +9,8 @@ import {
   FaBolt,
   FaUserSecret,
   FaTrophy,
+  FaShieldAlt,
+  FaThLarge,
 } from "react-icons/fa";
 import { getCurrentLanguage, translate } from "../../languages/translator";
 import { AudioService } from "../../utils/audio";
@@ -16,8 +18,10 @@ import { AchievementService } from "../../utils/achievements";
 import { FlappyCacoGame } from "../ThroneArcade/FlappyCacoGame";
 import { BossDodgeGame } from "../ThroneArcade/BossDodgeGame";
 import { CashRushGame } from "../ThroneArcade/CashRushGame";
+import { ThroneDefenseGame } from "../ThroneArcade/ThroneDefenseGame";
+import { Throne2048Game } from "../ThroneArcade/Throne2048Game";
 
-type ArcadeTab = "flappy" | "dodge" | "reflex" | "extras";
+type ArcadeTab = "flappy" | "dodge" | "reflex" | "td" | "g2048" | "extras";
 type ClassicTab = "paper" | "shampoo" | "quiz";
 
 function readBest(key: string): number {
@@ -36,6 +40,8 @@ export function ThroneEntertainment() {
     flappy: readBest("cocoladora_flappy_best"),
     dodge: readBest("cocoladora_dodge_best"),
     reflex: readBest("cocoladora_reflex_best"),
+    td: readBest("cocoladora_td_best"),
+    g2048: readBest("cocoladora_2048_best"),
   }));
 
   const [paperSheetsPulled, setPaperSheetsPulled] = useState(0);
@@ -387,33 +393,39 @@ export function ThroneEntertainment() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-xs font-typewriter font-bold">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-paper border-2 border-ink text-ink tabular-nums">
-              <FaTrophy className="text-primary" size={11} />
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-typewriter font-bold">
+            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-paper border-2 border-ink text-ink tabular-nums">
+              <FaTrophy className="text-primary" size={10} />
               <span>Flappy {bests.flappy}</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-paper border-2 border-ink text-ink tabular-nums">
+            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-paper border-2 border-ink text-ink tabular-nums">
               <span>
                 {translate("arcadeDodgeShort")} {bests.dodge}
               </span>
             </span>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-paper border-2 border-ink text-ink tabular-nums">
+            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-paper border-2 border-ink text-ink tabular-nums">
               <span>
                 {translate("arcadeReflexShort")} {bests.reflex}
               </span>
             </span>
+            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-paper border-2 border-ink text-ink tabular-nums">
+              <span>TD {bests.td}</span>
+            </span>
+            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-paper border-2 border-ink text-ink tabular-nums">
+              <span>2048 {bests.g2048}</span>
+            </span>
           </div>
         </div>
 
-        {/* Cartridge Selector Bar */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6">
+        {/* 5 Playable Games + Classic Extras Cartridge Bar */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 mb-6">
           <button
             type="button"
             onClick={() => {
               AudioService.playPop();
               setActiveTab("flappy");
             }}
-            className={`min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border-2 border-ink text-xs sm:text-sm font-bold transition-all ${
+            className={`min-h-[44px] flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl border-2 border-ink text-xs font-bold transition-all ${
               activeTab === "flappy"
                 ? "bg-gold text-ink shadow-[2px_2px_0_#1E1814]"
                 : "bg-paper text-ink/75 hover:text-ink hover:bg-paper-deep"
@@ -429,13 +441,13 @@ export function ThroneEntertainment() {
               AudioService.playPop();
               setActiveTab("dodge");
             }}
-            className={`min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border-2 border-ink text-xs sm:text-sm font-bold transition-all ${
+            className={`min-h-[44px] flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl border-2 border-ink text-xs font-bold transition-all ${
               activeTab === "dodge"
                 ? "bg-gold text-ink shadow-[2px_2px_0_#1E1814]"
                 : "bg-paper text-ink/75 hover:text-ink hover:bg-paper-deep"
             }`}
           >
-            <FaUserSecret className="shrink-0" size={13} />
+            <FaUserSecret className="shrink-0" size={12} />
             <span className="truncate">{translate("arcadeDodge")}</span>
           </button>
 
@@ -445,14 +457,46 @@ export function ThroneEntertainment() {
               AudioService.playPop();
               setActiveTab("reflex");
             }}
-            className={`min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border-2 border-ink text-xs sm:text-sm font-bold transition-all ${
+            className={`min-h-[44px] flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl border-2 border-ink text-xs font-bold transition-all ${
               activeTab === "reflex"
                 ? "bg-gold text-ink shadow-[2px_2px_0_#1E1814]"
                 : "bg-paper text-ink/75 hover:text-ink hover:bg-paper-deep"
             }`}
           >
-            <FaBolt className="shrink-0" size={12} />
+            <FaBolt className="shrink-0" size={11} />
             <span className="truncate">{translate("arcadeReflex")}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              AudioService.playPop();
+              setActiveTab("td");
+            }}
+            className={`min-h-[44px] flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl border-2 border-ink text-xs font-bold transition-all ${
+              activeTab === "td"
+                ? "bg-gold text-ink shadow-[2px_2px_0_#1E1814]"
+                : "bg-paper text-ink/75 hover:text-ink hover:bg-paper-deep"
+            }`}
+          >
+            <FaShieldAlt className="shrink-0" size={11} />
+            <span className="truncate">{translate("arcadeTD")}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              AudioService.playPop();
+              setActiveTab("g2048");
+            }}
+            className={`min-h-[44px] flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl border-2 border-ink text-xs font-bold transition-all ${
+              activeTab === "g2048"
+                ? "bg-gold text-ink shadow-[2px_2px_0_#1E1814]"
+                : "bg-paper text-ink/75 hover:text-ink hover:bg-paper-deep"
+            }`}
+          >
+            <FaThLarge className="shrink-0" size={11} />
+            <span className="truncate">{translate("arcade2048")}</span>
           </button>
 
           <button
@@ -461,13 +505,13 @@ export function ThroneEntertainment() {
               AudioService.playPop();
               setActiveTab("extras");
             }}
-            className={`min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border-2 border-ink text-xs sm:text-sm font-bold transition-all ${
+            className={`min-h-[44px] flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl border-2 border-ink text-xs font-bold transition-all ${
               activeTab === "extras"
                 ? "bg-gold text-ink shadow-[2px_2px_0_#1E1814]"
                 : "bg-paper text-ink/75 hover:text-ink hover:bg-paper-deep"
             }`}
           >
-            <FaToiletPaper className="shrink-0" size={13} />
+            <FaToiletPaper className="shrink-0" size={12} />
             <span className="truncate">{translate("arcadeClassics")}</span>
           </button>
         </div>
@@ -498,6 +542,26 @@ export function ThroneEntertainment() {
             <CashRushGame
               onBestChange={(val) =>
                 setBests((prev) => ({ ...prev, reflex: val }))
+              }
+            />
+          </div>
+        )}
+
+        {activeTab === "td" && (
+          <div className="animate-fade-in">
+            <ThroneDefenseGame
+              onBestChange={(val) =>
+                setBests((prev) => ({ ...prev, td: val }))
+              }
+            />
+          </div>
+        )}
+
+        {activeTab === "g2048" && (
+          <div className="animate-fade-in">
+            <Throne2048Game
+              onBestChange={(val) =>
+                setBests((prev) => ({ ...prev, g2048: val }))
               }
             />
           </div>

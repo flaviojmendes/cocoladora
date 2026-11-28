@@ -926,6 +926,19 @@ export function FlappyCacoGame({ onBestChange }: FlappyCacoGameProps) {
         )}
       </div>
 
+      {/* Dedicated Mobile Thumb Flap Button (zero screen occlusion) */}
+      <button
+        type="button"
+        onPointerDown={(e) => {
+          e.preventDefault();
+          resetAndFlap();
+        }}
+        className="sm:hidden press-btn mt-3 w-full max-w-[520px] h-14 rounded-2xl bg-gold text-ink font-display text-lg font-bold flex items-center justify-center gap-2 touch-manipulation select-none"
+      >
+        <span>🪽</span>
+        <span>{translate("flappyThumbBtn")}</span>
+      </button>
+
       <p className="text-xs text-secondary-light mt-3 text-center max-w-md">
         {translate("flappyRichTip")}
       </p>
