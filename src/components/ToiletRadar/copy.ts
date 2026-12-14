@@ -35,7 +35,7 @@ export const en = {
   near: "Check for the entrance",
   note: "The arrow points directly to the pin. Use walking directions for streets and crossings. Hours and access can change.",
   privacy:
-    "Search uses your approximate area. Live movement stays on this device.",
+    "Search uses your approximate area. OpenStreetMap loads the visible map area.",
   compass: "Enable compass",
   compassError: "Compass unavailable",
   west: "W",
@@ -78,7 +78,7 @@ export const pt: typeof en = {
   near: "Procure a entrada",
   note: "A seta aponta direto para o destino. Use a rota a pé para seguir as ruas e travessias. Horários e acesso podem mudar.",
   privacy:
-    "A busca usa sua região aproximada. Seu trajeto fica no dispositivo.",
+    "A busca usa sua região aproximada. O OpenStreetMap carrega a área visível do mapa.",
   compass: "Ativar bússola",
   compassError: "Bússola indisponível",
   west: "O",

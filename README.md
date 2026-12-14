@@ -75,7 +75,9 @@ recebe repasse.
 Open **Find a toilet** on localhost or HTTPS. The dialog requests high-accuracy GPS
 and a screen wake lock while visible. Closing it releases both. It uses absolute
 compass readings when available, then GPS course while moving, then north up.
-The radar shows straight-line displacement within 3 km. The walking button
+The radar overlays the live position and destination on OpenStreetMap
+tiles, rotating and zooming to keep both visible. The dashed line shows
+straight-line displacement within 3 km. The walking button
 passes the selected destination to Google Maps for street routing.
 
 Search sends a neighbourhood centre rounded to two decimal degrees to

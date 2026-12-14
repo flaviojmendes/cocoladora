@@ -10,6 +10,7 @@ import { getCurrentLanguage } from "../../languages/translator";
 import { categories, Point, Toilet, vector, walkingUrl } from "./nearby";
 import { useCompass, usePosition, useScreen } from "./sensors";
 import { search } from "./search";
+import { RadarMap } from "./RadarMap";
 import dublin from "./dublin.json";
 import { en, pt } from "./copy";
 
@@ -173,7 +174,6 @@ function Finder({ places, close }: Props & { close: () => void }) {
     copy.west,
     "N" + copy.west,
   ];
-  const scale = target ? Math.max(50, Math.ceil(target.distance / 50) * 50) : 1;
   function choose(t: Toilet) {
     setLocked(true);
     select(t);
@@ -234,87 +234,23 @@ function Finder({ places, close }: Props & { close: () => void }) {
         )}
         {fix && target && (
           <div className="print-sheet-sm overflow-hidden">
-            <div className="bg-espresso text-paper flex items-center gap-3 p-3">
-              <svg
-                viewBox="-110 -110 220 220"
-                className="w-[46%] max-w-[190px] shrink-0"
-                aria-hidden="true"
-              >
-                {[30, 60, 90].map((r) => (
-                  <circle
-                    key={r}
-                    r={r}
-                    fill="none"
-                    stroke="#958572"
-                    strokeDasharray={r === 90 ? undefined : "3 4"}
-                  />
-                ))}
-                <g transform={`rotate(${-heading})`}>
-                  <path d="M-90 0H90 M0 -90V90" stroke="#756350" />
-                  {["N", "E", "S", copy.west].map((d, i) => (
-                    <g
-                      key={d}
-                      transform={`rotate(${90 * i}) translate(0 -101) rotate(${heading - 90 * i})`}
-                    >
-                      <text
-                        y="5"
-                        textAnchor="middle"
-                        fill={i ? "#FFFDF7" : "#F3C86A"}
-                        fontSize="16"
-                        fontWeight="bold"
-                      >
-                        {d}
-                      </text>
-                    </g>
-                  ))}
-                  {reliable && !near && (
-                    <>
-                      {items
-                        .slice(0, 20)
-                        .filter(
-                          (t) => t.distance <= scale && t.id !== target.id,
-                        )
-                        .map((t) => (
-                          <circle
-                            key={t.id}
-                            transform={`rotate(${t.bearing})`}
-                            cy={(-84 * t.distance) / scale}
-                            r="4"
-                            fill="#fffdf7"
-                          />
-                        ))}
-                      <g transform={`rotate(${target.bearing})`}>
-                        <path
-                          d={`M0 0V-${Math.max(33, (84 * target.distance) / scale)}`}
-                          stroke="#F3C86A"
-                          strokeWidth="3"
-                          strokeDasharray="5 4"
-                        />
-                        <circle
-                          cy={-Math.max(33, (84 * target.distance) / scale)}
-                          r="9"
-                          stroke="#F3C86A"
-                          fill="#1E1814"
-                          strokeWidth="4"
-                        />
-                        <path
-                          d="M0 -23 L14 16 L0 10 L-14 16 Z"
-                          fill="#F3C86A"
-                          stroke="#1E1814"
-                          strokeWidth="2"
-                        />
-                      </g>
-                    </>
-                  )}
-                </g>
-                {(!reliable || near) && <circle r="10" fill="#F3C86A" />}
-              </svg>
-              <div className="min-w-0">
-                <div className="text-gold-soft font-display text-3xl font-bold">
+            <RadarMap
+              origin={fix}
+              target={target}
+              items={items}
+              heading={heading}
+              reliable={!!reliable}
+              near={!!near}
+            />
+            <div className="bg-espresso text-paper flex justify-between items-center px-3 py-2 gap-2">
+              <div>
+                <div className="text-gold-soft font-display text-2xl font-bold">
                   {format(target.distance)}
                 </div>
                 <div className="text-xs">{copy.line}</div>
-                <div className="font-bold my-2">
+              </div>
+              <div className="text-right">
+                <div className="font-bold">
                   {!reliable
                     ? error
                       ? "GPS —"
