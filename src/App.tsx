@@ -1,3 +1,4 @@
+import { ToiletRadar } from "./components/ToiletRadar";
 import React, { useState, useEffect, useRef } from "react";
 import "./App.css";
 import ReactGA from "react-ga4";
@@ -394,6 +395,7 @@ function App() {
               {translate("heroStatPlaces")}
             </span>
           </div>
+          <ToiletRadar places={places} />
         </div>
       </section>
 

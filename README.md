@@ -69,3 +69,26 @@ stripe listen --forward-to localhost:3000/api/stripe-webhook
 
 O lance é recebido pela Cocoladora. Ao cobrir uma área, o dono anterior perde os pixels e não
 recebe repasse.
+
+## Toilet radar
+
+Open **Find a toilet** on localhost or HTTPS. The dialog requests high-accuracy GPS
+and a screen wake lock while visible. Closing it releases both. It uses absolute
+compass readings when available, then GPS course while moving, then north up.
+The radar shows straight-line displacement within 3 km. The walking button
+passes the selected destination to Google Maps for street routing.
+
+Search sends a neighbourhood centre rounded to two decimal degrees to
+[Overpass](https://overpass.private.coffee/) and falls back to
+[Photon](https://photon.komoot.io/) if the request fails. Both use
+[OpenStreetMap](https://www.openstreetmap.org/copyright). To use your own
+CORS-enabled Overpass interpreter, set VITE_OVERPASS_URL at build time.
+Successful full searches are cached in memory for five minutes. The app also
+uses community-rated places and a December 2026 snapshot of the
+[Dublin City Council directory](https://www.dublincity.ie/find/public-toilet).
+The snapshot includes names, coordinates and detail links, omitting a conflicting
+Finglas Library pin. Check the directory periodically for changes.
+Missing fees and access remain unknown. Published hours do not confirm live availability.
+
+Run the geometry, classification and navigation tests with
+`node --test tests/radar.test.mjs` (Node 22.18+).
