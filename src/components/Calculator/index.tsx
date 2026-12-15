@@ -31,6 +31,7 @@ import { StorageService } from "../../services/storage";
 import { AudioService } from "../../utils/audio";
 import { AchievementService } from "../../utils/achievements";
 import { CoinFountain, CoinFountainHandle } from "../CoinFountain";
+import { SupportLink } from "../SupportLink";
 import { Tilt3D } from "../MotionPrimitives";
 
 export interface LiveTimerHudState {
@@ -1001,6 +1002,13 @@ export function Calculator({
                       <FaShareAlt size={13} />
                       <span>{translate("shareCertificate")}</span>
                     </button>
+                  </div>
+
+                  <div className="mt-5 text-center">
+                    <p className="text-sm text-secondary-light mb-2">
+                      {translate("supportPrompt")}
+                    </p>
+                    <SupportLink />
                   </div>
                 </div>
               ) : (

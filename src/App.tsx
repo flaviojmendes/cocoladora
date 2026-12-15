@@ -1,3 +1,5 @@
+import { QuickGuide } from "./components/QuickGuide";
+import { SupportLink } from "./components/SupportLink";
 import { ToiletRadar } from "./components/ToiletRadar";
 import React, { useState, useEffect, useRef } from "react";
 import "./App.css";
@@ -397,6 +399,7 @@ function App() {
           </div>
           <ToiletRadar places={places} />
         </div>
+        <QuickGuide />
       </section>
 
       {/* Main Content Flow */}
@@ -580,6 +583,8 @@ function App() {
                 />
               </a>
             </div>
+
+            <SupportLink />
 
             <div className="flex items-center gap-2">
               <a
